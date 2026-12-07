@@ -30,6 +30,19 @@ train = [
   "peft>=0.22.0",
   "tensorboard>=2.22.0",
 ]
+# Tokenizer analysis without the training stack. SentencePiece reads NLLB's and
+# mBART's .bpe.model files directly, so Round 02's fertility, coverage and
+# round-trip measurements need ~10 MB of tokenizer files instead of torch.
+tokenizer = ["sentencepiece>=0.2.3"]
+# HTML extraction for the acquisition demonstration. Kept separate from `data`
+# so the scraping work does not pull pandas, datasets and scrapy. The standard
+# library covers fetching, robots.txt parsing, rate limiting and the sitemap XML;
+# only HTML parsing needs a library. No lxml: BeautifulSoup's built-in
+# html.parser handles these pages, and a C-extension build on this machine is
+# not worth it for nothing measured.
+scrape = [
+  "beautifulsoup4>=4.15.0",
+]
 eval = ["sacrebleu>=2.6.0"]
 app = ["gradio>=6.33.0"]
 
@@ -81,6 +94,7 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.13"
 files = ["src", "tests", "scripts"]
+mypy_path = ["."]
 strict = true
 warn_unreachable = true
 disallow_any_explicit = true
@@ -94,6 +108,7 @@ ignore_missing_imports = true
 minversion = "9.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
+pythonpath = ["."]
 markers = [
   "integration: tests that need network, large models, or GPU (deselected in CI)",
 ]

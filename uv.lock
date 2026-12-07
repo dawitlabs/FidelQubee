@@ -654,6 +654,12 @@ data = [
 eval = [
     { name = "sacrebleu" },
 ]
+scrape = [
+    { name = "beautifulsoup4" },
+]
+tokenizer = [
+    { name = "sentencepiece" },
+]
 train = [
     { name = "accelerate" },
     { name = "peft" },
@@ -676,6 +682,7 @@ dev = [
 requires-dist = [
     { name = "accelerate", marker = "extra == 'train'", specifier = ">=1.16.0" },
     { name = "beautifulsoup4", marker = "extra == 'data'", specifier = ">=4.15.0" },
+    { name = "beautifulsoup4", marker = "extra == 'scrape'", specifier = ">=4.15.0" },
     { name = "datasets", marker = "extra == 'data'", specifier = ">=5.2.0" },
     { name = "gradio", marker = "extra == 'app'", specifier = ">=6.33.0" },
     { name = "lxml", marker = "extra == 'data'", specifier = ">=6.2.1" },
@@ -683,13 +690,14 @@ requires-dist = [
     { name = "peft", marker = "extra == 'train'", specifier = ">=0.22.0" },
     { name = "sacrebleu", marker = "extra == 'eval'", specifier = ">=2.6.0" },
     { name = "scrapy", marker = "extra == 'data'", specifier = ">=2.20.0" },
+    { name = "sentencepiece", marker = "extra == 'tokenizer'", specifier = ">=0.2.3" },
     { name = "sentencepiece", marker = "extra == 'train'", specifier = ">=0.2.3" },
     { name = "tensorboard", marker = "extra == 'train'", specifier = ">=2.22.0" },
     { name = "tokenizers", marker = "extra == 'train'", specifier = ">=0.23.3" },
     { name = "torch", marker = "extra == 'train'", specifier = ">=2.15.0" },
     { name = "transformers", marker = "extra == 'train'", specifier = ">=5.26.0" },
 ]
-provides-extras = ["data", "train", "eval", "app"]
+provides-extras = ["data", "train", "tokenizer", "scrape", "eval", "app"]
 
 [package.metadata.requires-dev]
 dev = [
