@@ -209,6 +209,24 @@ WIKIMEDIA_HOLDER = RightsRecord(
             url="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
             retrieved=RETRIEVED,
         ),
+        LicenceEvidence(
+            quote=(
+                "License: <a href=https://creativecommons.org/licenses/by-sa/4.0/>CC-BY-SA 4.0</a>"
+            ),
+            url="README inside OPUS-wikimedia/v20260327/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+        LicenceEvidence(
+            quote=(
+                "Wikipedia translations published by the wikimedia foundation and "
+                "their article translation system. The parallel data sets are "
+                "published at https://dumps.wikimedia.org/other/contenttranslation "
+                "NEW: additional sentence alignment to avoid long segments in "
+                "translation units"
+            ),
+            url="README inside OPUS-wikimedia/v20260327/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
     ),
     note=(
         "Text contributed to Wikimedia projects, including translations produced "
@@ -255,12 +273,70 @@ WEB_CRAWL_UNDERLYING = RightsRecord(
         UsageRight.MODEL_WEIGHT_PUBLICATION: Permission.UNKNOWN,
         UsageRight.ATTRIBUTION_REQUIRED: Permission.UNKNOWN,
     },
+    evidence=(
+        LicenceEvidence(
+            quote=(
+                "We do not own any of the text from which the data has been "
+                "extracted. We only offer files that we believe we are free to "
+                "redistribute."
+            ),
+            url="LICENSE inside OPUS-XLEnt/v1.2/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+        LicenceEvidence(
+            quote=(
+                "No claims of intellectual property are made on the work of "
+                "preparation of the corpus."
+            ),
+            url="README inside OPUS-MultiCCAligned/v1.1/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+        LicenceEvidence(
+            quote=(
+                "this license only governs the rights over the Database, and not "
+                "the contents of the Database individually"
+            ),
+            url="LICENSE (ODC-By 1.0) inside OPUS-NLLB/v1/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+    ),
     note=(
         "Bitext mined from web crawl carries the copyright of each page it came "
         "from, and the mining process does not record which page that was in a "
-        "form that could be checked. No right can be established per sentence, "
-        "which is why every crawl-derived source here is quarantined rather than "
-        "used."
+        "form that could be checked. The distributors say so themselves: XLEnt "
+        "disclaims ownership of the extracted text, MultiCCAligned claims no "
+        "intellectual property in the corpus, and the ODC-By licence shipped with "
+        "OPUS-NLLB governs the database only and explicitly not its contents. A "
+        "database licence is therefore not a content licence, and no right can be "
+        "established per sentence, which is why every crawl-derived source here "
+        "is quarantined rather than used."
+    ),
+)
+
+ODC_BY_DATABASE = RightsRecord(
+    party="AllenAI / OPUS (NLLB bitext database)",
+    role="redistributor",
+    licence_label="ODC-By 1.0 (database rights only)",
+    permissions={
+        UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+        UsageRight.COMMERCIAL_USE: Permission.PERMITTED,
+        UsageRight.DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
+        UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
+        UsageRight.MODEL_WEIGHT_PUBLICATION: Permission.PERMITTED,
+        UsageRight.ATTRIBUTION_REQUIRED: Permission.CONDITIONAL,
+    },
+    evidence=(
+        LicenceEvidence(
+            quote="License: <a href=https://opendatacommons.org/licenses/by/1-0/>ODC-By</a>",
+            url="README inside OPUS-NLLB/v1/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+    ),
+    note=(
+        "A genuine licence, and a narrow one. It covers the database and, by its "
+        "own preamble, not the contents. Recording it separately from the content "
+        "layer is the whole point: the permissive label here is true and does not "
+        "reach the sentences."
     ),
 )
 
@@ -271,16 +347,26 @@ UBUNTU_TRANSLATIONS = RightsRecord(
     permissions={},
     evidence=(
         LicenceEvidence(
+            quote=(
+                "The data set comes with the same license as the original sources. "
+                "Please, check the information about the source that is given on "
+                "http://opus.nlpl.eu/Ubuntu-v14.10.php"
+            ),
+            url="LICENSE inside OPUS-Ubuntu/v14.10/moses/am-om.txt.zip",
+            retrieved=RETRIEVED,
+        ),
+        LicenceEvidence(
             quote="HTTP 404",
             url="https://wiki.ubuntu.com/UbuntuTranslations/Licensing",
             retrieved=RETRIEVED,
         ),
     ),
     note=(
-        "The page that would state how Launchpad translations are licensed "
-        "returned 404 on the retrieval date, so no permission could be read. "
+        "The distributor defers to the original sources, and the page that would "
+        "state how Launchpad translations are licensed returned 404 on the "
+        "retrieval date. The chain therefore terminates without a licence. "
         "Recorded as unknown rather than guessed from the surrounding project's "
-        "licence, which governs code and not translations."
+        "code licence, which does not govern translations."
     ),
 )
 
@@ -348,7 +434,8 @@ REGISTRY: Mapping[str, SourceRights] = {
         OPUS_AGGREGATOR,
         WIKIMEDIA_HOLDER,
         notes=(
-            "748 pairs reported by the OPUS API for am-om, version v20260327.",
+            "748 pairs reported by the OPUS API for am-om, version v20260327; "
+            "748 lines measured on both sides after acquisition.",
             "Human-translated encyclopedic text: the only non-religious, "
             "non-public-health human-translated candidate found this round.",
         ),
@@ -356,20 +443,30 @@ REGISTRY: Mapping[str, SourceRights] = {
     "opus_nllb": _rights(
         "opus_nllb",
         OPUS_AGGREGATOR,
+        ODC_BY_DATABASE,
         WEB_CRAWL_UNDERLYING,
         quarantine=(
             "Mined from web crawl. Per-sentence copyright cannot be established, "
             "and Round 01 found non-Afaan-Oromoo targets among its highest-scoring "
             "rows. Acquired and held as a quarantined, labelled mined set."
         ),
-        notes=("109,805 pairs reported by the OPUS API for am-om, version v1.",),
+        notes=(
+            "109,805 pairs reported by the OPUS API for am-om, version v1; "
+            "109,805 lines measured on both sides after acquisition.",
+            "The ODC-By licence is real and permissive over the database. It is "
+            "the content layer, not the licence, that blocks use.",
+        ),
     ),
     "opus_multiccaligned": _rights(
         "opus_multiccaligned",
         OPUS_AGGREGATOR,
         WEB_CRAWL_UNDERLYING,
         quarantine="Mined from web crawl; per-sentence copyright cannot be established.",
-        notes=("907 pairs reported by the OPUS API for am-om, version v1.1.",),
+        notes=(
+            "907 pairs reported by the OPUS API for am-om, version v1.1; 907 lines "
+            "measured on both sides after acquisition.",
+            "Pivoted via English at mining time, per the corpus README.",
+        ),
     ),
     "opus_xlent": _rights(
         "opus_xlent",
@@ -379,7 +476,13 @@ REGISTRY: Mapping[str, SourceRights] = {
             "Mined from web crawl, and the units are named-entity pairs rather "
             "than sentences, so it is not sentence-level parallel data."
         ),
-        notes=("385 pairs reported by the OPUS API for am-om, version v1.2.",),
+        notes=(
+            "385 pairs reported by the OPUS API for am-om, version v1.2; 385 lines "
+            "measured on both sides after acquisition.",
+            "Inspection of the first rows shows English on the Afaan Oromoo side "
+            "(for example 'Ethiopia', 'Toyota'), so the pairs are not even "
+            "reliably bilingual.",
+        ),
     ),
     "opus_ubuntu": _rights(
         "opus_ubuntu",
@@ -391,8 +494,10 @@ REGISTRY: Mapping[str, SourceRights] = {
             "on 2026-12-07. Permissions unknown, so the data is quarantined."
         ),
         notes=(
-            "OPUS reports no alignment-pair count for am-om, version v14.10, and a "
-            "5 KB archive: software interface strings, not prose.",
+            "OPUS reports no alignment-pair count for am-om, version v14.10. "
+            "161 lines measured on both sides after acquisition: software "
+            "interface strings, not prose, and several rows are identical on both "
+            "sides (for example 'locale noexpr').",
         ),
     ),
     "jeremaion_mt": _rights(
