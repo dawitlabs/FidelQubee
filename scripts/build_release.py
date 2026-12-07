@@ -54,6 +54,25 @@ def known_limitations() -> list[dict[str, object]]:
             "remedy": "scripts/build_annotation_worksheets.py has the worksheets ready",
         },
         {
+            "id": "licensing-decision-pending",
+            "severity": "blocking for publication",
+            "measured": "11,251 pairs, 79.03% of the corpus and 92.51% of training",
+            "detail": (
+                "The AAU repository permits research and educational use and is not "
+                "the rights holder of the underlying Jehovah's Witnesses "
+                "publications, whose terms grant personal non-commercial use to an "
+                "individual reader and do not mention research. Local research use "
+                "therefore rests on a text-and-data-mining or research exception "
+                "rather than on a licence, and the governance gate fails until the "
+                "university accepts that basis in writing."
+            ),
+            "remedy": (
+                "Two pending decisions are recorded in "
+                "artifacts/round03/licensing-inventory.json for the owner to settle. "
+                "No licence file has been added to this repository."
+            ),
+        },
+        {
             "id": "train-test-domain-mismatch",
             "severity": "high",
             "measured": "train 92.51% religious, validation 99.47%, test 20.91%",

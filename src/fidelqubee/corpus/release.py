@@ -17,6 +17,13 @@ known defect does not get quietly fixed in place; it keeps its findings and the
 next identifier carries the fix. That is what makes a recorded limitation
 trustworthy rather than a note someone might have since addressed.
 
+What is immutable is the **content**, and the content hash is what pins it. The
+limitation register is **append-only**: discovering a seventh defect in a release
+has to be recordable against that release, or the register stops being an honest
+account of what is known and starts being an account of what was known first. A
+manifest rewritten to add a limitation keeps its content hash, which is how a
+reader can tell the two kinds of change apart.
+
 **A release candidate is not a publication.** Nothing here uploads, publishes or
 distributes a dataset or a model.
 """
