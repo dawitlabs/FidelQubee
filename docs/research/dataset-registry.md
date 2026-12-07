@@ -486,6 +486,97 @@ unsupported. Measured results land in
 
 ---
 
+## 5a. Measured outcomes, Round 02
+
+Round 02 replaced every estimate in §4 with a measurement. Acquisition is
+reproducible from `src/fidelqubee/collection/sources.py`, whose registry is the
+machine-readable counterpart of this page.
+
+### Acquisition result
+
+| Source | `dataset_id` | Availability | Files | Acquired | Redistributable |
+|---|---|---|---|---|---|
+| AAU, JW Bible | `aau_jw_bible` | public | 2 | **yes** | **no** (no licence) |
+| AAU, JW daily texts | `aau_jw_daily` | public | 2 | **yes** | **no** (no licence) |
+| TICO-19 | `tico19` | public | 1 zip | **yes** | yes (CC0-1.0) |
+| FLORES-200 | `flores200` | public | 1 tar.gz | **yes** | yes (CC-BY-SA-4.0) |
+| `jeremaion/...` | `jeremaion_mt` | public | 1 | **yes** | no |
+| Yeswa-Stories | `yeswa_stories` | **blocked** | — | **no** | undetermined (NOODL) |
+| EthioMT | `ethiomt` | **not released** | — | **no** | n/a |
+
+Total acquired ≈ **63 MB**. Every file's SHA-256, canonical URL, download date,
+byte size and status is written to `data/raw/acquisition-manifest.json`. The
+acquisition script **exits 1** when any registered source is incomplete, so a
+partial acquisition can never be mistaken for a successful one.
+
+### Measured record counts, after filtering
+
+| `dataset_id` | Records | **Clean** | Quarantined | Excluded | Official splits honoured |
+|---|---|---|---|---|---|
+| `aau_jw_bible` | 7,917 | **7,834** | 51 | 32 | none exist |
+| `aau_jw_daily` | 3,540 | **3,417** | 104 | 19 | none exist |
+| `tico19` | 3,071 | **2,985** | 85 | 1 | **yes** — official `test` reserved, `dev` used for training and for fitting the LID model |
+| `jeremaion_mt` | 208,906 | **0** | 0 | 208,906 | n/a |
+| `flores200` | 2,009 | **reserved** | — | — | **yes** — `dev` (997) + `devtest` (1,012), both evaluation-only |
+| **Total** | **223,434** | **14,236** | 240 | 208,958 | |
+
+**The "~3,000 usable pairs" figure withdrawn in A2 is now refuted by
+measurement: 14,236.**
+
+### FLORES-200 splits, used correctly
+
+| Split | Pairs | Use here |
+|---|---|---|
+| `dev` | 997 | reserved, evaluation only |
+| `devtest` | 1,012 | reserved, evaluation only |
+| hidden `test` | 992 | **not available**; no access is claimed |
+| total | 3,001 | |
+
+2,009 pairs are reserved and written to `data/benchmarks/flores200.jsonl`. The
+hidden test references are not distributed and this project does not have them.
+
+### TICO-19 split handling
+
+TICO-19 ships official `dev` and `test` splits. Both are honoured:
+
+- **`test` (2,100 pairs per language) is reserved** and never trained on.
+- **`dev` (971) is used for training** *and* to fit the language-identification
+  model. This dual use is recorded rather than hidden: the LID model is fitted on
+  `dev` and measured on `test`, so its reported accuracy is honest, but it has
+  seen text that also appears in the training corpus. That is acceptable because
+  the LID model is a *filter*, not the translation model, and it is stated here
+  so nobody later mistakes it for an independent measurement.
+
+### Acquisition instructions
+
+```bash
+# 1. Acquire. Streams, verifies checksums, reuses existing files, exits 1 if
+#    any registered source is incomplete.
+uv run python scripts/acquire_corpora.py
+
+# 2. Fit and measure the language-identification model.
+uv run python scripts/evaluate_langid.py
+
+# 3. Build the corpus. Reserves benchmarks first, then normalizes, identifies,
+#    filters, deduplicates, decontaminates, splits and runs the leakage gate.
+#    Writes nothing if the gate fails.
+uv run python scripts/build_corpus.py
+
+# 4. Tokenizer feasibility, on training-split records only.
+uv run python scripts/tokenizer_feasibility.py
+
+# 5. Charts and the human-review worksheet.
+uv run python scripts/corpus_charts.py
+uv run python scripts/review_sample.py --size 120 --include-quarantine
+```
+
+Re-running step 1 reports `reused` for every file and makes no network request,
+so steps 2–5 are repeatable offline.
+
+**Nothing in `data/` or `artifacts/` is committed.** Only `.gitkeep` files are
+tracked, and a gate fails the build if a corpus or checkpoint extension ever
+appears in `git ls-files`.
+
 ## 6. Registry maintenance
 
 When a corpus is added:
