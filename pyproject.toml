@@ -99,10 +99,15 @@ strict = true
 warn_unreachable = true
 disallow_any_explicit = true
 pretty = true
+# transformers ships py.typed but leaves many methods unannotated, so calling one
+# from strict code raises no-untyped-call. Excluding the package keeps
+# disallow_untyped_calls switched on for every other call we make.
+untyped_calls_exclude = ["transformers"]
 
 [[tool.mypy.overrides]]
 module = ["torch.*", "sacrebleu.*", "transformers.*", "datasets.*", "peft.*", "gradio.*"]
 ignore_missing_imports = true
+
 
 [tool.pytest.ini_options]
 minversion = "9.0"

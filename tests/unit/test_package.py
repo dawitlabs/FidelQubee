@@ -9,10 +9,14 @@ import pytest
 import fidelqubee
 import fidelqubee.normalization as norm
 
-IMPLEMENTED = ["fidelqubee", "fidelqubee.normalization"]
+IMPLEMENTED = [
+    "fidelqubee",
+    "fidelqubee.normalization",
+    "fidelqubee.corpus",
+    "fidelqubee.models",
+]
 PLANNED = [
     "fidelqubee.tokenization",
-    "fidelqubee.models",
     "fidelqubee.training",
     "fidelqubee.evaluation",
     "fidelqubee.inference",
@@ -37,7 +41,9 @@ def test_planned_subpackages_expose_no_api_yet(module: str) -> None:
     """Guards against stubs that look implemented.
 
     ``fidelqubee.collection`` left this list in Round 02 when it was actually
-    implemented. The rest stay here until the round that builds them.
+    implemented, and ``fidelqubee.models`` left it in Round 03 when the mBART-50
+    adaptation checks were built. The rest stay here until the round that builds
+    them.
     """
     mod = importlib.import_module(module)
     public = [n for n in vars(mod) if not n.startswith("_")]
