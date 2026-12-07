@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="482" viewBox="0 0 640 482" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Sentences altered by each normalization profile</title>
+<desc id="d">Measured on all 14,236 pairs. Zero collisions under conservative and default; expanded produces the first one.</desc>
+<rect width="640" height="482" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Sentences altered by each normalization profile</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Measured on all 14,236 pairs. Zero collisions under conservative and default; expanded</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">produces the first one.</text>
+<text x="72" y="78" font-size="11" fill="#6b6b76">percent of sentences changed</text>
+<line x1="72" y1="390.0" x2="616" y2="390.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="394.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="315.0" x2="616" y2="315.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="319.0" font-size="11" fill="#6b6b76" text-anchor="end">25</text>
+<line x1="72" y1="240.0" x2="616" y2="240.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="244.0" font-size="11" fill="#6b6b76" text-anchor="end">50</text>
+<line x1="72" y1="165.0" x2="616" y2="165.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="169.0" font-size="11" fill="#6b6b76" text-anchor="end">75</text>
+<line x1="72" y1="90.0" x2="616" y2="90.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="94.0" font-size="11" fill="#6b6b76" text-anchor="end">100</text>
+<rect x="116.7" y="328.2" width="42.0" height="61.8" fill="#2f4f7f"/>
+<text x="137.7" y="322.2" font-size="11" fill="#1b1b1f" text-anchor="middle">20.6%</text>
+<rect x="162.7" y="173.2" width="42.0" height="216.8" fill="url(#hatch)"/>
+<text x="183.7" y="167.2" font-size="11" fill="#1b1b1f" text-anchor="middle">72.3%</text>
+<text x="162.7" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">conservative</text>
+<rect x="298.0" y="202.6" width="42.0" height="187.4" fill="#2f4f7f"/>
+<text x="319.0" y="196.6" font-size="11" fill="#1b1b1f" text-anchor="middle">62.5%</text>
+<rect x="344.0" y="173.2" width="42.0" height="216.8" fill="url(#hatch)"/>
+<text x="365.0" y="167.2" font-size="11" fill="#1b1b1f" text-anchor="middle">72.3%</text>
+<text x="344.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">default</text>
+<rect x="479.3" y="201.4" width="42.0" height="188.6" fill="#2f4f7f"/>
+<text x="500.3" y="195.4" font-size="11" fill="#1b1b1f" text-anchor="middle">62.9%</text>
+<rect x="525.3" y="92.3" width="42.0" height="297.7" fill="url(#hatch)"/>
+<text x="546.3" y="86.3" font-size="11" fill="#1b1b1f" text-anchor="middle">99.2%</text>
+<text x="525.3" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">expanded</text>
+<rect x="72" y="446" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="457" font-size="12" fill="#1b1b1f">amh_Ethi</text>
+<rect x="292" y="446" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="457" font-size="12" fill="#1b1b1f">gaz_Latn</text>
+</svg>

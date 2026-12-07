@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="482" viewBox="0 0 760 482" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Religious share of training text and of training exposure</title>
+<desc id="d">Variant B changes only the exposure, by weighting. No pair is duplicated, so the amount of text is identical to variant A.</desc>
+<rect width="760" height="482" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Religious share of training text and of training exposure</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Variant B changes only the exposure, by weighting. No pair is duplicated, so the amount of text is</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">identical to variant A.</text>
+<text x="72" y="78" font-size="11" fill="#6b6b76">percent religious</text>
+<line x1="72" y1="390.0" x2="736" y2="390.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="394.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="315.0" x2="736" y2="315.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="319.0" font-size="11" fill="#6b6b76" text-anchor="end">25</text>
+<line x1="72" y1="240.0" x2="736" y2="240.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="244.0" font-size="11" fill="#6b6b76" text-anchor="end">50</text>
+<line x1="72" y1="165.0" x2="736" y2="165.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="169.0" font-size="11" fill="#6b6b76" text-anchor="end">75</text>
+<line x1="72" y1="90.0" x2="736" y2="90.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="94.0" font-size="11" fill="#6b6b76" text-anchor="end">100</text>
+<rect x="109.0" y="112.5" width="42.0" height="277.5" fill="#2f4f7f"/>
+<text x="130.0" y="106.5" font-size="11" fill="#1b1b1f" text-anchor="middle">92.5%</text>
+<rect x="155.0" y="112.5" width="42.0" height="277.5" fill="url(#hatch)"/>
+<text x="176.0" y="106.5" font-size="11" fill="#1b1b1f" text-anchor="middle">92.5%</text>
+<text x="155.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">A</text>
+<text x="155.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">natural</text>
+<rect x="275.0" y="112.5" width="42.0" height="277.5" fill="#2f4f7f"/>
+<text x="296.0" y="106.5" font-size="11" fill="#1b1b1f" text-anchor="middle">92.5%</text>
+<rect x="321.0" y="203.1" width="42.0" height="186.9" fill="url(#hatch)"/>
+<text x="342.0" y="197.1" font-size="11" fill="#1b1b1f" text-anchor="middle">62.3%</text>
+<text x="321.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">B</text>
+<text x="321.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">domain_balanced</text>
+<rect x="441.0" y="112.7" width="42.0" height="277.3" fill="#2f4f7f"/>
+<text x="462.0" y="106.7" font-size="11" fill="#1b1b1f" text-anchor="middle">92.4%</text>
+<rect x="487.0" y="112.7" width="42.0" height="277.3" fill="url(#hatch)"/>
+<text x="508.0" y="106.7" font-size="11" fill="#1b1b1f" text-anchor="middle">92.4%</text>
+<text x="487.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">C</text>
+<text x="487.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">high_confidence</text>
+<rect x="607.0" y="390.0" width="42.0" height="0.0" fill="#2f4f7f"/>
+<text x="628.0" y="384.0" font-size="11" fill="#1b1b1f" text-anchor="middle">0.0%</text>
+<rect x="653.0" y="390.0" width="42.0" height="0.0" fill="url(#hatch)"/>
+<text x="674.0" y="384.0" font-size="11" fill="#1b1b1f" text-anchor="middle">0.0%</text>
+<text x="653.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">D</text>
+<text x="653.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">non_religious</text>
+<rect x="72" y="446" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="457" font-size="12" fill="#1b1b1f">share of text</text>
+<rect x="292" y="446" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="457" font-size="12" fill="#1b1b1f">share of exposure</text>
+</svg>

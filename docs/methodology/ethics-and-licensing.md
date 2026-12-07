@@ -18,8 +18,15 @@ checkpoint, and must say so wherever results are published. It is acceptable for
 a university research project, which is what this is.
 
 Noted for completeness: our MIT-licensed comparison model, mBART-50, does not
-support either language — so the permissively licensed option is the one that
-needs the most work.
+list either language, so the permissively licensed option is the one that needs
+the work. Round 03 measured how much, and it is less than this sentence
+originally implied: mBART-50's subword vocabulary already represents both
+scripts, producing 4 unknown tokens in 503,588 on Amharic and none at all on
+Afaan Oromoo. What it lacks is the language tokens, which is an embedding-table
+change. What it also lacks, and no adaptation fixes, is any pretraining in
+either language. See
+[`../research/model-landscape.md`](../research/model-landscape.md) and
+[`../rounds/ROUND_03_REPORT.md`](../rounds/ROUND_03_REPORT.md) §10.
 
 ### Datasets
 
@@ -38,6 +45,63 @@ needs the most work.
 rights", not as "public domain". We may use such data for research; we may not
 rebundle it. This is why the registry stores identifiers and checksums instead
 of corpora.
+
+### Round 03: resolved per source, and the gate fails
+
+```bash
+uv run python scripts/audit_licensing.py   # artifacts/round03/licensing-inventory.json
+```
+
+Each source was resolved against its **underlying rights holder**, not its
+distributor, across six separate rights: academic research, commercial use,
+dataset redistribution, derived-dataset redistribution, model-weight
+publication, attribution. Permissions intersect down the chain and the most
+restrictive wins, with `unknown` outranking `conditional`. **Availability
+through an aggregator is never a permission**: OPUS repackaging grants no
+rights, so every OPUS corpus resolves against its own upstream.
+
+| source | research use | quarantined | why |
+|---|---|---|---|
+| tico19 | **permitted** | no | CC0 |
+| flores200 | **permitted** | no | CC-BY-SA-4.0 |
+| opus_wikimedia | **permitted** | no | upstream licence readable |
+| aau_jw_bible | **unknown** | **yes** | rights holder is Watch Tower, not AAU |
+| aau_jw_daily | **unknown** | **yes** | same |
+| opus_nllb | unknown | yes | web-mined; per-sentence copyright unestablishable |
+| opus_multiccaligned | unknown | yes | same |
+| opus_xlent | unknown | yes | same, and the units are entity pairs, not sentences |
+| opus_ubuntu | unknown | yes | the licensing wiki page returned HTTP 404 on 2026-12-07 |
+| jeremaion_mt | unknown | yes | machine-translated, double-pivoted through English |
+| ethiomt | unknown | yes | not released; no direct am-om subset |
+| yeswa_stories | unknown | yes | access blocked, licence unread |
+
+**The governance gate does not pass.** Two datasets sit in a usable split
+without a resolved research permission: `aau_jw_bible` (7,834 pairs) and
+`aau_jw_daily` (3,417 pairs), together **11,251 pairs, 79.03% of the corpus and
+92.51% of the training split**.
+
+The reasoning, stated exactly: the AAU repository asks that users of the corpora
+cite the papers for research and educational use, carries no LICENSE file, and
+the GitHub API reports its licence as `null`. AAU compiled the corpora and is
+not the rights holder of the underlying Jehovah's Witnesses publications, so it
+cannot grant permissions over them. The jw.org Terms of Use grant personal,
+non-commercial use to an individual reader and do not mention research or
+redistribution.
+
+So local research use of 79% of this corpus rests on a **text-and-data-mining or
+research exception**, not on a licence. That may well be a sound basis in the
+relevant jurisdiction and it is not ours to assert. Two decisions are recorded
+as `pending` for the owner, with the question written out in full, in
+`artifacts/round03/licensing-inventory.json`. The same source's
+`model_weight_publication` right is also pending.
+
+This is now carried with the corpus as the `licensing-decision-pending`
+limitation at blocking-for-publication severity:
+[`../releases/fidelqubee-corpus-v1-rc1.json`](../releases/fidelqubee-corpus-v1-rc1.json).
+
+Consequences already in force: nothing is published, no dataset is distributed,
+the corpus text stays out of git, and the release manifest ships checksums
+rather than sentences ([`corpus-versioning.md`](corpus-versioning.md) §2).
 
 `facebook/flores` is **gated** (`gated: auto`, 401 without a token). Access
 terms must be accepted individually; we cannot accept them on anyone's behalf
@@ -110,14 +174,37 @@ in [`../research/linguistic-analysis.md`](../research/linguistic-analysis.md)
 §2.6 pending native-speaker review.
 
 Amharic homophone folding erases a real orthographic distinction. It is
-justified by Belay et al. (2022) and can be switched off by flag before a run (the **setting** is reversible; the **transformation applied to text is not**, because the mapping is many-to-one), but a user whose
-spelling convention is folded away is having their orthography normalized to
-someone else's. This is why folding is a tested experiment with an off switch
-rather than a hardcoded assumption.
+justified by Belay et al. (2022) and can be switched off by flag before a run
+(the **setting** is reversible; the **transformation applied to text is not**,
+because the mapping is many-to-one), but a user whose spelling convention is
+folded away is having their orthography normalized to someone else's. This is
+why folding is a tested experiment with an off switch rather than a hardcoded
+assumption.
+
+Round 03 measured the cost instead of reasoning about it. Folding changes 8,892
+of 14,236 Amharic sentences (62.46%) and removes 429 vocabulary types, and
+causes **zero collisions**: no two distinct corpus sentences become the same
+string, and no two distinct pairs become the same training example. The
+`expanded` profile, which additionally folds the ኸ series and lowercases Afaan
+Oromoo, costs 2,535 Oromo types and produces the first collision, so it is
+measured and not adopted. See
+[`normalization-study.md`](normalization-study.md).
 
 ## 5. Scraping
 
-No scraping was performed in Round 01. Before any:
+Round 03 performed a bounded discovery pass. 107 requests across 4 sites, every
+one logged, robots.txt read first and **failed closed**: ENA, waltainfo and
+press.et refuse our agent, so nothing was fetched from them. Rate limiter floor
+2 seconds. Results in `artifacts/round03/discovery-report-full.json` and
+[`../rounds/ROUND_03_REPORT.md`](../rounds/ROUND_03_REPORT.md) §4.
+
+Rule 4 below was the governing constraint and it held: everything discovered is
+**monolingual**, and no co-published article pair was treated as parallel. Zero
+sentences entered the corpus from scraping. The acquisition demonstration
+recorded `data_kind: monolingual`, `is_parallel: false`,
+`enters_parallel_corpus: false` and left rights unresolved.
+
+The original rules, which still govern any future pass:
 
 1. Read `robots.txt` and the site's terms of use; respect both.
 2. Rate-limit and identify the client generically. **No personal contact details

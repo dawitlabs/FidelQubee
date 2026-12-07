@@ -7,6 +7,14 @@ validated by a speaker of either language.
 That sentence is the most important one here. Everything below is a *prepared
 instrument*, not a result.
 
+**Round 03 rebuilt the instrument.** The design in §§3 to 6 was Round 02's and
+is superseded by §§8 to 12: a 14-field rubric with every level defined, two
+sampling frames kept apart, every pair read by both reviewers, and agreement
+arithmetic that reports undefined rather than guessing. Two of Round 02's
+choices were reversed on measured grounds and the reversals are recorded in
+§12. The sections below are kept because they state the reasoning that still
+holds.
+
 ## 1. What human review is for, and what it cannot be replaced by
 
 The pipeline produces automatic verdicts: a language label, a length ratio, a
@@ -200,3 +208,143 @@ quality argument of the project.
   opaque identifier.
 
 See [`ethics-and-licensing.md`](ethics-and-licensing.md).
+
+---
+
+# Round 03 instrument
+
+```bash
+uv run python scripts/build_annotation_worksheets.py --random 120 --difficult 60
+# artifacts/round03/annotation/{worksheet-random.tsv,worksheet-difficult.tsv,
+#                              reviewer-instructions.md,programme.json}
+```
+
+## 8. Why the instrument was rebuilt
+
+Round 03 measured how far the automatic signals fall short, which changed what
+the review has to carry. Against a deliberately flipped negation the lexical
+aligner scored **AUC 0.487** on held-out data, and against a swapped numeral
+**0.524** ([`../research/semantic-alignment.md`](../research/semantic-alignment.md)
+§4). Below 0.500 means the corrupted pair tends to score higher than the
+correct one.
+
+So the review is not a spot-check on a pipeline that mostly works. On negation
+and quantity, which is where meaning most obviously flips, it is the only
+instrument this project has.
+
+## 9. Two frames, kept apart
+
+| frame | pairs | purpose | supports a rate? |
+|---|---|---|---|
+| random | 120 | estimate how often the corpus is wrong | **yes** |
+| difficult | 60 | find failure modes | **no** |
+
+The random frame is stratified and seed-determined, reaching **all 36 strata**,
+so a defect rate measured on it estimates the corpus's rate. The difficult frame
+deliberately over-samples suspect pairs, hardest first by how many independent
+concerns they carry, so a rate measured on it estimates nothing.
+
+They are drawn disjoint, written to separate files, and `programme.json` records
+`frames_pooled: false`. Pooling them would give a biased sample the authority of
+a fair one, and no later reader could detect it from the numbers.
+
+## 10. Seven stratification dimensions
+
+`dataset | domain | length | alignment | lid_confidence | normalization | dialect_uncertainty`
+
+36 distinct strata over 14,236 pairs. Two are worth explaining.
+
+`lid_confidence` takes the **weaker** of the two sides, so a pair the classifier
+was sure about in Amharic and unsure about in Oromo is sampled as uncertain.
+
+`dialect_uncertainty` reads `unlabelled` for every row. That is an honest
+constant, not an oversight: no source carries a dialect label and Phase E found
+none in the evaluation set either. It is kept as a dimension so the gap is
+recorded and the sampling spreads across it the moment a label exists.
+
+## 11. Fourteen fields, every level defined
+
+Ordinal: `semantic_equivalence`, `fluency`, `grammar` (1 to 5),
+`reviewer_confidence` (1 to 3).
+
+Categorical: `amharic_is_amharic`, `oromo_is_oromo`, `morphology_correct`,
+`vowel_length_and_gemination_correct`, `negation_preserved`,
+`entities_preserved`, `dialect_observation`, `accept`.
+
+Free text: `suggested_correction`, `reviewer_comment`.
+
+The full rubric with every level's definition is generated to
+`artifacts/round03/annotation/reviewer-instructions.md`, so the reviewer reads
+the same definitions the code enforces. A level without a definition is not a
+rubric level: two reviewers read an undefined "3" differently, and their
+disagreement is then measured as a property of the corpus instead of the
+instructions.
+
+`unsure` is an allowed answer on every judgement field. Forcing a yes or no
+manufactures data where the reviewer had none, and a guess is worse than a gap
+because it cannot be told apart from a judgement.
+
+Two fields are new and specific to this pair:
+`vowel_length_and_gemination_correct`, because a length error in Afaan Oromoo is
+a different word rather than a typo; and `dialect_observation` as a closed
+category list rather than free text, so the answers aggregate.
+
+## 12. Two reversals from the Round 02 design
+
+**`automatic_flags` is now withheld.** §4 above shows it to the reviewer, on the
+reasoning that they are entitled to know what the pipeline thought. Round 03
+reverses that. The pipeline's verdict is measured below chance on negation,
+which is exactly where the reviewer's judgement is most needed, so showing it
+anchors them to a signal that is wrong there. The stratum still carries the
+information for the analysis to join on afterwards, and the reviewer never sees
+it. `annotation.Row` has no judgement attributes at all, so there is nowhere for
+a pipeline verdict or a generated answer to be written.
+
+**Agreement is quadratically weighted Cohen's kappa, not Krippendorff's alpha.**
+§6 above planned alpha for the ordinal columns. Weighted kappa was chosen
+instead: with exactly two reviewers and every pair read by both, alpha's
+advantages over kappa do not apply, and kappa's arithmetic is auditable by hand,
+which matters for a number nobody can sanity-check by eye.
+
+Quadratic weighting means a 4 against a 5 counts as a near miss and a 1 against
+a 5 as a full disagreement. Treating a five-point scale as unordered categories
+reports two reviewers who nearly agree as two who do not.
+
+## 13. Agreement, adjudication and the undefined case
+
+Every pair goes to **both** reviewers rather than being divided between them.
+Splitting would cover more pairs and remove the only check on the reviewers
+themselves; agreement cannot be computed on rows one person saw. 180 pairs
+become 360 worksheet rows.
+
+Kappa is reported as **undefined, with its reason**, when both reviewers use a
+single label throughout. Expected agreement is then 1.0 and the formula divides
+by zero: reporting 0.0 would read as total disagreement between two people who
+agreed on everything, and reporting 1.0 would claim a chance-corrected result
+from no variance at all.
+
+Adjudication allows a one-step ordinal difference and no categorical slack. A 4
+against a 5 on a subjective scale is not a dispute about the sentence, and
+sending every one to a third reader would bury the real disagreements. Between
+`lost` and `scope_changed` there is no distance, so any difference goes.
+
+## 14. Status, and what closes it
+
+| | |
+|---|---|
+| worksheet rows prepared | 360 |
+| rows returned by reviewers | **0** |
+| reviewers recruited | **0** of 2 required |
+| adjudicator | 1 required |
+| human validation complete | **no** |
+
+Recruiting the reviewers is the project owner's task. The code can prepare the
+worksheet and compute agreement; it cannot supply the judgements, and generating
+them would destroy the only independent check the project has. One reviewer does
+not close the blocker either, because a single reading has nothing to be checked
+against.
+
+**Preparing a worksheet is not validation.** The blocker is recorded as
+`human-validation-absent` at blocking severity in
+[`../releases/fidelqubee-corpus-v1-rc1.json`](../releases/fidelqubee-corpus-v1-rc1.json),
+so it travels with the corpus rather than living only in prose.

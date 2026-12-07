@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="482" viewBox="0 0 820 482" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Domain composition differs by split</title>
+<desc id="d">Training is near-uniform religious text; the test split is predominantly public health. A test score measures domain transfer.</desc>
+<rect width="820" height="482" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Domain composition differs by split</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Training is near-uniform religious text; the test split is predominantly public health. A test score measures</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">domain transfer.</text>
+<text x="72" y="78" font-size="11" fill="#6b6b76">percent of split</text>
+<line x1="72" y1="390.0" x2="796" y2="390.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="394.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="315.0" x2="796" y2="315.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="319.0" font-size="11" fill="#6b6b76" text-anchor="end">25</text>
+<line x1="72" y1="240.0" x2="796" y2="240.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="244.0" font-size="11" fill="#6b6b76" text-anchor="end">50</text>
+<line x1="72" y1="165.0" x2="796" y2="165.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="169.0" font-size="11" fill="#6b6b76" text-anchor="end">75</text>
+<line x1="72" y1="90.0" x2="796" y2="90.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="94.0" font-size="11" fill="#6b6b76" text-anchor="end">100</text>
+<rect x="146.7" y="112.5" width="42.0" height="277.5" fill="#2f4f7f"/>
+<text x="167.7" y="106.5" font-size="11" fill="#1b1b1f" text-anchor="middle">92.5%</text>
+<rect x="192.7" y="367.5" width="42.0" height="22.5" fill="url(#hatch)"/>
+<text x="213.7" y="361.5" font-size="11" fill="#1b1b1f" text-anchor="middle">7.5%</text>
+<text x="192.7" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">train</text>
+<text x="192.7" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">10,932 pairs</text>
+<rect x="388.0" y="91.6" width="42.0" height="298.4" fill="#2f4f7f"/>
+<text x="409.0" y="85.6" font-size="11" fill="#1b1b1f" text-anchor="middle">99.5%</text>
+<rect x="434.0" y="388.4" width="42.0" height="1.6" fill="url(#hatch)"/>
+<text x="455.0" y="382.4" font-size="11" fill="#1b1b1f" text-anchor="middle">0.5%</text>
+<text x="434.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">validation</text>
+<text x="434.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">569 pairs</text>
+<rect x="629.3" y="327.3" width="42.0" height="62.7" fill="#2f4f7f"/>
+<text x="650.3" y="321.3" font-size="11" fill="#1b1b1f" text-anchor="middle">20.9%</text>
+<rect x="675.3" y="152.7" width="42.0" height="237.3" fill="url(#hatch)"/>
+<text x="696.3" y="146.7" font-size="11" fill="#1b1b1f" text-anchor="middle">79.1%</text>
+<text x="675.3" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">test</text>
+<text x="675.3" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">2,735 pairs</text>
+<rect x="72" y="446" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="457" font-size="12" fill="#1b1b1f">religious</text>
+<rect x="292" y="446" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="457" font-size="12" fill="#1b1b1f">public health</text>
+</svg>

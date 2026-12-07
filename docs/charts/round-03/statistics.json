@@ -1,0 +1,193 @@
+{
+  "generated_at": "2026-12-07T14:00:57+00:00",
+  "source": "every value read from another script's artifact; nothing is computed here, so a chart cannot disagree with its measurement",
+  "charts": [
+    "domain-composition-by-split.svg",
+    "alignment-negative-controls.svg",
+    "normalization-profiles.svg",
+    "tokenizer-fragmentation.svg",
+    "corpus-variants.svg"
+  ],
+  "statistics": {
+    "domain_composition_by_split": {
+      "train": {
+        "records": 10932,
+        "religious": 10113,
+        "religious_percent": 92.51,
+        "public_health": 819,
+        "public_health_percent": 7.49
+      },
+      "validation": {
+        "records": 569,
+        "religious": 566,
+        "religious_percent": 99.47,
+        "public_health": 3,
+        "public_health_percent": 0.53
+      },
+      "test": {
+        "records": 2735,
+        "religious": 572,
+        "religious_percent": 20.91,
+        "public_health": 2163,
+        "public_health_percent": 79.09
+      },
+      "corpus": {
+        "records": 14236,
+        "religious": 11251,
+        "religious_percent": 79.03,
+        "public_health": 2985,
+        "public_health_percent": 20.97
+      }
+    },
+    "alignment_negative_controls": {
+      "shuffled": {
+        "fitted_auc": 1.0,
+        "held_out_auc": 0.9185,
+        "below_chance_held_out": false
+      },
+      "length_matched": {
+        "fitted_auc": 1.0,
+        "held_out_auc": 0.9079,
+        "below_chance_held_out": false
+      },
+      "lexical_neighbour": {
+        "fitted_auc": 0.9994,
+        "held_out_auc": 0.8443,
+        "below_chance_held_out": false
+      },
+      "same_document": {
+        "fitted_auc": 1.0,
+        "held_out_auc": 0.8323,
+        "below_chance_held_out": false
+      },
+      "truncated_target": {
+        "fitted_auc": 0.8178,
+        "held_out_auc": 0.6137,
+        "below_chance_held_out": false
+      },
+      "numeral_corrupted": {
+        "fitted_auc": 0.6148,
+        "held_out_auc": 0.5243,
+        "below_chance_held_out": false
+      },
+      "negation_flipped": {
+        "fitted_auc": 0.5078,
+        "held_out_auc": 0.487,
+        "below_chance_held_out": true
+      },
+      "amharic_negation_removed": {
+        "fitted_auc": 0.6207,
+        "held_out_auc": 0.4902,
+        "below_chance_held_out": true
+      }
+    },
+    "normalization_profiles": {
+      "conservative": {
+        "amh_Ethi": {
+          "changed_fraction": 0.2059,
+          "vocabulary_reduction": 30,
+          "collision_groups": 0
+        },
+        "gaz_Latn": {
+          "changed_fraction": 0.7228,
+          "vocabulary_reduction": 413,
+          "collision_groups": 0
+        },
+        "pair_collision_groups": 0,
+        "lossy_steps": []
+      },
+      "default": {
+        "amh_Ethi": {
+          "changed_fraction": 0.6246,
+          "vocabulary_reduction": 429,
+          "collision_groups": 0
+        },
+        "gaz_Latn": {
+          "changed_fraction": 0.7228,
+          "vocabulary_reduction": 413,
+          "collision_groups": 0
+        },
+        "pair_collision_groups": 0,
+        "lossy_steps": [
+          "fold_homophones",
+          "wordspace_to_space"
+        ]
+      },
+      "expanded": {
+        "amh_Ethi": {
+          "changed_fraction": 0.6288,
+          "vocabulary_reduction": 429,
+          "collision_groups": 0
+        },
+        "gaz_Latn": {
+          "changed_fraction": 0.9923,
+          "vocabulary_reduction": 2535,
+          "collision_groups": 1
+        },
+        "pair_collision_groups": 0,
+        "lossy_steps": [
+          "fold_homophones",
+          "wordspace_to_space",
+          "fold_velar_h",
+          "lowercase"
+        ]
+      }
+    },
+    "tokenizer_fragmentation": {
+      "mbart50": {
+        "amh_Ethi": {
+          "tokens_per_sentence": 35.65,
+          "unknown_tokens": 4,
+          "unknown_rate": 7.9e-06
+        },
+        "gaz_Latn": {
+          "tokens_per_sentence": 50.55,
+          "unknown_tokens": 0,
+          "unknown_rate": 0.0
+        }
+      },
+      "nllb200": {
+        "amh_Ethi": {
+          "tokens_per_sentence": 34.22,
+          "unknown_tokens": 72,
+          "unknown_rate": 0.0001478
+        },
+        "gaz_Latn": {
+          "tokens_per_sentence": 36.84,
+          "unknown_tokens": 0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "corpus_variants": {
+      "A_natural": {
+        "unique_train_pairs": 10932,
+        "effective_train_exposure": 10932.0,
+        "religious_text_share": 92.51,
+        "religious_exposure_share": 92.51,
+        "viable_for_training": true
+      },
+      "B_domain_balanced": {
+        "unique_train_pairs": 10932,
+        "effective_train_exposure": 16230.3,
+        "religious_text_share": 92.51,
+        "religious_exposure_share": 62.31,
+        "viable_for_training": true
+      },
+      "C_high_confidence": {
+        "unique_train_pairs": 10634,
+        "effective_train_exposure": 10634.0,
+        "religious_text_share": 92.43,
+        "religious_exposure_share": 92.43,
+        "viable_for_training": true
+      },
+      "D_non_religious": {
+        "unique_train_pairs": 819,
+        "effective_train_exposure": 819.0,
+        "religious_text_share": 0.0,
+        "religious_exposure_share": 0.0,
+        "viable_for_training": false
+      }
+    }
+  }
+}
