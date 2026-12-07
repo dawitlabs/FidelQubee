@@ -1,0 +1,44 @@
+[
+  {
+    "dataset_id": "aau_jw_bible",
+    "right": "academic_research",
+    "status": "pending",
+    "basis": "",
+    "question": "The AAU repository permits research and educational use but is not the rights holder of the underlying Jehovah's Witnesses publications, whose terms grant only personal, non-commercial use to an individual reader and do not mention research. Local research use of this corpus therefore rests on a text-and-data-mining or research exception rather than on a licence. Does the university accept that basis, in writing, for 7,834 pairs (55% of the corpus, 64% of the training split)?"
+  },
+  {
+    "dataset_id": "aau_jw_daily",
+    "right": "academic_research",
+    "status": "pending",
+    "basis": "",
+    "question": "The same question as aau_jw_bible, for a further 3,417 pairs (24% of the corpus, 28% of the training split)."
+  },
+  {
+    "dataset_id": "aau_jw_bible",
+    "right": "model_weight_publication",
+    "status": "pending",
+    "basis": "",
+    "question": "The underlying terms prohibit distributing the text 'with or as part of any software application (including uploading such materials to a server for use by a software application)'. Whether publishing or serving weights fine-tuned on that text falls inside that prohibition is a legal question this project cannot answer. Must the Round 10 deliverable avoid publishing weights and avoid a public server, or will the instructor accept a local-only demonstration?"
+  },
+  {
+    "dataset_id": "aau_jw_daily",
+    "right": "model_weight_publication",
+    "status": "pending",
+    "basis": "",
+    "question": "The same question as aau_jw_bible."
+  },
+  {
+    "dataset_id": "yeswa_stories",
+    "right": "academic_research",
+    "status": "pending",
+    "basis": "",
+    "question": "The Hugging Face endpoint still refuses anonymous access and the Nwulite Obodo Open Data License has not been read. Should the authors be contacted to request access and a licence copy?"
+  },
+  {
+    "dataset_id": "opus_wikimedia",
+    "right": "academic_research",
+    "status": "pending",
+    "basis": "",
+    "question": "CC-BY-SA-4.0 permits research use outright, so no decision is needed for research. This entry records the share-alike question instead: if a derived corpus release ever includes these 748 pairs, the whole release may have to be CC-BY-SA-4.0. Keep the Wikimedia pairs in a separately licensed partition, or accept share-alike for the release?"
+  }
+]
