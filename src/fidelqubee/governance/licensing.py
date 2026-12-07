@@ -36,9 +36,18 @@ class UsageRight(StrEnum):
     all of them, CC-BY-NC-4.0 grants research but not commerce, and a
     no-licence repository of third-party copyrighted text grants none of them on
     its own authority.
+
+    :attr:`MODEL_TRAINING` is deliberately not folded into
+    :attr:`ACADEMIC_RESEARCH`. Reading a corpus to measure it and fitting a
+    tokenizer vocabulary or model weights on it are different acts: the second
+    copies the text into an artifact that outlives the reading, and a permission
+    to study a corpus does not on its own say anything about that. The
+    separation is what lets Round 04 measure licence-unresolved text while
+    refusing to train on it, which is exactly the position this project is in.
     """
 
     ACADEMIC_RESEARCH = "academic_research"
+    MODEL_TRAINING = "model_training"
     COMMERCIAL_USE = "commercial_use"
     DATASET_REDISTRIBUTION = "dataset_redistribution"
     DERIVED_DATASET_REDISTRIBUTION = "derived_dataset_redistribution"
@@ -366,3 +375,84 @@ def inventory(registry: Mapping[str, SourceRights]) -> dict[str, object]:
             k for k, v in registry.items() if v.usable_for_research and not v.quarantined
         ),
     }
+
+
+USABLE_FOR_TRAINING: frozenset[Permission] = frozenset(
+    {Permission.PERMITTED, Permission.CONDITIONAL}
+)
+"""Permissions under which a source's text may be fitted into an artifact.
+
+Deliberately the same two values :data:`USABLE_FOR_RESEARCH` admits, and
+deliberately a separate constant: the two gates answer different questions and
+one of them may tighten later without dragging the other with it.
+"""
+
+
+def training_permission(
+    dataset_id: str,
+    registry: Mapping[str, SourceRights],
+    decisions: Sequence[RightsDecision] = (),
+) -> Permission:
+    """The resolved training permission for one dataset, after decisions.
+
+    An ``APPROVED`` :class:`RightsDecision` on :attr:`UsageRight.MODEL_TRAINING`
+    raises the answer to :attr:`Permission.CONDITIONAL` rather than to
+    ``PERMITTED``: a human accepting responsibility for an unanswered question
+    is a condition on the use, not a licence grant, and reporting it as one
+    would erase the distinction the decision log exists to keep.
+    """
+    if dataset_id not in registry:
+        return Permission.UNKNOWN
+    resolved = registry[dataset_id].resolved[UsageRight.MODEL_TRAINING]
+    if resolved in USABLE_FOR_TRAINING:
+        return resolved
+    if _approved(decisions, dataset_id, UsageRight.MODEL_TRAINING):
+        return Permission.CONDITIONAL
+    return resolved
+
+
+def authorized_for_training(
+    registry: Mapping[str, SourceRights],
+    decisions: Sequence[RightsDecision] = (),
+) -> frozenset[str]:
+    """The dataset ids whose text may be fitted into a tokenizer or model."""
+    return frozenset(
+        dataset_id
+        for dataset_id in registry
+        if training_permission(dataset_id, registry, decisions) in USABLE_FOR_TRAINING
+    )
+
+
+def assert_model_training_rights(
+    datasets: Iterable[str],
+    registry: Mapping[str, SourceRights],
+    decisions: Sequence[RightsDecision] = (),
+) -> None:
+    """Raise unless every dataset being trained on may be trained on.
+
+    The training counterpart to :func:`assert_training_rights`, which gates
+    entry into a split. Passing that gate is not passing this one: Round 03's
+    corpus holds three datasets in usable splits, and on the retrieval date only
+    one of them had a readable permission to fit text into an artifact.
+    """
+    in_use = sorted(set(datasets))
+    unregistered = [d for d in in_use if d not in registry]
+    if unregistered:
+        raise RightsError(
+            f"{len(unregistered)} dataset(s) would be trained on with no rights "
+            f"record: {unregistered}. A source whose permissions have not been "
+            "read cannot be trained on."
+        )
+    refused = {
+        dataset: {
+            "resolved_training_permission": training_permission(dataset, registry, decisions).value,
+            "bound_by": registry[dataset].binding_party(UsageRight.MODEL_TRAINING),
+        }
+        for dataset in in_use
+        if training_permission(dataset, registry, decisions) not in USABLE_FOR_TRAINING
+    }
+    if refused:
+        raise RightsError(
+            f"{len(refused)} dataset(s) would be trained on without a model-training "
+            f"permission and without an approved decision: {refused}"
+        )

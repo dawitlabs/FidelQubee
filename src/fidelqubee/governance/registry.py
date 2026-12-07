@@ -24,6 +24,7 @@ RETRIEVED = "2026-12-07"
 
 _PERMITTED_ALL: Mapping[UsageRight, Permission] = {
     UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+    UsageRight.MODEL_TRAINING: Permission.PERMITTED,
     UsageRight.COMMERCIAL_USE: Permission.PERMITTED,
     UsageRight.DATASET_REDISTRIBUTION: Permission.PERMITTED,
     UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.PERMITTED,
@@ -40,6 +41,10 @@ WATCH_TOWER = RightsRecord(
         # individual reader, not to a research programme, and it is narrower than
         # academic research use. Recorded as unknown rather than permitted.
         UsageRight.ACADEMIC_RESEARCH: Permission.UNKNOWN,
+        # The terms address reading, copying and distributing the publications.
+        # They do not address fitting their text into a tokenizer vocabulary or
+        # into model weights, so nobody has answered the question.
+        UsageRight.MODEL_TRAINING: Permission.UNKNOWN,
         UsageRight.COMMERCIAL_USE: Permission.PROHIBITED,
         UsageRight.DATASET_REDISTRIBUTION: Permission.PROHIBITED,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.PROHIBITED,
@@ -112,6 +117,10 @@ AAU_REDISTRIBUTOR = RightsRecord(
     licence_label="no licence stated; README requests citation for research and educational use",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.CONDITIONAL,
+        # "research and educational purposes" reaches training a research model,
+        # over text the AAU owns. It owns none of this text, so the resolved
+        # answer comes from the rights holder above rather than from here.
+        UsageRight.MODEL_TRAINING: Permission.CONDITIONAL,
         UsageRight.COMMERCIAL_USE: Permission.UNKNOWN,
         UsageRight.DATASET_REDISTRIBUTION: Permission.UNKNOWN,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.UNKNOWN,
@@ -168,6 +177,10 @@ FLORES_HOLDER = RightsRecord(
     licence_label="CC-BY-SA-4.0",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+        # The licence permits it. This project's own reservation policy forbids
+        # it, and a policy is not a permission: fidelqubee.audit.benchmarks
+        # holds the gate that keeps reserved rows out of every fitted artifact.
+        UsageRight.MODEL_TRAINING: Permission.PERMITTED,
         UsageRight.COMMERCIAL_USE: Permission.PERMITTED,
         UsageRight.DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
@@ -194,6 +207,7 @@ WIKIMEDIA_HOLDER = RightsRecord(
     licence_label="CC-BY-SA-4.0 (and GFDL)",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+        UsageRight.MODEL_TRAINING: Permission.PERMITTED,
         UsageRight.COMMERCIAL_USE: Permission.PERMITTED,
         UsageRight.DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
@@ -267,6 +281,7 @@ WEB_CRAWL_UNDERLYING = RightsRecord(
     licence_label="unknown; per-page copyright retained by each publisher",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.UNKNOWN,
+        UsageRight.MODEL_TRAINING: Permission.UNKNOWN,
         UsageRight.COMMERCIAL_USE: Permission.UNKNOWN,
         UsageRight.DATASET_REDISTRIBUTION: Permission.UNKNOWN,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.UNKNOWN,
@@ -319,6 +334,7 @@ ODC_BY_DATABASE = RightsRecord(
     licence_label="ODC-By 1.0 (database rights only)",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+        UsageRight.MODEL_TRAINING: Permission.PERMITTED,
         UsageRight.COMMERCIAL_USE: Permission.PERMITTED,
         UsageRight.DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
@@ -376,6 +392,11 @@ MACHINE_TRANSLATION_SERVICE = RightsRecord(
     licence_label="unknown; service terms typically restrict derived model training",
     permissions={
         UsageRight.ACADEMIC_RESEARCH: Permission.UNKNOWN,
+        # The dataset's README names no service, so no terms could be read. The
+        # widely-reported restriction on training from service output is not
+        # recorded as a prohibition here because it was not retrieved for this
+        # service; the methodological exclusion is what actually binds.
+        UsageRight.MODEL_TRAINING: Permission.UNKNOWN,
         UsageRight.COMMERCIAL_USE: Permission.PROHIBITED,
         UsageRight.DATASET_REDISTRIBUTION: Permission.UNKNOWN,
         UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.UNKNOWN,
@@ -518,6 +539,7 @@ REGISTRY: Mapping[str, SourceRights] = {
             licence_label="Nwulite Obodo Open Data License (NOODL)",
             permissions={
                 UsageRight.ACADEMIC_RESEARCH: Permission.UNKNOWN,
+                UsageRight.MODEL_TRAINING: Permission.UNKNOWN,
                 UsageRight.COMMERCIAL_USE: Permission.UNKNOWN,
                 UsageRight.DATASET_REDISTRIBUTION: Permission.UNKNOWN,
                 UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.UNKNOWN,
@@ -563,6 +585,9 @@ MODEL_RIGHTS: Mapping[str, RightsRecord] = {
         licence_label="CC-BY-NC-4.0",
         permissions={
             UsageRight.ACADEMIC_RESEARCH: Permission.PERMITTED,
+            # Adaptation is permitted; the noncommercial condition rides into
+            # every derivative, which is why this is conditional and not granted.
+            UsageRight.MODEL_TRAINING: Permission.CONDITIONAL,
             UsageRight.COMMERCIAL_USE: Permission.PROHIBITED,
             UsageRight.DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
             UsageRight.DERIVED_DATASET_REDISTRIBUTION: Permission.CONDITIONAL,
