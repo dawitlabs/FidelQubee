@@ -1,0 +1,104 @@
+[project]
+name = "fidelqubee"
+version = "0.1.0"
+description = "Direct bidirectional neural machine translation between Amharic and Afaan Oromoo"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+authors = [{ name = "FidelQubee Group 02" }]
+keywords = ["machine-translation", "amharic", "afaan-oromoo", "low-resource-nlp", "nllb"]
+classifiers = [
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Intended Audience :: Science/Research",
+]
+dependencies = []
+
+[project.optional-dependencies]
+data = [
+  "pandas>=3.1.2",
+  "datasets>=5.2.0",
+  "beautifulsoup4>=4.15.0",
+  "lxml>=6.2.1",
+  "scrapy>=2.20.0",
+]
+train = [
+  "torch>=2.15.0",
+  "transformers>=5.26.0",
+  "tokenizers>=0.23.3",
+  "sentencepiece>=0.2.3",
+  "accelerate>=1.16.0",
+  "peft>=0.22.0",
+  "tensorboard>=2.22.0",
+]
+eval = ["sacrebleu>=2.6.0"]
+app = ["gradio>=6.33.0"]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17.6",
+  "mypy>=2.4.1",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fidelqubee"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",      # pycodestyle / pyflakes
+  "I",                 # isort
+  "UP",                # pyupgrade
+  "B",                 # bugbear
+  "SIM",               # simplify
+  "RUF",               # ruff-specific
+  "N",                 # pep8-naming
+  "PL",                # pylint
+  "PTH",               # use pathlib
+  "RET", "C4", "ARG",
+]
+# RUF001/002/003 flag "ambiguous" non-ASCII characters. This project is about
+# Ethiopic and Qubee text, so Fidel characters and apostrophe variants appear in
+# source, docstrings and test data by necessity. Invisible characters are still
+# banned: they are written as chr(0x....) and PLE2502/PLE2515 stay enabled.
+ignore = ["PLR0913", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src", "tests", "scripts"]
+strict = true
+warn_unreachable = true
+disallow_any_explicit = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = ["torch.*", "sacrebleu.*", "transformers.*", "datasets.*", "peft.*", "gradio.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+  "integration: tests that need network, large models, or GPU (deselected in CI)",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["src/fidelqubee"]
+branch = true

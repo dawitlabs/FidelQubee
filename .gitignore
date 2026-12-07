@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+hf_token*
+.huggingface/
+
+# Local AI coding agents
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+CODEX.md
+.cursorrules
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.windsurfrules
+.aider*
+.github/copilot-instructions.md
+.github/instructions/
+
+# Data: never commit corpora. Registries and checksums are tracked explicitly.
+data/raw/*
+data/interim/*
+data/processed/*
+data/benchmarks/*
+!data/**/.gitkeep
+!data/**/README.md
+
+# Model checkpoints and large artifacts
+artifacts/*
+!artifacts/.gitkeep
+*.bin
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.model
+*.vocab
+!tests/fixtures/**
+
+# Training logs / experiment tracking
+runs/
+wandb/
+tensorboard/
+experiments/*/checkpoints/
+experiments/*/logs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
