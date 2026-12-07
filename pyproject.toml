@@ -108,6 +108,15 @@ untyped_calls_exclude = ["transformers"]
 module = ["torch.*", "sacrebleu.*", "transformers.*", "datasets.*", "peft.*", "gradio.*"]
 ignore_missing_imports = true
 
+# sentencepiece ships py.typed, so mypy checks its generated protobuf module,
+# where every message class is installed at import time by the protobuf builder
+# and no attribute is statically visible. Skipping the import makes
+# ModelProto usable; the rest of the sentencepiece package stays checked.
+[[tool.mypy.overrides]]
+module = ["sentencepiece.sentencepiece_model_pb2"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
 
 [tool.pytest.ini_options]
 minversion = "9.0"

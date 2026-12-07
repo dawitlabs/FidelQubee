@@ -381,14 +381,28 @@ OROMO_REQUIREMENTS: tuple[Requirement, ...] = (
     Requirement(
         requirement_id="OM-03",
         language="gaz_Latn",
-        title="The hudhaa is preserved as written",
+        title="The hudhaa is preserved as written, in every apostrophe variant",
         rationale=(
             "The apostrophe writes a glottal stop, a consonant, not punctuation. "
-            "The corpus pipeline folds its typographic variants onto U+0027 and "
-            "that fold is recorded; the tokenizer must not remove the character "
-            "it folds onto. ja'a (six) and jaa (love) differ by it."
+            "ja'a (six) and jaa (love) differ by it. The first version of this "
+            "requirement probed only U+0027 and passed NLLB-200, which was the "
+            "wrong question: the raw corpus writes the hudhaa as U+2019 RIGHT "
+            "SINGLE QUOTATION MARK 1,115 times, and NLLB-200 has no piece for "
+            "U+2019, so it drops the consonant from every one of those words. "
+            "The probes now carry the variants the corpus actually contains, "
+            "which is what makes this requirement the argument for the "
+            "normalization pipeline rather than a formality."
         ),
-        probes=("ja'a", "ba'e", "dhaga'e", "hin ta'u"),
+        probes=(
+            "ja'a",
+            "ba'e",
+            "dhaga'e",
+            "hin ta'u",
+            "qal\u2019aan",
+            "ce\u2019eeraa",
+            "dhaga\u2019amaa",
+            "ba\u2019aa",
+        ),
         evidence=Evidence.OBSERVED,
         severity=Severity.BLOCKING,
         check=_no_character_lost,
