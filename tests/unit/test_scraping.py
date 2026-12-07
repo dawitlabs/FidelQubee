@@ -6,6 +6,7 @@ stub so the policy logic, including the fail-closed path, is exercised offline.
 
 from __future__ import annotations
 
+import gzip
 import io
 import time
 import urllib.error
@@ -21,6 +22,7 @@ from fidelqubee.collection.scraping import (
     RobotsPolicy,
     ScrapeRefusedError,
     SitemapError,
+    _decode,
     assess_parallelism,
     discover_links,
     extract_document,
@@ -58,6 +60,15 @@ def serve_robots(
         monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
     return _serve
+
+
+def sitemap_body(*urls: str) -> str:
+    """A minimal well-formed ``urlset`` document."""
+    entries = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    return (
+        '<?xml version="1.0"?><urlset '
+        f'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>'
+    )
 
 
 def _policy() -> RobotsPolicy:
@@ -316,3 +327,30 @@ class TestParallelismAssessment:
         verdict = assess_parallelism([], [])
         assert "COMPARABLE" in verdict.reasoning
         assert "describe" in dir(verdict)
+
+
+class TestGzippedResponses:
+    """A ``.gz`` sitemap must read as XML, not as a malformed-sitemap error.
+
+    Several sites publish their sitemap tree as gzipped files. Reading the bytes
+    as text produces a parse failure at line 1 column 0, which is
+    indistinguishable from a site serving broken XML, so a real tree of 31,629
+    URLs once read as a site with seven unreadable sitemaps.
+    """
+
+    def test_a_gzipped_body_is_decompressed(self) -> None:
+        payload = sitemap_body("https://example.invalid/afaanoromoo/1")
+        assert sitemap_locations(_decode(gzip.compress(payload.encode("utf-8")))) == [
+            "https://example.invalid/afaanoromoo/1"
+        ]
+
+    def test_plain_text_is_untouched(self) -> None:
+        payload = sitemap_body("https://example.invalid/a")
+        assert _decode(payload.encode("utf-8")) == payload
+
+    def test_bytes_that_start_like_gzip_but_are_truncated_do_not_raise(self) -> None:
+        """A truncated archive must degrade to replacement text, not crash a crawl."""
+        assert _decode(b"\x1f\x8b" + b"\x00" * 4) is not None
+
+    def test_invalid_utf8_is_replaced_rather_than_raising(self) -> None:
+        assert "�" in _decode(b"\xff\xfe\x00valid")

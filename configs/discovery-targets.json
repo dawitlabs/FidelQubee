@@ -1,0 +1,68 @@
+{
+  "note": "Sites probed for discoverable Afaan Oromoo text. Markers were taken from each site's own URL structure. Presence of a URL is not presence of usable data: publisher terms are assessed separately in src/fidelqubee/governance/.",
+  "targets": [
+    {
+      "name": "fanamc",
+      "host": "https://www.fanamc.com",
+      "oromo_markers": ["/afaanoromoo", "/afaan-oromoo", "/oromiffa"],
+      "amharic_markers": ["/archives/"],
+      "section_urls": [
+        "https://www.fanamc.com/afaanoromoo/",
+        "https://www.fanamc.com/",
+        "https://www.fanamc.com/afaanoromoo/page/2/"
+      ],
+      "publisher_note": "Fana Broadcasting Corporate, Ethiopian broadcaster publishing in several languages. Round 02 found the Afaan Oromoo section in the site navigation but zero Afaan Oromoo URLs in the six post sitemaps it sampled."
+    },
+    {
+      "name": "ena",
+      "host": "https://www.ena.et",
+      "oromo_markers": ["/om/", "/afaanoromoo", "/oromiffa", "lang=om"],
+      "amharic_markers": ["/am/", "lang=am"],
+      "section_urls": ["https://www.ena.et/", "https://www.ena.et/web/om/"],
+      "publisher_note": "Ethiopian News Agency, state news agency publishing in several languages."
+    },
+    {
+      "name": "waltainfo",
+      "host": "https://waltainfo.com",
+      "oromo_markers": ["/afaanoromoo", "/oromiffa", "/om/", "/afaan-oromo"],
+      "amharic_markers": ["/am/", "/amharic"],
+      "section_urls": ["https://waltainfo.com/"],
+      "publisher_note": "Walta Media and Communication Corporate, Ethiopian multilingual publisher."
+    },
+    {
+      "name": "voa_afaanoromoo",
+      "host": "https://www.voaafaanoromoo.com",
+      "oromo_markers": ["voaafaanoromoo.com"],
+      "amharic_markers": [],
+      "section_urls": ["https://www.voaafaanoromoo.com/"],
+      "publisher_note": "Voice of America Afaan Oromoo service. VOA output is generally a work of the United States federal government, but VOA also republishes wire material it licenses, which is not. Licence status must be settled per article before any use."
+    },
+    {
+      "name": "voa_amharic",
+      "host": "https://amharic.voanews.com",
+      "oromo_markers": ["voaafaanoromoo.com"],
+      "amharic_markers": ["amharic.voanews.com"],
+      "section_urls": ["https://amharic.voanews.com/"],
+      "publisher_note": "Voice of America Amharic service. Probed to give the Afaan Oromoo service a same-publisher counterpart, which is the shape a comparable corpus would need."
+    },
+    {
+      "name": "bbc_ethiopia",
+      "host": "https://www.bbc.com",
+      "oromo_markers": ["/afaanoromoo"],
+      "amharic_markers": ["/amharic"],
+      "section_urls": [
+        "https://www.bbc.com/afaanoromoo",
+        "https://www.bbc.com/amharic"
+      ],
+      "publisher_note": "BBC News publishes both an Afaan Oromoo and an Amharic service. BBC content is copyrighted and not licensed for corpus use, so this target measures discoverability only and nothing is retained."
+    },
+    {
+      "name": "press_et",
+      "host": "https://www.press.et",
+      "oromo_markers": ["/afaanoromoo", "/oromiffa", "/om/"],
+      "amharic_markers": ["/am/", "/amharic"],
+      "section_urls": ["https://www.press.et/"],
+      "publisher_note": "Ethiopian Press Agency."
+    }
+  ]
+}

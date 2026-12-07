@@ -20,12 +20,14 @@ publicly published pages whose ``robots.txt`` permits automated access.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+import zlib
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -198,7 +200,7 @@ class PoliteScraper:
         with urllib.request.urlopen(request, timeout=self._timeout) as response:
             raw: bytes = response.read()
         self.requests_made += 1
-        return raw.decode("utf-8", errors="replace")
+        return _decode(raw)
 
     def fetch_documents(
         self, urls: Sequence[str], language: str
@@ -221,6 +223,27 @@ class PoliteScraper:
             else:
                 failures.append(FetchFailure(url, "no article text extracted"))
         return documents, failures
+
+
+_GZIP_MAGIC = b"\x1f\x8b"
+
+
+def _decode(raw: bytes) -> str:
+    """Text from a response body, transparently decompressing a gzipped file.
+
+    Nothing here asks for compressed transport, so a gzip magic number means the
+    *resource itself* is a ``.gz`` file. Several sites publish their sitemaps
+    that way, and reading one as text yields an XML parse error that looks
+    exactly like a malformed sitemap. Checking the magic bytes rather than the
+    URL suffix or the Content-Type header, because both are often wrong on the
+    sites that do this.
+    """
+    if raw[:2] == _GZIP_MAGIC:
+        try:
+            raw = gzip.decompress(raw)
+        except (OSError, EOFError, zlib.error):
+            return raw.decode("utf-8", errors="replace")
+    return raw.decode("utf-8", errors="replace")
 
 
 def extract_document(url: str, language: str, html: str) -> CandidateDocument:
