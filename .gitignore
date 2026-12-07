@@ -85,3 +85,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Corpus releases (data is local; manifests under docs/releases are tracked)
+data/releases/*
+!data/releases/.gitkeep

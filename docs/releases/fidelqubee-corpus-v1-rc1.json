@@ -1,0 +1,303 @@
+{
+  "release_id": "fidelqubee-corpus-v1-rc1",
+  "created_at": "2026-12-07T13:34:09+00:00",
+  "is_release_candidate": true,
+  "published": false,
+  "publication_note": "Not published and not distributed. Several sources carry no redistribution permission, so the corpus text stays local and this manifest is what makes the release reproducible from the sources.",
+  "schema_version": 1,
+  "counts": {
+    "records": 14236,
+    "by_split": {
+      "test": 2735,
+      "train": 10932,
+      "validation": 569
+    },
+    "by_dataset": {
+      "aau_jw_bible": 7834,
+      "aau_jw_daily": 3417,
+      "tico19": 2985
+    },
+    "by_domain": {
+      "public_health": 2985,
+      "religious": 11251
+    },
+    "by_license": {
+      "CC0-1.0": 2985,
+      "none": 11251
+    },
+    "by_alignment_method": {
+      "human_translation_via_english_source": 2985,
+      "unknown_sentence_aligned": 11251
+    },
+    "distinct_doc_ids": 11283
+  },
+  "quality_flags": {},
+  "content_hashes": {
+    "order_independent": "dde7e1df3c4704053fa1dbf5653a82b7e85b5c712c9dd7707675451c2f546ef7",
+    "ordered": "2ca79d266b2c8418d057dfd2fcee9125df45af2c58f80ff9d7df285d3bbec27a",
+    "method": "SHA-256 of each record's canonical JSON; the order-independent hash sorts those digests before hashing them again."
+  },
+  "source_files": [
+    {
+      "dataset_id": "aau_jw_bible",
+      "path": "data/raw/aau_jw_bible/amh_oa.txt",
+      "sha256": "f857340043c04f9ac3fec39143ff4f6fae55a8d6ebc6793b2ed307996251928b",
+      "bytes": 1571194,
+      "acquired_at": "2026-12-07T12:07:41+00:00",
+      "canonical_url": "https://github.com/AAUThematic4LT/Parallel-Corpora-for-Ethiopian-Languages",
+      "version": "master@2019-12-11",
+      "license_id": "none",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "aau_jw_bible",
+      "path": "data/raw/aau_jw_bible/oro_oa.txt",
+      "sha256": "d79ba66d52a3a8578aeffddf761bb8cd37b735b87f9b52b2edd124eea17861ba",
+      "bytes": 1157814,
+      "acquired_at": "2026-12-07T12:07:41+00:00",
+      "canonical_url": "https://github.com/AAUThematic4LT/Parallel-Corpora-for-Ethiopian-Languages",
+      "version": "master@2019-12-11",
+      "license_id": "none",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "aau_jw_daily",
+      "path": "data/raw/aau_jw_daily/amh_oa.txt",
+      "sha256": "d01900076bdc567b0b1cae56a2f69b9700ce241dcc3aadf9c5be29e4d0ccec10",
+      "bytes": 655790,
+      "acquired_at": "2026-12-07T12:07:41+00:00",
+      "canonical_url": "https://github.com/AAUThematic4LT/Parallel-Corpora-for-Ethiopian-Languages",
+      "version": "master@2019-12-11",
+      "license_id": "none",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "aau_jw_daily",
+      "path": "data/raw/aau_jw_daily/oro_oa.txt",
+      "sha256": "642c787fa3675d42ab05907234e6d612008a7b363646b8195c421e0e11b07f6f",
+      "bytes": 430155,
+      "acquired_at": "2026-12-07T12:07:41+00:00",
+      "canonical_url": "https://github.com/AAUThematic4LT/Parallel-Corpora-for-Ethiopian-Languages",
+      "version": "master@2019-12-11",
+      "license_id": "none",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "flores200",
+      "path": "data/raw/flores200/flores200_dataset.tar.gz",
+      "sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+      "bytes": 25585843,
+      "acquired_at": "2026-12-07T12:07:42+00:00",
+      "canonical_url": "https://github.com/facebookresearch/flores",
+      "version": "flores200",
+      "license_id": "CC-BY-SA-4.0",
+      "redistributable": true
+    },
+    {
+      "dataset_id": "jeremaion_mt",
+      "path": "data/raw/jeremaion_mt/amh_omo.txt",
+      "sha256": "7fa428644bd9810361b5b14649db0010cf8000272fc9e2eb6910b43cdc897b20",
+      "bytes": 18427437,
+      "acquired_at": "2026-12-07T12:07:42+00:00",
+      "canonical_url": "https://github.com/jeremaion/amharic-afan-oromo-parallel-text-dataset",
+      "version": "main@2023-10-05",
+      "license_id": "none",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "opus_multiccaligned",
+      "path": "data/raw/opus_multiccaligned/am-om.txt.zip",
+      "sha256": "29cba95b45f9503f211050563a713257f1de07e4d3f06bc6a1654af3b14a6c06",
+      "bytes": 28977,
+      "acquired_at": "2026-12-07T12:07:46+00:00",
+      "canonical_url": "https://opus.nlpl.eu/MultiCCAligned/corpus/version/MultiCCAligned",
+      "version": "v1.1",
+      "license_id": "unknown",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "opus_nllb",
+      "path": "data/raw/opus_nllb/am-om.txt.zip",
+      "sha256": "4e712f067142108018aa368da0bf5359ea45a03a2c6859623a52d0794fd26063",
+      "bytes": 5727335,
+      "acquired_at": "2026-12-07T12:07:47+00:00",
+      "canonical_url": "https://opus.nlpl.eu/NLLB/corpus/version/NLLB",
+      "version": "v1",
+      "license_id": "unknown",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "opus_ubuntu",
+      "path": "data/raw/opus_ubuntu/am-om.txt.zip",
+      "sha256": "6acfd147556bdef3e53a6019a18d5a2dee8d7ea87d6277773f878052621368bf",
+      "bytes": 5679,
+      "acquired_at": "2026-12-07T12:07:45+00:00",
+      "canonical_url": "https://opus.nlpl.eu/Ubuntu/corpus/version/Ubuntu",
+      "version": "v14.10",
+      "license_id": "unknown",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "opus_wikimedia",
+      "path": "data/raw/opus_wikimedia/am-om.txt.zip",
+      "sha256": "5c405562141ff28ae72555f6494a44855866ea5842420de3fe1108b467fdf945",
+      "bytes": 158034,
+      "acquired_at": "2026-12-07T12:07:42+00:00",
+      "canonical_url": "https://opus.nlpl.eu/wikimedia/corpus/version/wikimedia",
+      "version": "v20260327",
+      "license_id": "CC-BY-SA-4.0",
+      "redistributable": true
+    },
+    {
+      "dataset_id": "opus_xlent",
+      "path": "data/raw/opus_xlent/am-om.txt.zip",
+      "sha256": "fcf4a083e85e719709e30525fa97697864df9f56c7ef0d8de4fe9b1f60157ee5",
+      "bytes": 10148,
+      "acquired_at": "2026-12-07T12:07:46+00:00",
+      "canonical_url": "https://opus.nlpl.eu/XLEnt/corpus/version/XLEnt",
+      "version": "v1.2",
+      "license_id": "unknown",
+      "redistributable": false
+    },
+    {
+      "dataset_id": "tico19",
+      "path": "data/raw/tico19/tico19-testset.zip",
+      "sha256": "0e82fc7ceaa877606c8934f32ead185716c9d2c54b3818f2a7ae655f5e7a08d8",
+      "bytes": 15168404,
+      "acquired_at": "2026-12-07T12:07:41+00:00",
+      "canonical_url": "https://tico-19.github.io/",
+      "version": "2020-10-28",
+      "license_id": "CC0-1.0",
+      "redistributable": true
+    }
+  ],
+  "provenance_checksums": {
+    "records": 14236,
+    "empty_before": 14236,
+    "filled": 14236,
+    "filled_by_exact_path": 11251,
+    "filled_by_source_archive": 2985,
+    "archive_match_note": "A record extracted from an archive records the directory it was unpacked into, which has no checksum of its own. Those records carry the archive's SHA-256, which is the authorized source bytes, and are counted separately so the two kinds of evidence are never conflated.",
+    "still_empty": 0,
+    "unmatched_paths": [],
+    "complete": true
+  },
+  "configuration": {
+    "normalization": {
+      "profile": "default",
+      "amharic_rules": [
+        "nfc",
+        "strip_zero_width",
+        "normalize_punctuation",
+        "wordspace_to_space",
+        "fold_homophones",
+        "collapse_repeated_full_stop",
+        "collapse_whitespace"
+      ],
+      "oromo_rules": [
+        "nfc",
+        "strip_zero_width",
+        "normalize_hudhaa",
+        "normalize_punctuation",
+        "collapse_whitespace"
+      ],
+      "lossy_steps": [
+        "fold_homophones",
+        "wordspace_to_space"
+      ],
+      "reversible": false,
+      "raw_text_preserved": true
+    },
+    "language_identification": {
+      "detector": "fidelqubee script-and-profile detector, Round 02",
+      "human_verified_labels": false
+    },
+    "alignment": {
+      "model": "IBM Model 1, both directions",
+      "iterations": 8,
+      "min_count": 2,
+      "fitted_on": "the 10,932 training pairs only",
+      "role": "statistical ranking signal, not verified semantic equivalence"
+    },
+    "splits": {
+      "unit": "doc_id",
+      "method": "SHA-256 of a named seed and the document group",
+      "ratios": {
+        "train": 0.9,
+        "validation": 0.05,
+        "test": 0.05
+      },
+      "seed": "fidelqubee-round-02",
+      "reserved_by_construction": [
+        "flores200 dev and devtest, 2,009 pairs held out by construction",
+        "tico19 official test, 2,044 records forced into our test split"
+      ]
+    },
+    "seeds": {
+      "split": "fidelqubee-round-02",
+      "annotation_sampling": "fidelqubee-round-03-annotation",
+      "negative_controls": 20261207,
+      "embedding_initialization": 20261207
+    }
+  },
+  "human_validation": {
+    "worksheet_rows_prepared": 360,
+    "rows_returned_by_reviewers": 0,
+    "reviewers_recruited": 0,
+    "reviewers_required": 2,
+    "adjudicator_required": 1,
+    "human_validation_complete": false,
+    "blocker_open": true,
+    "blocker": "No bilingual reviewer has read any row. Every quality statement in this project rests on statistical signals, and Phase D measured those signals at AUC 0.487 against a flipped negation, which is below chance. Semantic equivalence remains unverified and no score here may be described as validated translation accuracy.",
+    "responsibility": "Recruiting the reviewers is the project owner's task. This module can prepare the worksheet and compute agreement; it cannot supply the judgements, and generating them would destroy the only independent check the project has."
+  },
+  "known_limitations": [
+    {
+      "id": "human-validation-absent",
+      "severity": "blocking for any quality claim",
+      "measured": "0 of 360 prepared worksheet rows reviewed, 0 reviewers recruited",
+      "detail": "No bilingual speaker has read any pair. Semantic equivalence is unverified, and the statistical signals standing in for it score AUC 0.487 against a flipped negation, below chance.",
+      "remedy": "scripts/build_annotation_worksheets.py has the worksheets ready"
+    },
+    {
+      "id": "train-test-domain-mismatch",
+      "severity": "high",
+      "measured": "train 92.51% religious, validation 99.47%, test 20.91%",
+      "detail": "Training is near-uniform religious text while the test split is 79.09% public health, so a test score measures domain transfer. Model selection on the validation split selects for religious performance, since it holds 3 public-health records out of 569.",
+      "remedy": "Corpus variants A to D are prepared; a stratified selection set should be carved from the training pool before variants are compared"
+    },
+    {
+      "id": "adjacent-sentence-exposure",
+      "severity": "low",
+      "measured": "6 adjacent source-line pairs above 30% token overlap straddle the train boundary: 4 in aau_jw_bible, 2 in tico19",
+      "detail": "The AAU files carry no document metadata, so all 11,251 of their records became groups of one and the leakage gate had nothing to hold together. Adjacent lines are 3.5 times more related than random ones, though the median adjacent overlap is zero.",
+      "remedy": "conservative_group_ids joins the related chains and is deliberately not applied here: applying it moves records between splits, which would invalidate every Phase D, E, F and H measurement taken on these splits. It belongs to the next candidate, measured afresh."
+    },
+    {
+      "id": "non-religious-data-ceiling",
+      "severity": "high for generalization",
+      "measured": "819 trainable non-religious pairs",
+      "detail": "All non-religious data is TICO-19, and 2,044 of its records are reserved official test rows. Variant D is reported as a ceiling rather than offered as a dataset.",
+      "remedy": "Phase C established that fanamc.com and BBC publish Afaan Oromoo that their sitemaps omit, and that VOA Afaan Oromoo has 31,629 URLs. All of it is monolingual, so it needs alignment work, not just acquisition."
+    },
+    {
+      "id": "dialect-coverage-unknown",
+      "severity": "medium",
+      "measured": "0 of 14,236 records carry a dialect label",
+      "detail": "gaz_Latn names West Central Oromo specifically, one member of ISO 639-3 orm. Whether the corpus is West Central, mixed, or something else is unknown, and the language identifier cannot tell us: it abstained on 0.0000 of deliberately mixed gaz and som text and split it 1,132 to 968, a near coin flip answered confidently.",
+      "remedy": "the annotation rubric's dialect_observation field asks directly"
+    },
+    {
+      "id": "pretraining-contamination-inherited",
+      "severity": "unresolvable",
+      "measured": "not quantifiable from here",
+      "detail": "FLORES-200 and TICO-19 predate NLLB-200's and mBART-50's training data and may sit inside it. Our deduplication protects our corpus from our benchmarks; it cannot protect a pretrained checkpoint from them.",
+      "remedy": "none available. No result from this project will be described as contamination-free."
+    }
+  ],
+  "reproduction": {
+    "from": "the source files listed above, obtained under their own licences",
+    "command": "uv run python scripts/build_release.py",
+    "verify": "rebuild and compare content_hashes.order_independent; a match proves the same sentences were produced by the same transformations"
+  }
+}
