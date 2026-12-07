@@ -1,0 +1,13 @@
+{
+  "accepted_pairs": 14236,
+  "train_pairs": 10932,
+  "validation_pairs": 569,
+  "test_pairs": 2735,
+  "reserved_flores_pairs": 2009,
+  "candidate_records": 223434,
+  "quarantined_records": 240,
+  "excluded_records": 208958,
+  "religious_records_corpus": 11251,
+  "religious_percent_corpus": 79,
+  "tico19_validation_records": 3
+}
