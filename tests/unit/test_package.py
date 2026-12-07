@@ -11,7 +11,6 @@ import fidelqubee.normalization as norm
 
 IMPLEMENTED = ["fidelqubee", "fidelqubee.normalization"]
 PLANNED = [
-    "fidelqubee.collection",
     "fidelqubee.tokenization",
     "fidelqubee.models",
     "fidelqubee.training",
@@ -35,7 +34,11 @@ def test_public_normalization_surface() -> None:
 
 @pytest.mark.parametrize("module", PLANNED)
 def test_planned_subpackages_expose_no_api_yet(module: str) -> None:
-    """Guards against stubs that look implemented. Round 02 removes these."""
+    """Guards against stubs that look implemented.
+
+    ``fidelqubee.collection`` left this list in Round 02 when it was actually
+    implemented. The rest stay here until the round that builds them.
+    """
     mod = importlib.import_module(module)
     public = [n for n in vars(mod) if not n.startswith("_")]
     assert public == [], f"{module} unexpectedly exposes {public}"
