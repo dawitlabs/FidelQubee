@@ -137,6 +137,40 @@ Amharic output side. This is why:
   not an assumption. Belay et al.'s result is for Amharic–English, and we must
   not assume it transfers to Amharic–Afaan Oromoo.
 
+### Reversible, auditable, idempotent: three different properties
+
+Round 01 called folding "reversible by flag". **That was wrong**, and the error
+was a conflation of three properties that must be kept apart. Definitions, as
+this project uses them:
+
+| Property | Definition | Holds for folding? |
+|---|---|---|
+| **Reversible** | A function `g` exists such that `g(normalize(x)) == x` for all `x`, using **only the normalized output** | **No** |
+| **Auditable** | The raw input is retained, and which rules ran with how many edits each is recorded | **Yes** |
+| **Idempotent** | `normalize(normalize(x)) == normalize(x)` | **Yes** |
+
+**Why folding cannot be reversible.** The mapping is **many-to-one**. `ሀ`
+(U+1200), `ሐ` (U+1210) and `ኀ` (U+1280) all normalize to `ሀ`. Given the output
+`ሀ`, no function can know which of the three produced it, because the
+information was discarded. This is a property of the mapping, not a limitation
+of our implementation, and no amount of engineering removes it.
+
+**What the flag actually controls.** `fold_homophones=False` means the
+transformation is **not applied**. It does not undo an application. The *decision*
+is revisable before a run; the *transformation* is not invertible after one.
+Re-deriving a differently normalized corpus means re-running normalization over
+the **preserved raw text**, which is why raw text is retained rather than
+discarded.
+
+**Where this is enforced.** `NormalizationResult` carries `raw` verbatim
+alongside `text` and a per-rule edit count, and
+`tests/unit/test_normalization_properties.py` pins each of the three properties
+separately, including a test asserting that distinct inputs collide on a single
+output. Qubee normalization performs **no many-to-one letter mapping at all** and
+so loses no phonemic information; its only many-to-one step unifies seven
+apostrophe variants to one hudhaa, which discards an encoding choice rather than
+a phoneme.
+
 ### The contested case: ኸ (KXA)
 
 **[NEEDS VALIDATION]** The `ኸ` series (U+12B8–U+12BE) is treated by many
@@ -424,7 +458,7 @@ is a transformation that looks like cleaning and is not.
 | Lowercase | Afaan Oromoo | Proper-noun information a cased model uses | Off by default; opt-in |
 | Strip ፡ U+1361 as punctuation | Amharic | A **word boundary**; merges two words | Converted to a space, never deleted |
 | Strip Ge'ez numerals | Amharic | Numeric content | Preserved |
-| Fold homophones | Amharic | A genuine orthographic distinction; irreversible | **On by default but reversible by flag**, justified by Belay et al. (2022), and treated as a controlled experiment |
+| Fold homophones | Amharic | A genuine orthographic distinction; **irreversible** | **On by default and switchable by flag.** The *flag* is reversible; the *transformation* is not. Justified by Belay et al. (2022) and treated as a controlled experiment |
 | Fold ኸ (KXA) onto ሀ | Amharic | Arguably a distinct phoneme | **Off by default**; open question |
 | Apply NFKD / aggressive compatibility decomposition | Both | Could decompose Latin diacritics unpredictably | Only NFC is applied. **[VERIFIED]** NFKC changes no character in U+1200–U+139F, so this is a conservative choice rather than a necessary one |
 | Strip all non-ASCII | Afaan Oromoo | Nothing in pure Qubee, but silently deletes any Amharic in a mixed field | Not performed; mixed-script detection belongs to data filtering, not normalization |

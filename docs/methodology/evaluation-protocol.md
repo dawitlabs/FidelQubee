@@ -80,17 +80,42 @@ labelled as such and never compared against an unnormalized one.
 
 ## 4. Test sets
 
-| Set | Source | Role | Training use |
-|---|---|---|---|
-| **Primary test** | FLORES-200 **devtest** | Headline comparable result | **Never** |
-| Validation | FLORES-200 dev | Model selection, early stopping | **Never** |
-| In-domain test | Held-out TICO-19 documents | Public-health domain | **Never** |
-| Mined held-out | Held-out slice of filtered mined data | Domain-shift check | **Never** |
+| Set | Source | Sentences | Role | Training use |
+|---|---|---|---|---|
+| **Primary test** | FLORES-200 **devtest** | **1,012** | Headline comparable result | **Never** |
+| Validation | FLORES-200 **dev** | **997** | Model selection, early stopping | **Never** |
+| In-domain test | Held-out TICO-19 **official test split** | measured in Round 02 | Public-health domain | **Never** |
+| Mined held-out | Held-out slice of filtered mined data | measured in Round 02 | Domain-shift check | **Never** |
+
+### 4.1 FLORES-200 split sizes, stated explicitly
 
 FLORES-200 is multi-parallel, so `amh_Ethi`↔`gaz_Latn` evaluation needs no extra
-data collection. Per the official README it has 3,001 sentences across dev,
-devtest and a hidden test split; we use dev and devtest and never the hidden
-split.
+data collection. Its official splits are:
+
+| Split | Sentences | Public references | Our use |
+|---|---|---|---|
+| `dev` | **997** | Yes | Validation and model selection |
+| `devtest` | **1,012** | Yes | **Primary test set** |
+| `test` | **992** | **No, references are withheld** | **Never used** |
+| **Total** | **3,001** | | |
+
+**We do not have access to the FLORES-200 hidden test references and make no
+claim to them.** The 992-sentence `test` split's references are not publicly
+released; scoring against it would require the maintainers' evaluation server.
+Every FLORES-200 number we report is on `dev` or `devtest`, and names which.
+
+### 4.2 TICO-19 official splits are preserved
+
+TICO-19 ships **predefined dev and test splits**. The protocol is:
+
+- **The official TICO-19 test split is never used for training, tokenizer
+  fitting, or validation.** It is reserved as the in-domain test set.
+- **If TICO-19 dev data is used for training, that use is documented explicitly**
+  in the round report and in the dataset manifest, with counts. Silently folding
+  an official dev split into training would make our in-domain result
+  incomparable to anyone else's.
+- Split assignment is carried per record in the corpus schema, so the
+  provenance of every training sentence is auditable rather than assumed.
 
 **Two disclosures that must accompany every FLORES-200 number:**
 
@@ -131,12 +156,22 @@ directions, together with the limitations.**
 
 Explicitly **not** our criteria:
 
-- A fixed BLEU or chrF++ threshold. We have **no published direct Amharic↔Afaan
-  Oromoo score to anchor one to** — Round 01 found none — so any threshold would
-  be invented. Setting one would also create an incentive to report the
-  configuration that reached it.
+- A fixed BLEU or chrF++ threshold. Published direct Amharic↔Afaan Oromoo
+  scores **do exist** (see [`../research/literature-review.md`](../research/literature-review.md)
+  §11), but **none is measured on a test set we can reuse**, and none carries a
+  sacreBLEU signature, so none can anchor a threshold. Any threshold would still
+  be invented, and setting one would create an incentive to report whichever
+  configuration reached it.
 - Beating published Amharic–English scores. Belay et al.'s BLEU 37.79 is a
   different language pair and is not a comparison.
+- **Beating any score in literature-review §11.** Those are historical results on
+  other test sets, not comparable baselines. Two of them (BLEU 67.82 and 91.56)
+  are implausible and are recorded as suspect, not as targets. The single
+  external number we treat as a sanity check is the published **NLLB** result on
+  this pair (am→om BLEU 4.53 / chrF 40.29; om→am BLEU 1.31 / chrF 14.78, Mamo &
+  Nigatu 2026, on Yeswa-Stories). If our own B0 lands far above it on a
+  comparable set, we suspect a pipeline bug or contamination before we claim
+  success.
 
 A result showing **no improvement**, or showing fine-tuning hurts, is a valid
 reportable outcome. So is "mBART-50 adaptation was not feasible within budget."

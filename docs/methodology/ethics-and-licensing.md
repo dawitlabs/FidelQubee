@@ -110,7 +110,7 @@ in [`../research/linguistic-analysis.md`](../research/linguistic-analysis.md)
 §2.6 pending native-speaker review.
 
 Amharic homophone folding erases a real orthographic distinction. It is
-justified by Belay et al. (2022) and is reversible by flag, but a user whose
+justified by Belay et al. (2022) and can be switched off by flag before a run (the **setting** is reversible; the **transformation applied to text is not**, because the mapping is many-to-one), but a user whose
 spelling convention is folded away is having their orthography normalized to
 someone else's. This is why folding is a tested experiment with an off switch
 rather than a hardcoded assumption.
@@ -143,6 +143,12 @@ The standards this project is held to, restated as commitments:
 - A null or negative result is reported. "Fine-tuning did not help" and
   "mBART-50 adaptation was not feasible" are findings.
 - Limitations are reported alongside results, not in a trailing section.
-- Absence of evidence is not evidence of absence: Round 01 found no published
-  direct Amharic↔Afaan Oromoo score, and that is a statement about our search,
-  not about the literature.
+- Absence of evidence is not evidence of absence. **Round 01 broke this rule and
+  it is the clearest instance of the failure mode this document exists to
+  prevent.** Having searched arXiv and the ACL Anthology, and having explicitly
+  recorded that Ethiopian university repositories were *not* searched, Round 01
+  still reported "no published direct Amharic↔Afaan Oromoo score" as a finding.
+  Prior direct results exist, including a published NLLB baseline on this exact
+  pair. See [`../research/literature-review.md`](../research/literature-review.md)
+  §11 and [`../rounds/ROUND_01_REMEDIATION.md`](../rounds/ROUND_01_REMEDIATION.md).
+  **An unsearched source is a limitation, never a result.**

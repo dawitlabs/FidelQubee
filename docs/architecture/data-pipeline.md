@@ -132,6 +132,9 @@ extension appears in `git ls-files`.
 2. **Nothing from `data/benchmarks/` reaches training.** Enforced by stage 5.
 3. **Every rejection is counted.** A pipeline that silently drops data cannot be
    reported honestly.
-4. **Normalization is reversible by re-derivation**, never by editing in place.
+4. **Normalization is re-derivable, not reversible.** Raw text is preserved, so
+   any normalization configuration can be re-applied to it from scratch; a
+   *normalized* string cannot be returned to its original form, because
+   character folding is many-to-one. Normalized text is never edited in place.
 5. **Splits are seeded and persisted**, so two experiments differ only in the
    variable under test.

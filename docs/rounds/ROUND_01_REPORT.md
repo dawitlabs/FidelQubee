@@ -1,8 +1,31 @@
 # Round 01 — Report
 
-**Status: CONDITIONAL PASS**
+**Status: CONDITIONAL PASS** · **Superseded in part. Read the corrections below
+before relying on anything in this report.**
 
 Date: 2026-12-07 · Branch: `round-01-foundations` · Not pushed, awaiting approval
+
+---
+
+## 0. Corrections issued after this report was written
+
+This document is **kept as the historical record of what Round 01 concluded**,
+including its errors. It is not edited to look correct in hindsight. Three of its
+findings are wrong, and the full analysis is in
+[`ROUND_01_REMEDIATION.md`](ROUND_01_REMEDIATION.md).
+
+| # | Claim in this report | Status | Correct position |
+|---|---|---|---|
+| 1 | "No published direct Amharic↔Afaan Oromoo translation score was found" (§1.2, §6, blocker B4) | **WRONG** | Prior direct results exist, including a **published NLLB baseline on this pair** (am→om BLEU 4.53 / chrF 40.29; om→am BLEU 1.31 / chrF 14.78) and a published SMT result (am→om 17.79, om→am 13.11). See [`../research/literature-review.md`](../research/literature-review.md) §11 |
+| 2 | "Usable direct parallel data is roughly 3,000 sentence pairs" (§1.1) | **UNSUPPORTED, and an undercount** | The figure was stated before acquisition and filtering had been attempted. It also omits the AAU corpus (**11,457** direct pairs, publicly downloadable) and Yeswa-Stories (1,300 human-translated). No usable-pair total may be asserted until measured |
+| 3 | Homophone folding described as "reversible by flag" (§3) | **WRONG** | The mapping is **many-to-one and therefore irreversible**. Reversibility, auditability and idempotence are three different properties; only the latter two hold |
+| 4 | "AAU Parallel Corpora could not be located" (blockers) | **WRONG** | The repository is public on GitHub and contains two direct am–om directories. This was a search failure, not an access restriction |
+| 5 | FLORES-200 split sizes given only as "3,001 total" | **IMPRECISE** | dev **997**, devtest **1,012**, hidden test **992**, total **3,001**. We have no access to the hidden test references and claim none |
+
+**Root cause common to 1, 2 and 4:** absence of evidence was reported as
+evidence of absence. In each case the search was incomplete, the incompleteness
+was known and even written down, and the conclusion was still stated as a
+finding.
 
 ---
 
@@ -24,6 +47,9 @@ methodology documents in which every number traces to a command.
 **The four most consequential findings:**
 
 1. **Usable direct parallel data is roughly 3,000 sentence pairs, not 110,000.**
+   > **CORRECTED — see §0, correction 2.** The ~3,000 figure is an undercount and
+   > was asserted before any acquisition or filtering had been run. The
+   > mined-data quality finding in this item stands.
    OPUS reports 114,916 Amharic–Oromo alignment pairs, but ~95% come from one
    machine-mined corpus, and inspecting its **highest-scoring** rows found two
    of three had a target that is not Afaan Oromoo. Only TICO-19's 3,071 pairs
@@ -31,6 +57,11 @@ methodology documents in which every number traces to a command.
    pairs" to "adapt a pretrained model under genuine low-resource conditions."
 
 2. **No published direct Amharic↔Afaan Oromoo translation score was found.**
+   > **WRONG — see §0, correction 1.** Prior direct results exist, including a
+   > published NLLB baseline on this exact pair. What remains true is the
+   > narrower claim that no *reproducible, directly comparable, signature-bearing*
+   > baseline exists, so our own B0 is still required.
+
    Every Ethiopian MT paper located evaluates to or from English. There is **no
    external baseline**, so our own unadapted-model measurement must carry that
    weight, and no BLEU target can be set without inventing one.
@@ -44,7 +75,7 @@ methodology documents in which every number traces to a command.
 4. **Two traps were found that would each have produced a wrong published
    number:** sacreBLEU's `word_order` defaults to 0, so `chrf` is not chrF++;
    and Unicode provides no homophone folding for Ethiopic, so normalization had
-   to become an explicit, reversible, experimentally tested decision rather than
+   to become an explicit, flag-controlled, experimentally tested decision rather than
    a preprocessing detail.
 
 **Nothing was trained, and no translation quality is claimed anywhere in this

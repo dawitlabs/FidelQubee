@@ -1,13 +1,34 @@
 # ADR-003: Dataset strategy
 
-- **Status:** Accepted
-- **Date:** 2026-12-07
+- **Status:** Accepted, amended in Round 02
+- **Date:** 2026-12-07 (amended 2026-12-07, Round 02)
 - **Round:** 01
+
+## Amendment, Round 02
+
+The decision in this ADR stands. Two factual premises behind it were wrong and
+are corrected here; neither reverses the decision, and both make it less
+marginal.
+
+1. **The Round 01 inventory was OPUS-only, not the complete public inventory.**
+   The **AAU corpus** is publicly downloadable from GitHub and reports **11,457**
+   direct Amharic–Afaan Oromoo pairs, roughly four times TICO-19. Round 01
+   recorded it as unlocatable. See
+   [`../research/dataset-registry.md`](../research/dataset-registry.md) §2.8.
+2. **EthioMT is resolved and is not a source.** It pairs all 15 languages with
+   **English only**, so it has no direct am–om subset (registry §2.6).
+
+**Effect on this ADR's reasoning:** more direct human-translated data exists than
+Round 01 believed, but it is **entirely religious in domain** and carries **no
+licence**, so the strategy of adapting a pretrained multilingual model and
+treating data quality as the binding constraint is unchanged. Domain skew is
+promoted to a first-order risk.
 
 ## Context
 
-Verified in Round 01 from the OPUS API — this is the complete public inventory
-for the `am`–`om` pair:
+Verified in Round 01 from the OPUS API. **This is the complete OPUS inventory for
+the `am`–`om` pair, not the complete public inventory** (see the amendment
+above):
 
 | Corpus | Alignment pairs | Nature |
 |---|---|---|
@@ -24,8 +45,13 @@ roughly **0.7%** of that.
 
 Three findings shape the decision:
 
-1. **~95% of the volume is one mined corpus**, and only ~3,071 pairs are
-   human-translated.
+1. **~95% of the volume is one mined corpus.** Of the sources Round 01 found,
+   only ~3,071 pairs were human-translated. **This count was incomplete:** it
+   missed the AAU corpus (11,457 direct pairs per Teferra Abate et al. 2018) and
+   Yeswa-Stories (1,300 human-translated pairs). The ratio-of-mined-to-human
+   point stands; the absolute human-translated count was an undercount and must
+   not be quoted as the ceiling. See
+   [`../research/dataset-registry.md`](../research/dataset-registry.md) §4.
 2. **The mined corpus is contaminated.** Inspecting its *highest-scoring* rows
    found two of three had a non-Afaan-Oromoo target (apparently Somali). So
    margin-score filtering alone cannot fix it.
@@ -102,9 +128,15 @@ governs translation time.
 
 ## Unresolved
 
-1. **EthioMT's actual release is unverified** — does a direct am–om subset exist, how large, what licence?
-2. **AAU Parallel Corpora could not be located.** The assignment names it; no accessible canonical endpoint was found. Likely needs an institutional request. **Documented as a blocker, not silently dropped.**
+1. ~~**EthioMT's actual release is unverified.**~~ **RESOLVED in Round 02:** English-paired only, no direct am–om subset, no release URL stated in the paper (registry §2.6).
+2. ~~**AAU Parallel Corpora could not be located.**~~ **RESOLVED in Round 02:** the repository is public and contains two direct am–om directories (registry §2.8). It carries **no licence**, so it is used locally and never redistributed, and its alignment quality is unverified.
 3. **OPUS-NLLB's upstream licence is undeclared.**
 4. **Post-filtering yield is unknown.**
 5. **The Somali identification needs native-speaker confirmation.**
-6. **No non-English-pivoted direct am–om corpus has been found at all.**
+6. **No non-English-pivoted, non-religious direct am–om corpus has been found.**
+   Round 02 narrowed this: the AAU corpus is direct and not English-pivoted, but
+   it is wholly religious. Yeswa-Stories is partly locally sourced and
+   non-religious, but is access-blocked and its licence is uninterpreted
+   (registry §2.9). The gap is now specific rather than total.
+7. **Whether NOODL permits MT training use of Yeswa-Stories is undetermined**, and
+   requires the owner to decide whether to contact the authors.

@@ -39,8 +39,12 @@ the tokenizer converts to `forced_bos_token_id`.
 ### Why NLLB-200 600M is primary
 
 1. **It is the only candidate supporting both languages natively.** Decisive.
-2. **It was pretrained for translation**, unlike mT5 (span corruption) — the
-   right choice when we have on the order of 3,000 trustworthy pairs.
+2. **It was pretrained for translation**, unlike mT5 (span corruption). This is
+   the right choice in *any* low-resource regime, which is what makes the
+   decision robust: it does not depend on the exact corpus size, and the Round 01
+   figure of ~3,000 trustworthy pairs has since proved to be an undercount (see
+   [`ADR-003-dataset-strategy.md`](ADR-003-dataset-strategy.md)). The argument
+   holds whether the final corpus is three thousand pairs or thirty thousand.
 3. **It gives a real baseline.** Because it already supports both codes, B0
    (unadapted) is measurable with no training and is a genuine supervised
    multilingual baseline.
@@ -86,7 +90,7 @@ architecture and pretraining data.
 | mT5-base | No translation pretraining. Wrong bet with thousands of pairs |
 | NLLB-200 3.3B / 54B MoE | Exceeds compute budget. The 3.3B checkpoint also shows an unexplained size discrepancy |
 | NLLB-200 1.3B as primary | Memory risk for the main line of work; better as the size comparison |
-| Train a Transformer from scratch | ~3,000 trustworthy pairs. Koehn & Knowles (2017) is explicit about this regime |
+| Train a Transformer from scratch | A low-resource corpus on any measured estimate. Koehn & Knowles (2017) is explicit about this regime. The conclusion is unchanged by the corpus-size correction in ADR-003 |
 | Full fine-tuning as the default | ~8.6 GB before activations for 600M; LoRA is the safer default with full FT as a contingent arm |
 | EthioLLM | Covers both languages, but targets five downstream tasks, not bidirectional MT. **Round 02 will assess it** |
 

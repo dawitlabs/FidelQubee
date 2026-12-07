@@ -122,8 +122,11 @@ NLLB-200 600M vs 1.3B, **both with LoRA** so only scale differs. Full
 fine-tuning of the 1.3B model is excluded on the estimate of ~19.2 GB before
 activations, which exceeds a 16 GB free-tier GPU.
 
-Hypothesis: gains will be **modest**, because our bottleneck is roughly 3,000
-trustworthy pairs, not model capacity. A null result here is informative.
+Hypothesis: gains will be **modest**, because the bottleneck is corpus size and
+quality rather than model capacity. The corpus size is **measured in Round 02,
+not assumed here**; the Round 01 figure of ~3,000 trustworthy pairs was an
+undercount (see [`../research/dataset-registry.md`](../research/dataset-registry.md)
+§4). A null result here is informative either way.
 
 ### E6 — Inference optimization
 

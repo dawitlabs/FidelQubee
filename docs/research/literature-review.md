@@ -370,11 +370,161 @@ for *their* language pair, never a prediction for Amharic–Afaan Oromoo.
 
 ---
 
+## 11. Direct Amharic-Afaan Oromoo machine translation: prior work
+
+> **Round 01 correction.** Round 01 concluded that no published direct
+> Amharic-Afaan Oromoo translation score existed. **That conclusion was wrong.**
+> Prior direct work exists, including a published NLLB baseline on this exact
+> pair. Caveat 4 of the old closing section had correctly flagged that Ethiopian
+> university repositories were not searched; the search was then not extended,
+> and the unproven absence was written up as a finding. The error and its root
+> cause are recorded in
+> [`../rounds/ROUND_01_REMEDIATION.md`](../rounds/ROUND_01_REMEDIATION.md).
+
+### 11.1 Parallel Corpora for bi-Directional SMT for Seven Ethiopian Language Pairs
+
+- **Citation key:** `teferra-abate-etal-2018-parallel`
+- **Authors:** Teferra Abate, Melese, Yifiru Tachbelie, Meshesha, Atinafu, Mulugeta, Assabie, Abera, Ephrem, Abebe, Tsegaye, Lemma, Andargie, Shifaw (14 authors)
+- **Venue:** First Workshop on Linguistic Resources for NLP, August 2018, Santa Fe, pp. 83-90
+- **URL:** https://aclanthology.org/W18-3812/
+- **Objective:** Build parallel corpora for Amharic, Tigrigna, Afan-Oromo, Wolaytta and Geez, and verify usability through baseline bidirectional SMT on seven pairs.
+- **Methodology:** Phrase-based SMT with **Moses**, **GIZA++** word alignment and **SRILM** language models. Each corpus split **80% train / 10% tune / 10% test**. BLEU for automatic scoring.
+- **Amharic-Afan Oromo specifics, read from the paper's Tables 1 and 2:**
+
+  | Property | Value |
+  |---|---|
+  | Sentence pairs | **11,457** |
+  | Amharic tokens / types | 163,816 / 37,283 |
+  | Afan-Oromo tokens / types | 214,335 / 24,005 |
+  | Average sentence length | Amharic 14, Afan-Oromo 18 |
+  | Approximate test split size | ~1,146 sentences (10%) |
+  | **BLEU Amharic to Afan Oromo** | **17.79** |
+  | **BLEU Afan Oromo to Amharic** | **13.11** |
+
+- **Findings:** All corpora are usable for MT research. Performance **drops when an Ethio-Semitic language is the target**, which the authors attribute to its morphological complexity. Our direction pair shows exactly this asymmetry: 17.79 into Oromo against 13.11 into Amharic.
+- **Reproducibility issues:** BLEU is reported with no tokenizer specification and no sacreBLEU signature (the paper predates that norm), so the figures are not reproducible as stated. The test split is the authors' own 10% of their own corpus and is not published as a split. Domain is narrow.
+- **Availability and licensing:** This is the **corpus paper behind the AAU GitHub repository** (`AAUThematic4LT/Parallel-Corpora-for-Ethiopian-Languages`), whose README asks users of the data to cite the papers. The repository carries **no license file**. See [`dataset-registry.md`](dataset-registry.md).
+- **Independent corroboration of our own measurement:** 214,335 Oromo tokens against 163,816 Amharic tokens over the same 11,457 sentences is a token ratio of **1.31**, consistent in direction and rough magnitude with the **1.41** we measured on OPUS data in Round 01.
+
+### 11.2 Yeswa-Stories: A Three-Way Parallel Dataset of Female African Figures in Low-Web Data Languages
+
+- **Citation key:** `mamo-nigatu-2026-yeswa`
+- **Authors:** Mamo, Bethelhem; Nigatu, Hellina
+- **Venue:** GITT 2026 (Gender-Inclusive Translation Technologies), EAMT, June 2026, Tilburg, pp. 81-86
+- **URL:** https://aclanthology.org/2026.gitt-1.7/
+- **Objective:** Build a culturally grounded three-way parallel benchmark for studying gender representation in MT for Amharic, Afaan Oromo and Tigrinya.
+- **Methodology:** **1,300 aligned sentences.** English sentences drawn from Wikipedia articles about notable African women and translated into all three target languages by **human translators**, then augmented with **locally sourced content** reflecting local cultural context. NLLB and Google Translate were evaluated against the human references across all six directions.
+- **Reported results, Table 1 of the paper. These are the most directly relevant published numbers for this project:**
+
+  | Direction | #Sents | NLLB BLEU | NLLB chrF | Google BLEU | Google chrF |
+  |---|---|---|---|---|---|
+  | **Amharic to Afaan Oromo** | 1,300 | **4.53** | **40.29** | 13.65 | 49.61 |
+  | **Afaan Oromo to Amharic** | 1,287 | **1.31** | **14.78** | 12.43 | 36.76 |
+  | Amharic to Tigrinya | 1,300 | 5.71 | 29.01 | 6.99 | 30.44 |
+  | Tigrinya to Amharic | 1,300 | 8.80 | 36.64 | 15.80 | 42.27 |
+  | Afaan Oromo to Tigrinya | 1,299 | 0.87 | 12.18 | 4.79 | 25.78 |
+  | Tigrinya to Afaan Oromo | 1,300 | 3.26 | 36.86 | 9.22 | 45.52 |
+
+- **Findings:** Google Translate outperforms NLLB in **every** direction on both metrics, with the largest gaps when Afaan Oromo is the source (chrF difference of 22.0 points for Oromo to Amharic). The authors further report **NLLB hallucinating content wholly unrelated to the source**.
+- **Why this matters more than any other entry here:** it is **effectively a published version of our own planned B0 baseline**, for the same model family and the same two directions. It establishes four things we had treated as unknown:
+  1. Unadapted NLLB on this pair is **very weak**: BLEU 1.31 to 4.53.
+  2. The **om to am direction is markedly harder** for NLLB than am to om, the *same* asymmetry direction as §11.1's SMT result.
+  3. **chrF is far more informative than BLEU at this quality level** (chrF 40.29 against BLEU 4.53), which independently supports our decision to report a character-level metric as primary.
+  4. NLLB failure on this pair is partly **hallucination**, not just lexical error, which is a qualitative error category our Round 02 human-evaluation templates must capture.
+- **Reproducibility issues:** The NLLB variant (600M / 1.3B / 3.3B), generation settings and chrF parameters are not restated in the sections retrieved. chrF is reported, not chrF++.
+- **Availability and licensing:** The paper's own text is CC-BY-ND. The **dataset** is published separately on Hugging Face as `bethelhemyemane/yeswa-stories` under the **Nwulite Obodo Open Data License (NOODL)**, not a Creative Commons license. The dataset repository was **not publicly accessible** when checked in Round 02. Full status in [`dataset-registry.md`](dataset-registry.md).
+
+### 11.3 Attention-based Amharic-to-Afaan Oromo Neural Machine Translation
+
+- **Author:** Gashaw, Meron — **Institution:** Jimma University, MSc thesis
+- **URL:** https://repository.ju.edu.et/handle/123456789/6168
+- **Objective:** Build an NMT system translating Amharic to Afaan Oromo and quantify the contribution of attention.
+- **Methodology:** Encoder-decoder using a **bidirectional GRU**, built both with and without an attention mechanism for comparison. Direction: **Amharic to Afaan Oromo only.**
+- **Reported results:** **BLEU 61.49** without attention, **BLEU 67.82** with attention.
+- **Findings:** Attention resolved the long-sentence degradation and the growing word-vector dimensionality the plain encoder-decoder suffered from. The abstract states that prior to this work no other NMT system translated Amharic to Afaan Oromo.
+- **Dataset provenance, size, and train/test separation:** **not stated in the abstract.** The full text was not retrieved in this round.
+- **Reproducibility assessment, stated plainly:** **BLEU 67.82 is not plausible as a corpus-level score on held-out low-resource Amharic to Afaan Oromoo data.** Phrase-based SMT on a comparable corpus scored 17.79 (§11.1) and a published NLLB evaluation scored 4.53 (§11.2). A 50 to 63 point gap is not attributable to adding attention to a BiGRU. The likeliest explanations are test data overlapping training data, evaluation performed on training data, a very small and highly repetitive test set, or a non-standard BLEU implementation. We cannot say which, because the full text was not obtained. **Recorded as an unverified historical result. Not a baseline and not a target.**
+
+### 11.4 Bidirectional Amharic-Afaan Oromo Machine Translation Using Hybrid Approach
+
+- **Author:** Tulu, Gelan — **Institution:** Addis Ababa University — **Date:** 2020-03-03
+- **URL:** https://etd.aau.edu.et/items/a8a5d74d-1211-4262-b621-46729c7ec29f (handle http://etd.aau.edu.et/handle/123456789/22101)
+- **Objective:** Build a bidirectional Amharic-Afaan Oromo system combining rule-based reordering with SMT.
+- **Methodology:** Four components: POS-driven **sentence reordering** that pre-processes source structure to resemble target structure, a language model built with **IRSTLM**, a translation model built with **GIZA++**, and a decoder. Because no public POS tagger exists for either language, a **tagged corpus was prepared manually**. Reordering rules were designed from a study of both languages' syntax.
+- **Reported results:**
+
+  | Approach | Amharic to Afaan Oromo | Afaan Oromo to Amharic |
+  |---|---|---|
+  | Statistical | **89.39%** | **80.33%** |
+  | Hybrid | **91.56%** | **82.24%** |
+
+- **Findings:** The hybrid approach is slightly better than pure SMT in both directions.
+- **Dataset provenance, size, and train/test separation:** **not stated in the abstract.** The full text was not retrieved in this round.
+- **Reproducibility assessment, stated plainly:** **BLEU 91.56 is not a credible corpus-level score on held-out data for any language pair**, and far less so for a low-resource one: it would imply near-perfect output, above typical inter-human agreement. The scores are written as percentages, which may signal a different quantity from corpus BLEU (for example an accuracy or a per-sentence average). Against §11.1's 17.79 and §11.2's 4.53 on this same pair, the most probable explanations are train/test overlap or a non-standard metric. **Recorded as an unverified historical result. Not a baseline and not a target.**
+- **Note on the asymmetry:** both §11.3 and §11.4 preserve the am to om > om to am ordering seen in §11.1 and §11.2. The *direction* of the asymmetry replicates across every study found, even where the *magnitudes* are not credible. That ordering is the one robust cross-study finding in this literature.
+
+### 11.5 Further related work
+
+Found via §11.1's reference list and a literature search. Each row carries the
+verification status actually achieved, because several could not be confirmed at
+a primary source within this round.
+
+| Work | Reported result | Verification status |
+|---|---|---|
+| Bi-directional Amharic-Afaan Oromo MT using a statistical approach (Emebet; St. Mary's University) | am to om **19.77%**, om to am **16.14%** average BLEU; morpheme-level alignment beat word-level | **Unverified at primary source.** Located via search; PDF not retrieved. Magnitude is consistent with §11.1 |
+| NMT for Afaan Oromo-Amharic using Transformer and RNN (LSTM), Springer, listed 2025 | Transformer om to am **18.5%**, am to om **21.2%**; LSTM **8.72%** / **10.39%** | **Unverified at primary source.** The Springer chapter page returned a block response to our request. Magnitude is consistent with §11.1 |
+| Gasser (2011), *HornMorpho: a system for morphological processing of Amharic, Oromo, and Tigrinya* | A morphological analyser covering **both** our languages | Cited in §11.1's references. **High priority** for the morphological error analysis planned in later rounds |
+| Griefenow-Mewis (2001), *A grammatical sketch of written Oromo*, Rudiger Koppe | Reference grammar | Cited in §11.1's references. This is a published grammar for the language whose absence [`linguistic-analysis.md`](linguistic-analysis.md) gives as the reason several Afaan Oromoo morphology claims are left unasserted |
+| Daba Jabesa (2013), bi-directional English-Afaan Oromo MT, hybrid approach, MSc | Not extracted | Cited in §11.1's references. English-paired, so not a direct baseline |
+| Adugna Sisay (2009), English-Afan Oromo SMT, MSc | Not extracted | Cited in §11.1's references. English-paired, so not a direct baseline |
+
+The morpheme-level finding in the first row and the Transformer-over-LSTM
+finding in the second are both consistent with §11.1's conclusion that
+morphological complexity is the dominant difficulty on this pair. Neither is
+asserted here as established, because neither was read at its source.
+
+### 11.6 Historical results versus directly comparable baselines
+
+**This section governs how everything above may be used.**
+
+None of §11.1 to §11.5 is a directly comparable experimental baseline for this
+project. Each differs from our planned evaluation in at least one way that makes
+a numeric comparison invalid:
+
+| Requirement for comparability | §11.1 SMT | §11.2 Yeswa / NLLB | §11.3 JU | §11.4 AAU | §11.5 |
+|---|---|---|---|---|---|
+| Same test corpus as ours | No, own 10% split | No, Yeswa-Stories | Unstated | Unstated | No |
+| Test set publicly available | Corpus yes, split no | **Dataset published, access gated** | No | No | No |
+| Tokenization specified | No | Partly | No | No | No |
+| sacreBLEU signature given | No | No | No | No | No |
+| chrF or chrF++ reported | No | **chrF only** | No | No | No |
+| Train/test separation documented | Yes, 80/10/10 | Not applicable, zero-shot | **No** | **No** | No |
+| Magnitude plausible | Yes | Yes | **No** | **No** | Yes |
+
+**Rules adopted as a consequence, binding on all later rounds:**
+
+1. **Never compare BLEU across test corpora.** 17.79 (§11.1), 4.53 (§11.2) and 91.56 (§11.4) are **not three measurements of one quantity**. They are different systems, on different test sets, scored by different metric implementations. Ranking them, or reporting them in one column without the test set named, would be a category error.
+2. **The only controlled baseline is one we measure ourselves**, on a fixed test set we have reserved before training, with sacreBLEU signatures and the normalization configuration recorded. That is B0 in [`../methodology/experimental-design.md`](../methodology/experimental-design.md). Prior work does not remove the need for it.
+3. **§11.2 is the one usable external sanity check**, because it evaluates the same model family in the same two directions. If our B0 on a comparable set lands far above NLLB BLEU 1.31 to 4.53, the first hypothesis is a bug or contamination in our pipeline, not success.
+4. **§11.3 and §11.4 must never be quoted as targets.** Treating BLEU 91.56 as a number to beat would mean building on an unverified and implausible figure.
+5. **Domain is a confound across every entry.** §11.1's corpus is religious (the AAU repository layout shows JW Bible and JW daily texts), §11.2 is female-centred narrative, and §11.3 and §11.4 state no domain. Any gap between two of these may be a domain difference rather than a system difference.
+6. **When any of these numbers appears in a report, it carries its test set.** "BLEU 17.79 (Teferra Abate et al. 2018, own 10% split of an 11,457-pair religious corpus, no sacreBLEU signature)" is acceptable. "BLEU 17.79" alone is not.
+
+### 11.7 What §11 still does not establish
+
+1. **No published, reproducible, signature-bearing baseline exists for direct Amharic-Afaan Oromoo translation.** Prior direct results exist, but none meets the bar in §11.6.
+2. **No prior work found reports chrF++** on this pair. §11.2 reports chrF.
+3. **The two implausible thesis results could not be diagnosed**, because their full texts were not retrieved. The concern and its basis are stated; the cause is not asserted.
+4. **No corpus for this pair built independently of both English and religious text has been found.** §11.1's is religious, §11.2's is partly English-sourced and partly locally sourced.
+5. **The two §11.5 rows marked unverified remain unverified.** They are recorded so a later round can retrieve them, not relied upon.
+
+---
+
 ## What this review does not establish
 
 Stated plainly, because the gap defines the project:
 
-1. **No published BLEU or chrF++ score for direct Amharic↔Afaan Oromoo translation was found in Round 01.** Every Ethiopian MT paper located here evaluates to or from English. We therefore have **no external baseline to compare against**, and must produce our own unadapted-model baseline before any fine-tuning claim can mean anything.
-2. **No paper located here reports a direct Amharic–Afaan Oromoo parallel corpus built for that pair.** The available direct bitext is either mined (OPUS-NLLB) or English-pivoted multi-parallel data (TICO-19, FLORES-200).
-3. **Whether `gaz_Latn` (West Central Oromo) adequately covers the written Afaan Oromoo our corpus contains is not settled by any source found here.** It requires native-speaker judgement; see [`linguistic-analysis.md`](linguistic-analysis.md).
-4. The absence of a result is not evidence that none exists. These are the limits of a Round 01 search of arXiv and the ACL Anthology, not a claim about the whole literature. Non-English-language theses and Ethiopian university repositories were not searched and may well contain relevant work.
+1. **No published *reproducible and directly comparable* baseline for direct Amharic-Afaan Oromoo translation was found.** Direct prior results do exist and are documented in §11; the Round 01 claim that none existed was wrong. None of them carries a sacreBLEU signature, a specified tokenization and an available test split together, so none can serve as a controlled comparison. Our own unadapted-model baseline is still required before any fine-tuning claim can mean anything.
+2. **No paper located here reports an Amharic-Afaan Oromoo parallel corpus built for that pair independently of English and of religious text.** The direct bitext available to us is mined (OPUS-NLLB), English-pivoted multi-parallel data (TICO-19, FLORES-200), religious (the AAU corpus of §11.1), or partly English-sourced (§11.2).
+3. **Whether `gaz_Latn` (West Central Oromo) adequately covers the written Afaan Oromoo in our corpus is not settled by any source found here.** It requires native-speaker judgement; see [`linguistic-analysis.md`](linguistic-analysis.md). Note that §11.2 evaluated NLLB on this pair without reporting a dialect-coverage caveat, which is not evidence that none applies.
+4. The absence of a result is not evidence that none exists. **Round 01 violated this caveat while stating it**: the search covered arXiv and the ACL Anthology, the caveat correctly named Ethiopian university repositories as unsearched, and the conclusion was nonetheless written as an absence. §11 is the result of searching them. Non-English-language publications remain unsearched.
