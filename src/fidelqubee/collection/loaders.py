@@ -17,7 +17,7 @@ the leakage work for that source.
 from __future__ import annotations
 
 import csv
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -253,3 +253,38 @@ def document_from_url(url: str) -> str:
     """
     cleaned = url.strip()
     return cleaned or "unknown-document"
+
+
+TICO_LANGUAGE_FILE_CODES: Mapping[str, str] = {
+    "amh": "am",
+    "gaz": "om",
+    "som": "so",
+    "tir": "ti",
+}
+"""Our language labels mapped to the two-letter codes in TICO-19's filenames."""
+
+
+def read_tico_split(root: Path, split: str) -> dict[str, list[str]]:
+    """Sentences per language label from one official TICO-19 split.
+
+    TICO-19 ships one ``en-xx`` file per target language, all translated from the
+    same English source sentences, so the English side is read from any one of
+    them. Reading the split by its official directory name is deliberate: a
+    claim about "the TICO-19 test split" has to come from the file the corpus
+    calls the test split, not from a sample someone drew.
+
+    Returns a plain dict so a caller can measure it; the sentences keep file
+    order, which is what makes an overlap measurement against another split
+    reproducible.
+    """
+    texts: dict[str, list[str]] = {}
+    for label, code in TICO_LANGUAGE_FILE_CODES.items():
+        path = root / split / f"{split}.en-{code}.tsv"
+        if not path.exists():
+            raise LoaderError(f"missing TICO-19 file: {path}")
+        texts[label] = [target.strip() for _, _, _, target in read_tico_tsv(path) if target.strip()]
+    english_source = root / split / f"{split}.en-{TICO_LANGUAGE_FILE_CODES['amh']}.tsv"
+    texts["eng"] = [
+        source.strip() for _, _, source, _ in read_tico_tsv(english_source) if source.strip()
+    ]
+    return texts
