@@ -249,6 +249,140 @@ JEREMAION_MT = Source(
     ),
 )
 
+
+# OPUS am-om corpora, located on 2026-12-07 by querying the OPUS API directly:
+#   curl -L "https://opus.nlpl.eu/opusapi/?source=am&target=om&version=latest"
+# Six corpora are listed for this language pair. Round 01's inventory recorded
+# only the mined NLLB bitext and TICO-19; the wikimedia and Ubuntu corpora were
+# missed, and wikimedia is the only non-religious, non-public-health corpus with
+# human involvement in its translations that this project has located.
+#
+# Pair counts below are OPUS's own reported figures for the ``moses`` packaging
+# and are therefore claims, not measurements. Measured counts live in the
+# manifest and in the Round 03 acquisition report.
+
+_OPUS_OBJECT_STORE = "https://object.pouta.csc.fi"
+
+OPUS_WIKIMEDIA = Source(
+    dataset_id="opus_wikimedia",
+    title="OPUS wikimedia, Amharic-Afaan Oromoo",
+    canonical_url="https://opus.nlpl.eu/wikimedia/corpus/version/wikimedia",
+    version="v20260327",
+    license_id="CC-BY-SA-4.0",
+    license_note=(
+        "Wikimedia project text is licensed CC-BY-SA-4.0 and GFDL per the "
+        "Wikimedia Foundation Terms of Use. Share-alike and attribution attach "
+        "to any redistribution, including a derived corpus release."
+    ),
+    redistributable=True,
+    reported_pairs=748,
+    domain="encyclopedic",
+    # Published through Wikipedia's Content Translation system. Those
+    # translations are made by editors but the tool offers machine-translation
+    # suggestions, so this is post-edited human output rather than verified
+    # from-scratch human translation. Labelled to keep that distinction visible.
+    alignment_method="wikimedia_content_translation_human_post_edited",
+    availability=Availability.PUBLIC,
+    files=(
+        SourceFile(
+            f"{_OPUS_OBJECT_STORE}/OPUS-wikimedia/v20260327/moses/am-om.txt.zip",
+            "am-om.txt.zip",
+        ),
+    ),
+)
+
+OPUS_UBUNTU = Source(
+    dataset_id="opus_ubuntu",
+    title="OPUS Ubuntu, Amharic-Afaan Oromoo",
+    canonical_url="https://opus.nlpl.eu/Ubuntu/corpus/version/Ubuntu",
+    version="v14.10",
+    license_id="unknown",
+    license_note=(
+        "How Launchpad translations are licensed could not be read: "
+        "https://wiki.ubuntu.com/UbuntuTranslations/Licensing returned HTTP 404 "
+        "on 2026-12-07. Quarantined pending a readable licence."
+    ),
+    redistributable=False,
+    reported_pairs=None,
+    domain="software_localization",
+    alignment_method="software_message_catalogue",
+    availability=Availability.PUBLIC,
+    files=(
+        SourceFile(
+            f"{_OPUS_OBJECT_STORE}/OPUS-Ubuntu/v14.10/moses/am-om.txt.zip",
+            "am-om.txt.zip",
+        ),
+    ),
+)
+
+OPUS_MULTICCALIGNED = Source(
+    dataset_id="opus_multiccaligned",
+    title="OPUS MultiCCAligned, Amharic-Afaan Oromoo",
+    canonical_url="https://opus.nlpl.eu/MultiCCAligned/corpus/version/MultiCCAligned",
+    version="v1.1",
+    license_id="unknown",
+    license_note=(
+        "Bitext mined from CommonCrawl. Each sentence carries the copyright of "
+        "the page it came from, which the mining process does not preserve in a "
+        "checkable form. Quarantined."
+    ),
+    redistributable=False,
+    reported_pairs=907,
+    domain="web_mixed",
+    alignment_method="web_mined_bitext",
+    availability=Availability.PUBLIC,
+    files=(
+        SourceFile(
+            f"{_OPUS_OBJECT_STORE}/OPUS-MultiCCAligned/v1.1/moses/am-om.txt.zip",
+            "am-om.txt.zip",
+        ),
+    ),
+)
+
+OPUS_XLENT = Source(
+    dataset_id="opus_xlent",
+    title="OPUS XLEnt, Amharic-Afaan Oromoo",
+    canonical_url="https://opus.nlpl.eu/XLEnt/corpus/version/XLEnt",
+    version="v1.2",
+    license_id="unknown",
+    license_note="Mined from web crawl; per-sentence copyright cannot be established.",
+    redistributable=False,
+    reported_pairs=385,
+    domain="named_entities",
+    alignment_method="web_mined_entity_pairs",
+    availability=Availability.PUBLIC,
+    files=(
+        SourceFile(
+            f"{_OPUS_OBJECT_STORE}/OPUS-XLEnt/v1.2/moses/am-om.txt.zip",
+            "am-om.txt.zip",
+        ),
+    ),
+)
+
+OPUS_NLLB = Source(
+    dataset_id="opus_nllb",
+    title="OPUS NLLB mined bitext, Amharic-Afaan Oromoo",
+    canonical_url="https://opus.nlpl.eu/NLLB/corpus/version/NLLB",
+    version="v1",
+    license_id="unknown",
+    license_note=(
+        "Bitext mined from web crawl with LASER margin scoring. Per-sentence "
+        "copyright cannot be established. Round 01 found non-Afaan-Oromoo "
+        "targets among its highest-scoring rows. Quarantined."
+    ),
+    redistributable=False,
+    reported_pairs=109805,
+    domain="web_mixed",
+    alignment_method="web_mined_bitext_laser_margin",
+    availability=Availability.PUBLIC,
+    files=(
+        SourceFile(
+            f"{_OPUS_OBJECT_STORE}/OPUS-NLLB/v1/moses/am-om.txt.zip",
+            "am-om.txt.zip",
+        ),
+    ),
+)
+
 REGISTRY: Mapping[str, Source] = {
     source.dataset_id: source
     for source in (
@@ -259,10 +393,31 @@ REGISTRY: Mapping[str, Source] = {
         YESWA_STORIES,
         ETHIOMT,
         JEREMAION_MT,
+        OPUS_WIKIMEDIA,
+        OPUS_UBUNTU,
+        OPUS_MULTICCALIGNED,
+        OPUS_XLENT,
+        OPUS_NLLB,
     )
 }
 
 TRAINING_EXCLUDED: Mapping[str, str] = {
+    "opus_ubuntu": (
+        "Licensing could not be read (HTTP 404 on the Ubuntu translations "
+        "licensing page, 2026-12-07). Acquired and held, never trained on."
+    ),
+    "opus_multiccaligned": (
+        "Mined from web crawl. Per-sentence copyright cannot be established and "
+        "no human verified the alignments. Held as a labelled mined set."
+    ),
+    "opus_xlent": (
+        "Mined named-entity pairs, not sentence pairs. Useful only as a lexical "
+        "resource, never as parallel training text."
+    ),
+    "opus_nllb": (
+        "Mined from web crawl. Round 01 found non-Afaan-Oromoo targets among its "
+        "highest-scoring rows. Held as a labelled mined set for diagnostics."
+    ),
     "flores200": (
         "Evaluation benchmark and NLLB-200's own test set. Never used for "
         "training, validation, or tokenizer fitting."
