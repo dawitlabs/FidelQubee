@@ -23,7 +23,13 @@ import re
 import unicodedata
 from collections.abc import Mapping
 
-from fidelqubee.normalization.rules import NormalizationResult, Rule, apply_rules
+from fidelqubee.normalization.rules import (
+    NormalizationResult,
+    Rule,
+    apply_rules,
+    collapse_whitespace,
+    strip_invisible,
+)
 
 _HA = 0x1200  # ሀ ETHIOPIC SYLLABLE HA
 _HHA = 0x1210  # ሐ ETHIOPIC SYLLABLE HHA  (pharyngeal)
@@ -78,11 +84,6 @@ _PUNCTUATION_MAP: Mapping[str, str] = {
     chr(0x00BB): '"',  # right-pointing double angle quotation mark
 }
 
-# Zero-width and bidi control characters, written as code points because they are
-# invisible in source and must stay auditable.
-_ZERO_WIDTH_CODEPOINTS = (0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0xFEFF)
-_ZERO_WIDTH = re.compile(f"[{''.join(chr(cp) for cp in _ZERO_WIDTH_CODEPOINTS)}]")
-_WHITESPACE = re.compile(r"[^\S\n]+")
 _REPEATED_FULL_STOP = re.compile(f"{ETHIOPIC_FULL_STOP}{{2,}}")
 
 
@@ -115,14 +116,11 @@ def _nfc(text: str) -> tuple[str, int]:
 
 
 def _strip_zero_width(text: str) -> tuple[str, int]:
-    new, n = _ZERO_WIDTH.subn("", text)
-    return new, n
+    return strip_invisible(text)
 
 
 def _collapse_whitespace(text: str) -> tuple[str, int]:
-    new, n = _WHITESPACE.subn(" ", text)
-    stripped = new.strip()
-    return stripped, n + int(stripped != new)
+    return collapse_whitespace(text)
 
 
 def _wordspace_to_space(text: str) -> tuple[str, int]:
