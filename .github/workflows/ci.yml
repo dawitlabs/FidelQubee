@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep CI CPU-only and offline with respect to model weights. Any test that
+  # needs a model or a GPU must be marked `integration` and is deselected here.
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  WANDB_DISABLED: "true"
+
+jobs:
+  check:
+    name: Lint, type check, test (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the pinned Python
+        run: uv python install
+
+      - name: Sync dependencies (no PyTorch, no model downloads)
+        run: uv sync --extra eval --group dev --frozen
+
+      - name: Lint
+        run: uv run ruff check src tests scripts
+
+      - name: Formatting
+        run: uv run ruff format --check src tests scripts
+
+      - name: Type check
+        run: uv run mypy
+
+      - name: Unit tests
+        run: uv run pytest -m "not integration" --cov --cov-report=term-missing
+
+      - name: Environment report
+        run: uv run python scripts/environment_report.py
+
+  reproducibility:
+    name: Reproducibility checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the pinned Python
+        run: uv python install
+
+      - name: Lockfile is up to date with pyproject.toml
+        run: uv lock --check
+
+      - name: No corpora, checkpoints or tokenizer binaries are tracked
+        run: |
+          set -euo pipefail
+          violations=$(git ls-files \
+            | grep -E '\.(bin|safetensors|ckpt|pt|pth|onnx|gguf|model|vocab|arrow|parquet)$' \
+            | grep -v '^tests/fixtures/' || true)
+          if [ -n "$violations" ]; then
+            echo "Tracked binary/corpus artifacts found:"; echo "$violations"; exit 1
+          fi
+          echo "No tracked corpora or checkpoints."
+
+      - name: No AI agent instruction files are tracked
+        run: |
+          set -euo pipefail
+          violations=$(git ls-files \
+            | grep -E '(^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|GEMINI\.md|CODEX\.md|\.cursorrules|\.windsurfrules)$|^\.(claude|cursor|codex|windsurf)/|^\.aider|^\.github/copilot-instructions\.md$|^\.github/instructions/' || true)
+          if [ -n "$violations" ]; then
+            echo "Tracked agent instruction files found:"; echo "$violations"; exit 1
+          fi
+          echo "No tracked agent instruction files."
+
+      - name: No secrets or env files are tracked
+        run: |
+          set -euo pipefail
+          violations=$(git ls-files \
+            | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|hf_token' \
+            | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$violations" ]; then
+            echo "Tracked secret-bearing files found:"; echo "$violations"; exit 1
+          fi
+          echo "No tracked secrets."
+
+      - name: .env.example documents every variable the code reads
+        run: |
+          set -euo pipefail
+          missing=0
+          for var in $(grep -rhoE 'os\.(environ\.get|getenv)\("[A-Z_]+"' src scripts \
+                        | grep -oE '"[A-Z_]+"' | tr -d '"' | sort -u); do
+            if ! grep -q "^${var}=" .env.example; then
+              echo "::error::${var} is read by the code but absent from .env.example"
+              missing=1
+            fi
+          done
+          exit $missing
