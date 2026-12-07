@@ -28,7 +28,25 @@ class RuleApplication:
 
 @dataclass(frozen=True, slots=True)
 class NormalizationResult:
-    """The raw input, the normalized output, and the audit trail between them."""
+    """The raw input, the normalized output, and the audit trail between them.
+
+    Three distinct properties are deliberately not conflated:
+
+    **Auditable.** Which rules ran and how many edits each made is recorded, and
+    ``raw`` is retained verbatim. This holds for every normalizer here.
+
+    **Idempotent.** Re-normalizing an already-normalized string is a no-op for
+    the normalizers in this package. Asserted by tests, not assumed.
+
+    **Reversible.** *Not* provided, and not providable for character folding: a
+    many-to-one map such as ``ሐ→ሀ`` destroys the information needed to invert
+    it, because the output does not record which input produced it. Recovery of
+    the original is possible only by reading :attr:`raw`, which is why ``raw``
+    is carried rather than discarded.
+
+    Concretely: ``AmharicNormalizer()("ሐ") == AmharicNormalizer()("ሀ") == "ሀ"``,
+    so no function of the output alone can recover the input.
+    """
 
     raw: str
     text: str

@@ -9,6 +9,12 @@ something Unicode gives us for free.
 Each homophone family below is aligned order-by-order across the Ethiopic
 syllable rows, so ``ሐ→ሀ`` implies ``ሑ→ሁ``, ``ሒ→ሂ`` and so on. Only orders that
 genuinely exist in both rows are mapped; no character is invented.
+
+Folding is **many-to-one and therefore irreversible**. It is auditable and
+idempotent, which are different properties; see
+:class:`~fidelqubee.normalization.rules.NormalizationResult`. The *decision* to
+fold can be revisited by re-deriving from preserved raw text, but a folded
+string cannot be unfolded.
 """
 
 from __future__ import annotations
@@ -127,7 +133,12 @@ def _wordspace_to_space(text: str) -> tuple[str, int]:
 class AmharicNormalizer:
     """Normalize Amharic text as an ordered, auditable sequence of rules.
 
+    Homophone folding is **lossy and irreversible**: the mapping is many-to-one,
+    so the folded output cannot be unfolded. The original is recoverable only
+    from :attr:`NormalizationResult.raw`.
+
     :param fold_homophones: fold the four standard Fidel homophone families.
+        Irreversible when enabled.
     :param fold_velar_h: additionally fold the ኸ.. (KXA) series onto ሀ.. This is
         contested and off by default.
     :param wordspace_to_space: rewrite ፡ (U+1361) as a space. ፡ is a *word*
