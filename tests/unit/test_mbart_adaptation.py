@@ -80,8 +80,8 @@ class TestVocabularyExtension:
         started.
         """
         _, result = extended
-        assert result.final_logits_bias_resized
         assert result.final_logits_bias_shape == (1, VOCAB + 2)
+        assert result.final_logits_bias_resized
 
     def test_the_extension_reports_itself_mechanically_sound(
         self,
