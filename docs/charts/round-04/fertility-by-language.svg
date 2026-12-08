@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="514" viewBox="0 0 620 514" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Tokens per word, by language</title>
+<desc id="d">Measured on the 166-pair authorized development holdout, which no candidate was fitted on. NLLB-200 is even between the two languages to 0.3 percent; mBART-50 needs 28 percent more tokens for Afaan Oromoo than for Amharic. Fewer tokens is not the same as better translation quality.</desc>
+<rect width="620" height="514" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Tokens per word, by language</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Measured on the 166-pair authorized development holdout, which no candidate was</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">fitted on. NLLB-200 is even between the two languages to 0.3 percent; mBART-50</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">needs 28 percent more tokens for Afaan Oromoo than for Amharic. Fewer tokens is not</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">the same as better translation quality.</text>
+<text x="72" y="110" font-size="11" fill="#6b6b76">mean tokens per word</text>
+<line x1="72" y1="422.0" x2="596" y2="422.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="426.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="347.0" x2="596" y2="347.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="351.0" font-size="11" fill="#6b6b76" text-anchor="end">0.8</text>
+<line x1="72" y1="272.0" x2="596" y2="272.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="276.0" font-size="11" fill="#6b6b76" text-anchor="end">1.6</text>
+<line x1="72" y1="197.0" x2="596" y2="197.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="201.0" font-size="11" fill="#6b6b76" text-anchor="end">2.4</text>
+<line x1="72" y1="122.0" x2="596" y2="122.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="126.0" font-size="11" fill="#6b6b76" text-anchor="end">3.2</text>
+<rect x="134.0" y="209.5" width="42.0" height="212.5" fill="#2f4f7f"/>
+<text x="155.0" y="203.5" font-size="11" fill="#1b1b1f" text-anchor="middle">2.267</text>
+<rect x="180.0" y="207.4" width="42.0" height="214.6" fill="url(#hatch)"/>
+<text x="201.0" y="201.4" font-size="11" fill="#1b1b1f" text-anchor="middle">2.289</text>
+<rect x="226.0" y="262.4" width="42.0" height="159.6" fill="url(#hatch)"/>
+<text x="247.0" y="256.4" font-size="11" fill="#1b1b1f" text-anchor="middle">1.703</text>
+<text x="203.0" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">Amharic</text>
+<rect x="396.0" y="209.0" width="42.0" height="213.0" fill="#2f4f7f"/>
+<text x="417.0" y="203.0" font-size="11" fill="#1b1b1f" text-anchor="middle">2.272</text>
+<rect x="442.0" y="150.3" width="42.0" height="271.7" fill="url(#hatch)"/>
+<text x="463.0" y="144.3" font-size="11" fill="#1b1b1f" text-anchor="middle">2.898</text>
+<rect x="488.0" y="253.0" width="42.0" height="169.0" fill="url(#hatch)"/>
+<text x="509.0" y="247.0" font-size="11" fill="#1b1b1f" text-anchor="middle">1.803</text>
+<text x="465.0" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">Afaan Oromoo</text>
+<rect x="72" y="478" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="489" font-size="12" fill="#1b1b1f">NLLB-200</text>
+<rect x="292" y="478" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="489" font-size="12" fill="#1b1b1f">mBART-50</text>
+<rect x="512" y="478" width="14" height="14" fill="url(#hatch)"/>
+<text x="532" y="489" font-size="12" fill="#1b1b1f">custom BPE 16k</text>
+</svg>

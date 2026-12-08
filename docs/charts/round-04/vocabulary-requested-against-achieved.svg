@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="498" viewBox="0 0 820 498" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Vocabulary requested against vocabulary achieved</title>
+<desc id="d">Fitted on 653 authorized pairs. An achieved bar of zero labelled infeasible means SentencePiece refused to train the configuration, which is a result rather than missing data. Both soft-limit requests converge on 5,779 pieces, so that number is a property of the data and not of the request.</desc>
+<rect width="820" height="498" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Vocabulary requested against vocabulary achieved</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Fitted on 653 authorized pairs. An achieved bar of zero labelled infeasible means SentencePiece refused to train</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">the configuration, which is a result rather than missing data. Both soft-limit requests converge on 5,779 pieces,</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">so that number is a property of the data and not of the request.</text>
+<text x="72" y="94" font-size="11" fill="#6b6b76">vocabulary pieces</text>
+<line x1="72" y1="406.0" x2="796" y2="406.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="410.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="331.0" x2="796" y2="331.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="335.0" font-size="11" fill="#6b6b76" text-anchor="end">4250</text>
+<line x1="72" y1="256.0" x2="796" y2="256.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="260.0" font-size="11" fill="#6b6b76" text-anchor="end">8500</text>
+<line x1="72" y1="181.0" x2="796" y2="181.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="185.0" font-size="11" fill="#6b6b76" text-anchor="end">12750</text>
+<line x1="72" y1="106.0" x2="796" y2="106.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="110.0" font-size="11" fill="#6b6b76" text-anchor="end">17000</text>
+<rect x="81.0" y="370.7" width="38.7" height="35.3" fill="#2f4f7f"/>
+<text x="100.4" y="364.7" font-size="11" fill="#1b1b1f" text-anchor="middle">2,000</text>
+<rect x="123.7" y="370.7" width="38.7" height="35.3" fill="url(#hatch)"/>
+<text x="143.1" y="364.7" font-size="11" fill="#1b1b1f" text-anchor="middle">2,000</text>
+<text x="123.7" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">BPE 2k</text>
+<rect x="184.4" y="264.8" width="38.7" height="141.2" fill="#2f4f7f"/>
+<text x="203.8" y="258.8" font-size="11" fill="#1b1b1f" text-anchor="middle">8,000</text>
+<rect x="227.1" y="264.8" width="38.7" height="141.2" fill="url(#hatch)"/>
+<text x="246.5" y="258.8" font-size="11" fill="#1b1b1f" text-anchor="middle">8,000</text>
+<text x="227.1" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">BPE 8k</text>
+<rect x="287.9" y="123.6" width="38.7" height="282.4" fill="#2f4f7f"/>
+<text x="307.2" y="117.6" font-size="11" fill="#1b1b1f" text-anchor="middle">16,000</text>
+<rect x="330.6" y="123.6" width="38.7" height="282.4" fill="url(#hatch)"/>
+<text x="349.9" y="117.6" font-size="11" fill="#1b1b1f" text-anchor="middle">16,000</text>
+<text x="330.6" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">BPE 16k</text>
+<rect x="391.3" y="370.7" width="38.7" height="35.3" fill="#2f4f7f"/>
+<text x="410.6" y="364.7" font-size="11" fill="#1b1b1f" text-anchor="middle">2,000</text>
+<rect x="434.0" y="370.7" width="38.7" height="35.3" fill="url(#hatch)"/>
+<text x="453.4" y="364.7" font-size="11" fill="#1b1b1f" text-anchor="middle">2,000</text>
+<text x="434.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">Unigram 2k</text>
+<rect x="494.7" y="264.8" width="38.7" height="141.2" fill="#2f4f7f"/>
+<text x="514.1" y="258.8" font-size="11" fill="#1b1b1f" text-anchor="middle">8,000</text>
+<rect x="537.4" y="406.0" width="38.7" height="0.0" fill="url(#hatch)"/>
+<text x="556.8" y="400.0" font-size="11" fill="#1b1b1f" text-anchor="middle">infeasible</text>
+<text x="537.4" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">Unigram 8k</text>
+<rect x="598.1" y="264.8" width="38.7" height="141.2" fill="#2f4f7f"/>
+<text x="617.5" y="258.8" font-size="11" fill="#1b1b1f" text-anchor="middle">8,000</text>
+<rect x="640.9" y="304.0" width="38.7" height="102.0" fill="url(#hatch)"/>
+<text x="660.2" y="298.0" font-size="11" fill="#1b1b1f" text-anchor="middle">5,779</text>
+<text x="640.9" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">Unigram 8k soft</text>
+<rect x="701.6" y="123.6" width="38.7" height="282.4" fill="#2f4f7f"/>
+<text x="720.9" y="117.6" font-size="11" fill="#1b1b1f" text-anchor="middle">16,000</text>
+<rect x="744.3" y="304.0" width="38.7" height="102.0" fill="url(#hatch)"/>
+<text x="763.6" y="298.0" font-size="11" fill="#1b1b1f" text-anchor="middle">5,779</text>
+<text x="744.3" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">Unigram 16k soft</text>
+<rect x="72" y="462" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="473" font-size="12" fill="#1b1b1f">requested</text>
+<rect x="292" y="462" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="473" font-size="12" fill="#1b1b1f">achieved</text>
+</svg>

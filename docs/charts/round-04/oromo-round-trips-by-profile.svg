@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="530" viewBox="0 0 700 530" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Afaan Oromoo sentences surviving a round trip through NLLB-200</title>
+<desc id="d">819 authorized sentences, tokenizer held constant. The raw profile loses 551 of them because NLLB-200 has no piece for the hudhaa written as U+2019, and the hudhaa is a consonant. Every folding profile recovers all 819. The expanded profile measures identically to the default because the velar-h series occurs zero times in this corpus, not because the rule does nothing.</desc>
+<rect width="700" height="530" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Afaan Oromoo sentences surviving a round trip through NLLB-200</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">819 authorized sentences, tokenizer held constant. The raw profile loses</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">551 of them because NLLB-200 has no piece for the hudhaa written as U+2019,</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">and the hudhaa is a consonant. Every folding profile recovers all 819. The</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">expanded profile measures identically to the default because the velar-h</text>
+<text x="72" y="114" font-size="12" fill="#6b6b76">series occurs zero times in this corpus, not because the rule does nothing.</text>
+<text x="72" y="126" font-size="11" fill="#6b6b76">sentences of 819</text>
+<line x1="72" y1="438.0" x2="550" y2="438.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="442.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="363.0" x2="550" y2="363.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="367.0" font-size="11" fill="#6b6b76" text-anchor="end">225</text>
+<line x1="72" y1="288.0" x2="550" y2="288.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="292.0" font-size="11" fill="#6b6b76" text-anchor="end">450</text>
+<line x1="72" y1="213.0" x2="550" y2="213.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="217.0" font-size="11" fill="#6b6b76" text-anchor="end">675</text>
+<line x1="72" y1="138.0" x2="550" y2="138.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="142.0" font-size="11" fill="#6b6b76" text-anchor="end">900</text>
+<line x1="72" y1="165.0" x2="550" y2="165.0" stroke="#1b1b1f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="558" y="169.0" font-size="11" fill="#1b1b1f">all 819</text>
+<rect x="108.8" y="348.7" width="42.0" height="89.3" fill="#2f4f7f"/>
+<text x="129.8" y="342.7" font-size="11" fill="#1b1b1f" text-anchor="middle">268 of 819</text>
+<text x="131.8" y="458" font-size="12" fill="#1b1b1f" text-anchor="middle">raw</text>
+<rect x="228.2" y="165.0" width="42.0" height="273.0" fill="#2f4f7f"/>
+<text x="249.2" y="159.0" font-size="11" fill="#1b1b1f" text-anchor="middle">819 of 819</text>
+<text x="251.2" y="458" font-size="12" fill="#1b1b1f" text-anchor="middle">conservative</text>
+<rect x="347.8" y="165.0" width="42.0" height="273.0" fill="#2f4f7f"/>
+<text x="368.8" y="159.0" font-size="11" fill="#1b1b1f" text-anchor="middle">819 of 819</text>
+<text x="370.8" y="458" font-size="12" fill="#1b1b1f" text-anchor="middle">default</text>
+<rect x="467.2" y="165.0" width="42.0" height="273.0" fill="#2f4f7f"/>
+<text x="488.2" y="159.0" font-size="11" fill="#1b1b1f" text-anchor="middle">819 of 819</text>
+<text x="490.2" y="458" font-size="12" fill="#1b1b1f" text-anchor="middle">expanded</text>
+<rect x="72" y="494" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="505" font-size="12" fill="#1b1b1f">exact round trips</text>
+</svg>

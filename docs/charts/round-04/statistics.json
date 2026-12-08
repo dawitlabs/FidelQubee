@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-12-08T10:01:58+00:00",
+  "source": "every value read from another script's artifact under artifacts/round04; nothing is computed here, so a chart cannot disagree with its measurement",
+  "simulated_values": "none",
+  "charts": [
+    "fertility-by-language.svg",
+    "vocabulary-requested-against-achieved.svg",
+    "oromo-round-trips-by-profile.svg",
+    "embedding-cost-against-fertility.svg"
+  ],
+  "statistics": {
+    "fertility_by_language": {
+      "nllb-200 (pretrained)": {
+        "amh_Ethi": 2.2666,
+        "gaz_Latn": 2.2723
+      },
+      "mbart-50 (pretrained)": {
+        "amh_Ethi": 2.2888,
+        "gaz_Latn": 2.8979
+      },
+      "custom bpe-joint-16000": {
+        "amh_Ethi": 1.7028,
+        "gaz_Latn": 1.803
+      }
+    },
+    "vocabulary_feasibility": {
+      "bpe-joint-2000": {
+        "requested": 2000.0,
+        "achieved": 2000.0,
+        "status": "trained"
+      },
+      "bpe-joint-8000": {
+        "requested": 8000.0,
+        "achieved": 8000.0,
+        "status": "trained"
+      },
+      "bpe-joint-16000": {
+        "requested": 16000.0,
+        "achieved": 16000.0,
+        "status": "trained"
+      },
+      "unigram-joint-2000": {
+        "requested": 2000.0,
+        "achieved": 2000.0,
+        "status": "trained"
+      },
+      "unigram-joint-8000": {
+        "requested": 8000.0,
+        "achieved": null,
+        "status": "infeasible"
+      },
+      "unigram-joint-8000-soft-limit": {
+        "requested": 8000.0,
+        "achieved": 5779.0,
+        "status": "trained"
+      },
+      "unigram-joint-16000-soft-limit": {
+        "requested": 16000.0,
+        "achieved": 5779.0,
+        "status": "trained"
+      }
+    },
+    "oromo_round_trips": {
+      "raw": {
+        "exact_round_trip": 268.0,
+        "sentences": 819.0,
+        "unknown_tokens": 1308
+      },
+      "conservative": {
+        "exact_round_trip": 819.0,
+        "sentences": 819.0,
+        "unknown_tokens": 0
+      },
+      "default": {
+        "exact_round_trip": 819.0,
+        "sentences": 819.0,
+        "unknown_tokens": 0
+      },
+      "expanded": {
+        "exact_round_trip": 819.0,
+        "sentences": 819.0,
+        "unknown_tokens": 0
+      }
+    },
+    "embedding_cost": {
+      "nllb-200 (pretrained)": {
+        "embedding_parameters": 262352896,
+        "amharic_tokens_per_word": 2.2666
+      },
+      "mbart-50 (pretrained)": {
+        "embedding_parameters": 256055296,
+        "amharic_tokens_per_word": 2.2888
+      },
+      "custom bpe-joint-4000": {
+        "embedding_parameters": 4096000,
+        "amharic_tokens_per_word": 2.1833
+      },
+      "custom bpe-joint-8000": {
+        "embedding_parameters": 8192000,
+        "amharic_tokens_per_word": 1.8808
+      },
+      "custom bpe-joint-16000": {
+        "embedding_parameters": 16384000,
+        "amharic_tokens_per_word": 1.7028
+      }
+    }
+  }
+}

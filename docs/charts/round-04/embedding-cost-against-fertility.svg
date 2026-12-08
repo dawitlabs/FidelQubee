@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="514" viewBox="0 0 760 514" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Embedding parameters, with each candidate's Amharic fertility</title>
+<desc id="d">At 1024 dimensions, counted once because the output projection is tied. The custom vocabularies are smaller and need fewer tokens per word, and were still not adopted: neither number measures how much pretrained representation transfers, and a custom vocabulary starts from 653 sentence pairs rather than from 200 languages.</desc>
+<rect width="760" height="514" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Embedding parameters, with each candidate's Amharic fertility</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">At 1024 dimensions, counted once because the output projection is tied. The custom vocabularies are</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">smaller and need fewer tokens per word, and were still not adopted: neither number measures how much</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">pretrained representation transfers, and a custom vocabulary starts from 653 sentence pairs rather than</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">from 200 languages.</text>
+<text x="72" y="110" font-size="11" fill="#6b6b76">million parameters</text>
+<line x1="72" y1="422.0" x2="736" y2="422.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="426.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="347.0" x2="736" y2="347.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="351.0" font-size="11" fill="#6b6b76" text-anchor="end">70</text>
+<line x1="72" y1="272.0" x2="736" y2="272.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="276.0" font-size="11" fill="#6b6b76" text-anchor="end">140</text>
+<line x1="72" y1="197.0" x2="736" y2="197.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="201.0" font-size="11" fill="#6b6b76" text-anchor="end">210</text>
+<line x1="72" y1="122.0" x2="736" y2="122.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="126.0" font-size="11" fill="#6b6b76" text-anchor="end">280</text>
+<rect x="115.4" y="140.9" width="42.0" height="281.1" fill="#2f4f7f"/>
+<text x="136.4" y="134.9" font-size="11" fill="#1b1b1f" text-anchor="middle">262.4M at 2.267 tok/word</text>
+<text x="138.4" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">NLLB-200</text>
+<rect x="248.2" y="147.7" width="42.0" height="274.3" fill="#2f4f7f"/>
+<text x="269.2" y="141.7" font-size="11" fill="#1b1b1f" text-anchor="middle">256.1M at 2.289 tok/word</text>
+<text x="271.2" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">mBART-50</text>
+<rect x="381.0" y="417.6" width="42.0" height="4.4" fill="#2f4f7f"/>
+<text x="402.0" y="411.6" font-size="11" fill="#1b1b1f" text-anchor="middle">4.1M at 2.183 tok/word</text>
+<text x="404.0" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">custom BPE 4k</text>
+<rect x="513.8" y="413.2" width="42.0" height="8.8" fill="#2f4f7f"/>
+<text x="534.8" y="407.2" font-size="11" fill="#1b1b1f" text-anchor="middle">8.2M at 1.881 tok/word</text>
+<text x="536.8" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">custom BPE 8k</text>
+<rect x="646.6" y="404.4" width="42.0" height="17.6" fill="#2f4f7f"/>
+<text x="667.6" y="398.4" font-size="11" fill="#1b1b1f" text-anchor="middle">16.4M at 1.703 tok/word</text>
+<text x="669.6" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">custom BPE 16k</text>
+<rect x="72" y="478" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="489" font-size="12" fill="#1b1b1f">embedding parameters</text>
+</svg>
