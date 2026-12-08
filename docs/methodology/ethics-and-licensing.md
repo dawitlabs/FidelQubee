@@ -334,3 +334,83 @@ is not assessed, rather than assessed by someone unqualified to.
 No personal data is collected, stored or processed. The worksheets record
 judgements about sentences and carry an opaque positional assignment id and no
 reviewer identity.
+
+## Round 06 addendum: training, adapters and remote compute
+
+Round 06 trains a model for the first time, which raises three licensing
+questions the earlier rounds did not have to answer.
+
+### The base checkpoint's licence propagates to the adapter
+
+`facebook/nllb-200-distilled-600M` is **CC-BY-NC-4.0**. A LoRA adapter is
+meaningless without those weights: it is a 4.7 MB delta that only means anything
+applied to that checkpoint. So the adapter inherits the non-commercial term, and
+`fidelqubee-adapter.json` records the licence and the restriction in the
+artifact itself rather than leaving it to a reader to infer.
+
+**Nothing in this round publishes weights, adapters or derived datasets.** The
+adapter card states that publication needs the owner's approval and a licence
+review, and the remote package's README repeats it. No model, adapter or dataset
+was pushed to any hub, and no public repository, notebook output or storage
+bucket received any of it.
+
+### Which data may be trained on, and which may leave the machine
+
+These are two different permissions and Round 06 treats them separately.
+
+`UsageRight.MODEL_TRAINING` gates entry to the training set. Measured over the
+registry: permitted for `tico19`, `opus_wikimedia` and `flores200`; **unknown**
+for nine datasets; the two `aau_jw_*` sources are prohibited for
+redistribution. Only `tico19` and `opus_wikimedia` carry permitted training
+rights and survive into the manifest, which is why 11,251 of 14,455 records are
+refused with `training_permission_unresolved`. An unresolved licence is not
+permission.
+
+`UsageRight.DATASET_REDISTRIBUTION` gates transfer to a remote service, and
+`scripts/export_remote_package.py` checks it before writing a single example out
+of the repository. Measured: `permitted` for `tico19` (CC0-1.0),
+`conditional` for `opus_wikimedia` (CC-BY-SA-4.0, and GFDL upstream),
+`unknown` or `prohibited` for everything else. The script's transferable set is
+`{permitted, conditional}` and a test asserts that `unknown` and `prohibited`
+are both outside it, using the registry's real cases so the gate has something
+to refuse.
+
+### The remote GPU question, answered rather than assumed
+
+The brief requires verifying that selected data may be transferred to and
+processed by a remote service before remote execution. The answer for this
+corpus is **conditionally yes, to a private session only**.
+
+`opus_wikimedia`'s CC-BY-SA-4.0 carries attribution and share-alike
+obligations. Uploading the examples as a public Kaggle dataset, a public
+notebook output, a repository or public storage is redistribution, and a bare
+JSONL upload would not discharge those obligations. Uploading them into a
+private notebook session, used and discarded, is processing rather than
+publication.
+
+So the package's README states, in the file that travels with the data:
+
+> **Upload these files to a private notebook session only.** Do not publish
+> `round06-examples.jsonl` as a public Kaggle dataset, a public notebook output,
+> a repository or public storage.
+
+The package was generated (`artifacts/round06/remote-package`, 2,068 examples,
+train hash `a2cabdad9083da13`, development hash `04ae4ee05466c0e5`) and **was not
+uploaded anywhere**. Running it is the owner's decision, and the licensing
+position above is what that decision rests on.
+
+### No paid compute
+
+No GPU time, storage or service was purchased. The remote path targets free
+Kaggle and Colab tiers, and `scripts/remote_train.py` refuses to run on a device
+with less than 7 GiB of VRAM rather than silently falling back to something that
+would have to be paid for.
+
+### mBART-50 was not downloaded
+
+The assignment names mBART-50 and Round 06 assessed it from the Hub's file
+metadata and from `config.json` instantiated on the `meta` device: 2.282 GiB of
+weights, 56.6 minutes of download on this connection, 610,879,488 parameters.
+No weights were fetched, so no licence question arises for this round, and
+`docs/research/mbart-adaptation-results.md` records the blocker with the numbers
+behind it rather than an assertion that it was infeasible.

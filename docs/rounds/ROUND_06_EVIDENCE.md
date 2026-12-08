@@ -1,0 +1,349 @@
+# Round 06 evidence
+
+Every claim in `ROUND_06_REPORT.md` with the command that produced it and the
+artifact that holds it. `artifacts/` is untracked, so each measured value is
+transcribed here with its source; `docs/charts/round-06/statistics.json` is the
+tracked machine-readable copy.
+
+Conventions: **measured** means a program produced the number in this round and
+the command is given. **estimated** means arithmetic over measured values, and
+the arithmetic is shown. **asserted** means a judgement, and it is labelled.
+
+## Commands, in the order they were run
+
+| # | Command | Exit | Writes |
+|---|---|---|---|
+| 1 | `uv run python scripts/build_training_dataset.py` | 0 | `artifacts/round06/training-dataset.json` |
+| 2 | `uv run python scripts/check_training_environment.py` | 0 | `artifacts/round06/training-environment.json` |
+| 3 | `uv run python scripts/register_experiment.py` | 0 | `configs/round06/nllb-lora-r8.json`, `artifacts/round06/experiment-registration.json` |
+| 4 | `nice -n 19 uv run python scripts/train_smoke.py --stage 1` | 0 | `artifacts/round06/smoke-tests.json` |
+| 5 | `nice -n 19 uv run python scripts/train_smoke.py --stage 2` | 0 | same |
+| 6 | `nice -n 19 uv run python scripts/train_smoke.py --stage 3` | 0 | same |
+| 7 | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot.json` | **interrupted** | `experiments/round06-nllb-lora-r8-pilot/` |
+| 8 | `uv run python scripts/mbart_adaptation_assessment.py` | 0 | `artifacts/round06/mbart50-assessment.json` |
+| 9 | `uv run python scripts/export_remote_package.py` | 0 | `artifacts/round06/remote-package/` |
+| 10 | `ruff check scripts/ src/ tests/` | 0 | - |
+| 11 | `ruff format --check scripts/ src/ tests/` | 0 | - |
+| 12 | `mypy .` | 0 | - |
+
+Run 7 was stopped deliberately at optimizer step 30 of 113. Why is in
+[The diverging pilot](#the-diverging-pilot) below, and it is the central finding
+of this round.
+
+## Corpus and authorization
+
+Measured by command 1.
+
+| Quantity | Value |
+|---|---|
+| corpus records read | 14,455 |
+| authorized pairs | 1,034 |
+| authorized Amharic sides | 1,034 |
+| authorized Afaan Oromoo sides | 1,034 |
+| manifest content hash | `4519e10164fc09b96c4d0f13b1df1677b542400020e7f3e526aa4c5e91562e45` |
+| refused: training permission unresolved | 11,251 |
+| refused: held-out split | 3,308 |
+| refused: reserved benchmark | 0 |
+| directional examples | 2,068 |
+| training examples / pairs | 1,820 / 910 |
+| development examples / pairs | 248 / 124 |
+| training examples content hash | `a2cabdad9083da13902296cb3e2a8c45ac5eeb0de7e5b276b3227deef484de6e` |
+| development examples content hash | `04ae4ee05466c0e5a08b4f0085657021a0a3bdfe6e6b2acf6648cbc33f3a930e` |
+| all directional examples content hash | `737171ccaf2905cc3dcb2272312a3e868e23410b0b0b96ad0d3e86bdee6eaaf6` |
+| truncated at 256 source tokens | 0 |
+| truncated at 256 target tokens | 0 |
+| gate: pair ids authorized | PASS |
+| gate: stored text authorized | PASS |
+| gate: disjoint from reserved benchmark | PASS, 4,018 reserved sentences checked |
+| datasets surviving | `tico19` (1,638 examples), `opus_wikimedia` (430) |
+
+The manifest hash re-derived from source equals the value Round 05 recorded, so
+the authorization was reproduced rather than inherited.
+
+## Environment
+
+Measured by command 2.
+
+| Quantity | Value |
+|---|---|
+| CUDA available | **no** |
+| `nvidia-smi` | absent |
+| torch | 2.15.0+cpu |
+| transformers | 5.26.0 |
+| peft | 0.22.0 |
+| logical cores | 4 |
+| RAM total / available / swap | 15.49 / 7.75 / 30.98 GiB |
+| free disk | 50.25 GiB |
+| `datasets` installed | null |
+| median step, batch 8, sequence 21 | 7.904 s |
+| peak RSS during that measurement | 5,070.2 MiB |
+
+## Registration
+
+Measured by command 3. Config hash
+`14b8db6f46af404ecd928633f7ca3b6404ba92d7c1830cb06f6903f84b0c958c`.
+
+| Registered | Value |
+|---|---|
+| primary metric | chrF++, char_order 6, word_order 2, per direction |
+| secondary | BLEU 13a, spBLEU flores200, chrF |
+| final-test generation | beam 2, max_new_tokens 128, no sampling, identical for both models |
+| development generation | greedy, 32 sentences per direction |
+| seeds | training/order/split 20061208, bootstrap 20051208 |
+| devtest subset `amh_Ethi->gaz_Latn` | 40 examples, `6f57ad41d00c515e2020704548742a6d35713f114cccf903721d9718c0b22871` |
+| devtest subset `gaz_Latn->amh_Ethi` | 40 examples, `7fa077bad68eef520e5f99e5e1e0a68e3cdec0512b53f08db03847948e2fceb5` |
+| uninspected complements | 972 examples each, `ad2e72615dda…`, `59dea4a68c52…`, registered and not evaluated |
+
+The two devtest subset hashes equal Round 05's recorded
+`benchmark_content_sha256`, so a paired comparison would reuse Round 05's
+baseline predictions on byte-identical examples.
+
+## Smoke tests
+
+Measured by commands 4 to 6, all in `artifacts/round06/smoke-tests.json`.
+
+### Stage 1, tiny random model
+
+| Quantity | Value |
+|---|---|
+| passed | yes |
+| seconds | 0.82 |
+| loss, first to last of 2 steps | 3.7559 to 0.9252 |
+
+### Stage 2, real checkpoint, parameters and gradients
+
+| Quantity | Value |
+|---|---|
+| passed | yes |
+| seconds | 416.71 |
+| total parameters | 616,253,440 |
+| trainable parameters | 1,179,648 |
+| frozen parameters | 615,073,792 |
+| trainable share | 0.191423% |
+| adapter tensors | 144 |
+| adapter tensors **without** a gradient | 0 |
+| base tensors **with** a gradient | 0 |
+| base weights bit-identical after 2 steps | yes |
+| adapted modules | 72 |
+| encoder self / decoder self / decoder cross | 24 / 24 / 24 |
+| peak RSS | 11,734 MiB |
+
+### Stage 3, bounded real-data pilot
+
+| Quantity | Value |
+|---|---|
+| passed | yes |
+| seconds | 70.35 |
+| optimizer steps | 4, batch 2, **accumulation 1** |
+| training loss | **3.955164**, finite |
+| checkpoints written | `checkpoint-4` |
+| TensorBoard event files | 2 |
+| adapter reload reproduced identical predictions | yes |
+| incompatible base refused | yes |
+| peak RSS | 5,677.2 MiB |
+
+The accumulation setting and the loss value in this table are the control for
+the finding below.
+
+## The diverging pilot
+
+Run 7, `configs/round06/nllb-lora-r8-pilot.json`, config hash
+`537c87c4034dc2bb21f325934425347c15d4006a9ae4dbae2f9623b80b02f6c9`.
+Differences from the registered configuration, from
+`ExperimentConfig.differences`:
+
+```
+{'run_id': ['round06-nllb-lora-r8', 'round06-nllb-lora-r8-pilot'],
+ 'per_device_train_batch_size': [8, 4],
+ 'gradient_accumulation_steps': [2, 4],
+ 'epochs': [3.0, 1.0],
+ 'evaluation_interval_steps': [0, 40]}
+```
+
+### Pretrained development reference, measured
+
+Measured with `model.disable_adapter()`, cross-checked by asserting `lora_B` was
+still zero. 32 sentences per direction, greedy, 128 new tokens, 562.03 seconds.
+
+| Direction | chrF++ | chrF | BLEU | spBLEU |
+|---|---|---|---|---|
+| `amh_Ethi->gaz_Latn` | 34.4293 | 39.8012 | 6.4219 | 11.5829 |
+| `gaz_Latn->amh_Ethi` | 23.1504 | 25.3721 | 5.8583 | 14.2681 |
+
+Balanced (lower direction): 23.1504. These are healthy numbers for this pair and
+they establish that the conditioning, the generation path and the metric
+plumbing all work.
+
+### The training loss, measured
+
+From `experiments/round06-nllb-lora-r8-pilot/logs`, read with
+`EventAccumulator`.
+
+| Optimizer step | `train/loss` | `train/grad_norm` | `train/learning_rate` |
+|---|---|---|---|
+| 5 | 12.087 | 0.245 | 5.714e-05 |
+| 10 | 12.013 | 0.329 | 9.813e-05 |
+| 15 | 12.324 | 0.422 | 9.346e-05 |
+| 20 | 12.381 | 0.713 | 8.879e-05 |
+| 25 | 13.751 | 1.309 | 8.411e-05 |
+| 30 | 15.450 | 0.379 | 7.944e-05 |
+
+The learning-rate column confirms the 6% warmup and the linear decay are
+working. The loss rises monotonically from step 10 while the learning rate
+falls. The run was stopped at step 30.
+
+### Why that is a defect and not hard data
+
+Two independent measurements say the loss should start near 3.7, not 12.
+
+**One.** The pretrained model's teacher-forced cross-entropy on this exact data,
+measured example by example with the project's own encoding path:
+
+| Data | Direction | n | mean CE | min | max | mean target tokens |
+|---|---|---|---|---|---|---|
+| corpus | `amh_Ethi->gaz_Latn` | 6 | 4.1253 | 3.2221 | 5.3549 | 69.0 |
+| corpus | `gaz_Latn->amh_Ethi` | 6 | 3.3434 | 2.5579 | 4.8860 | 64.0 |
+| FLORES dev | `amh_Ethi->gaz_Latn` | 6 | 3.7536 | 3.0117 | 4.7778 | 51.7 |
+| FLORES dev | `gaz_Latn->amh_Ethi` | 6 | 2.4640 | 1.7926 | 3.2653 | 51.2 |
+
+Corpus targets are only slightly harder than FLORES's professional
+translations, which is the expected relationship. Nothing here is near 12.
+
+**Two.** Smoke stage 3 ran the same model, the same collator, the same real
+data and the same trainer with **`gradient_accumulation_steps=1`** and logged
+**3.955164**, which agrees with the table above. The pilot differs in using
+`gradient_accumulation_steps=4`, and 3.955 x 4 = 15.8.
+
+### The mechanism, read from the library
+
+`transformers/trainer.py` line 518:
+
+```python
+unwrapped_model = unwrap_peft_model(self.accelerator.unwrap_model(model))
+if hasattr(unwrapped_model, "accepts_loss_kwargs"):
+    self.model_accepts_loss_kwargs = unwrapped_model.accepts_loss_kwargs
+else:
+    forward_params = inspect.signature(unwrapped_model.forward).parameters
+    self.model_accepts_loss_kwargs = any(
+        k.kind == inspect.Parameter.VAR_KEYWORD for k in forward_params.values()
+    )
+```
+
+`M2M100ForConditionalGeneration` has no `accepts_loss_kwargs` attribute and its
+`forward` does take `**kwargs` (measured: `has_num_items_in_batch=False`,
+`has_kwargs=True`, `loss_kwargs_attr='absent'`). So
+`model_accepts_loss_kwargs` is **True** by signature inspection alone.
+
+Then line 2152:
+
+```python
+loss_is_scaled_for_ga = (
+    self.model_accepts_loss_kwargs and num_items_in_batch is not None
+) or self.compute_loss_func is not None
+if not loss_is_scaled_for_ga:
+    loss = loss / self.current_gradient_accumulation_steps
+```
+
+So the Trainer assumes the model normalized the loss by `num_items_in_batch` and
+skips the division by the accumulation steps. The assumption is reached from
+the presence of `**kwargs`, not from the model doing it.
+
+Round 06 does not yet claim which half of that contract fails: whether
+`num_items_in_batch` fails to reach `M2M100ForConditionalGeneration`'s loss
+function, or reaches it and is applied per micro-batch rather than over the
+accumulation window. A controlled measurement over the batch-and-accumulation
+grid at fixed effective batch is the test that distinguishes them, and the
+`loss_is_scaled_for_ga` attribute the Trainer exposes at line 2148 is the
+one-line override once it is known which way to set it.
+
+**The consequence is on the gradients, not only the log.** The loss that is
+backpropagated is the same tensor that is logged. If it carries a factor of the
+accumulation steps, the effective learning rate is that factor times the
+registered 1e-4. `max_grad_norm=1.0` did not mask it: the measured gradient norm
+was 0.245 at step 5 and crossed 1.0 only at step 25, so clipping was inactive
+for most of the run.
+
+That is the most plausible reading of a loss that rises while the learning rate
+falls, and it is why the pilot was stopped rather than left to finish.
+
+## mBART-50
+
+Measured by command 8, `artifacts/round06/mbart50-assessment.json`. Full
+discussion in `docs/research/mbart-adaptation-results.md`.
+
+| Quantity | Value |
+|---|---|
+| verdict | BLOCKED on download and compute, not mechanism |
+| revision | `4ef55a20b36c6903b832e38f0604ab4bdf22c7d6` |
+| `pytorch_model.bin` | 2,444,714,899 bytes, sha256 `ee44fb4c607895f34b49c65091e62ba0b15b2cac5eac0c75f2c6c9dbce3cb10e` |
+| PyTorch path / whole repository | 2.282 / 4.559 GiB |
+| download at 705 KiB/s | 56.6 / 113.0 minutes |
+| free disk / needed | 50.19 / 2.282 GiB, sufficient |
+| total parameters | 610,879,488 (meta device, no weights read) |
+| vocabulary | 250,054 |
+| relative to NLLB 600M | 0.9932 |
+| weights downloaded | **none** |
+| usable strategy | LoRA plus masked tied embedding, new-rows gradient norm 2.340813 |
+| trainer integration on tiny model | 4 steps, pretrained rows bit-identical, new rows changed, embeddings still tied |
+
+## Remote package
+
+Measured by command 9, `artifacts/round06/remote-package/`.
+
+| Quantity | Value |
+|---|---|
+| examples written | 2,068 (`tico19` 1,638, `opus_wikimedia` 430) |
+| train rows / hash | 1,820 / `a2cabdad9083da13` |
+| development rows / hash | 248 / `04ae4ee05466c0e5` |
+| datasets cleared for transfer | `opus_wikimedia` (conditional), `tico19` (permitted) |
+| `remote_train.py` in the package | byte-identical to `scripts/remote_train.py` |
+| uploaded anywhere | **no** |
+| executed on a GPU | **no** |
+
+Registry-wide `dataset_redistribution`, measured: permitted for `tico19`;
+conditional for `flores200` and `opus_wikimedia`; prohibited for
+`aau_jw_bible` and `aau_jw_daily`; unknown for `ethiomt`, `jeremaion_mt`,
+`opus_multiccaligned`, `opus_nllb`, `opus_ubuntu`, `opus_xlent`,
+`yeswa_stories`. The export's transferable set is `{permitted, conditional}`.
+
+## Static gates
+
+| Gate | Command | Result |
+|---|---|---|
+| lint | `ruff check scripts/ src/ tests/` | All checks passed |
+| format | `ruff format --check scripts/ src/ tests/` | 170 files already formatted |
+| types | `mypy .` | Success: no issues found in 170 source files |
+
+`mypy` found the removed-argument defect in `scripts/remote_train.py` before any
+GPU ran it: `warmup_ratio` and `logging_dir` are not fields of
+`Seq2SeqTrainingArguments` in transformers 5.26, so the remote trainer would
+have raised `TypeError` on a Kaggle session. Both are now computed the way
+`src/fidelqubee/training/loop.py` computes them.
+
+## Human validation
+
+Unchanged and still blocking.
+
+| | |
+|---|---|
+| single-system worksheet rows prepared | 360 |
+| comparison worksheet rows prepared | 40 per direction |
+| annotations returned | **0** |
+| reviewers recruited | **0** of 2 required |
+| `human_confirmed` findings | **0**, empty by fact |
+
+## Not measured in this round
+
+Stated so that absence is not read as a null result.
+
+- **No adapted-model benchmark score.** The pilot was stopped before its first
+  checkpoint, so no adapted checkpoint exists and
+  `artifacts/round06/comparison.*.json` was not produced.
+- **No paired statistical comparison.** It needs two prediction sets.
+- **No model selection.** It needs at least one adapted checkpoint.
+- **No remote run.** The package was built and not executed.
+- **No mBART-50 training.** By the documented blocker.
+- **No hyperparameter sweep.** One registered point.
+- **No per-length breakdown of pretrained cross-entropy.** The probe was
+  started and stopped when the accumulation control became the better
+  explanation; it is listed as Round 07 work rather than reported half-done.
