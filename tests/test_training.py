@@ -28,6 +28,7 @@ from fidelqubee.evaluation import comparison
 from fidelqubee.evaluation.metrics import MetricError
 from fidelqubee.evaluation.runner import load_benchmark
 from fidelqubee.governance import training_manifest
+from fidelqubee.governance.licensing import Permission, UsageRight, resolve
 from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.governance.training_manifest import (
     TrainingManifest,
@@ -873,3 +874,33 @@ def test_the_two_official_splits_stay_distinct() -> None:
     devtest = load_benchmark(BENCHMARK, direction=AMH_TO_GAZ, split="devtest")
     assert {e.example_id for e in dev.examples} & {e.example_id for e in devtest.examples} == set()
     assert dev.content_sha256 != devtest.content_sha256
+
+
+# --- remote transfer -------------------------------------------------------
+
+
+def test_only_permitted_and_conditional_data_may_leave_the_repository() -> None:
+    # The export script's own rule, stated as a test rather than trusted from a
+    # printed line. `unknown` is refused as firmly as `prohibited`: an
+    # unresolved licence is not permission, and the registry holds real examples
+    # of both, so this gate has cases that make it fire.
+    from scripts.export_remote_package import TRANSFERABLE  # noqa: PLC0415
+
+    assert Permission.PROHIBITED not in TRANSFERABLE
+    assert Permission.UNKNOWN not in TRANSFERABLE
+    assert {Permission.PERMITTED, Permission.CONDITIONAL} == TRANSFERABLE
+
+    rights = {
+        name: resolve(REGISTRY[name].stack)[UsageRight.DATASET_REDISTRIBUTION] for name in REGISTRY
+    }
+    refused = sorted(name for name, right in rights.items() if right not in TRANSFERABLE)
+    cleared = sorted(name for name, right in rights.items() if right in TRANSFERABLE)
+    assert "aau_jw_bible" in refused
+    assert "tico19" in cleared
+    assert "opus_wikimedia" in cleared
+    assert refused, "a transfer gate with nothing to refuse is not a gate"
+
+
+def test_the_two_datasets_in_the_training_set_permit_model_training() -> None:
+    for name in ("tico19", "opus_wikimedia"):
+        assert resolve(REGISTRY[name].stack)[UsageRight.MODEL_TRAINING] is Permission.PERMITTED
