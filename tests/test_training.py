@@ -686,6 +686,15 @@ def test_the_training_loss_is_invariant_to_the_accumulation_split(tmp_path: Path
     assert four == pytest.approx(one, rel=1e-2)
 
 
+def test_the_remote_trainer_carries_the_accumulation_fix_too() -> None:
+    # scripts/remote_train.py is standalone on purpose: it runs in a Kaggle or
+    # Colab session with no repository, so it cannot import the fix and holds
+    # its own copy of the line. A duplicated line needs a gate, or the next
+    # person updates one of them and the remote run diverges on GPU time.
+    source = Path("scripts/remote_train.py").read_text(encoding="utf-8")
+    assert "trainer.loss_is_scaled_for_ga = False" in source
+
+
 @needs_tokenizer
 def test_build_trainer_applies_the_accumulation_fix(
     tokenizer: NllbTokenizer, tmp_path: Path

@@ -596,6 +596,22 @@ def main() -> int:  # noqa: PLR0915 - the remote trainer is one linear procedure
         ),
         callbacks=[DevelopmentEvaluation()],
     )
+    # Transformers (5.26) sets model_accepts_loss_kwargs from the presence of
+    # **kwargs in the model's forward alone, and then skips dividing the loss by
+    # the gradient accumulation steps on the strength of that inference.
+    # M2M100ForConditionalGeneration takes **kwargs and does not normalize over
+    # the accumulation window, so the loss -- and the gradient -- carries a
+    # factor of the accumulation steps.
+    #
+    # Measured locally at a fixed effective batch of 8: 3.7421 at accumulation
+    # 1, 7.6645 at 2, 16.0362 at 4. The local Round 06 pilot ran at an effective
+    # 4e-4 against a registered 1e-4 and its loss rose from 12.09 to 15.45.
+    #
+    # This file is standalone by design, so it carries its own copy of the fix
+    # that fidelqubee.training.loop.scale_loss_for_accumulation applies. Without
+    # it a three-epoch remote run would diverge the same way, on GPU time that
+    # cannot be refunded.
+    trainer.loss_is_scaled_for_ga = False
     resume = None
     if args.resume:
         found = sorted(
