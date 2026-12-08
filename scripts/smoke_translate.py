@@ -43,7 +43,23 @@ from fidelqubee.inference.session import (
 )
 
 REPETITION_RUN = 4
-"""Identical whitespace-separated tokens in a row before output counts as runaway."""
+"""Identical adjacent tokens before output counts as runaway."""
+
+CYCLE_LENGTHS = (2, 3, 4, 5, 6)
+"""Phrase lengths checked for repetition.
+
+Adjacent-token repetition is the easy case and not the one this model produces.
+Asked for ``ሰላም ነህ?`` at beam 4 the checkpoint returned "Nagaa kan qabdu si'a
+ta'u," three complete times plus a truncated fourth, with no two adjacent tokens
+equal, so a check that only looked at neighbours would have called that output
+clean. :func:`_worst_cycle` scores that output 3, counting complete repeats
+only."""
+
+MAX_ACCEPTABLE_CYCLE = 2
+"""How many times a phrase may legitimately repeat in one sentence.
+
+Twice happens in real text (parallelism, lists). Three or more times in a single
+sentence is the decoder looping."""
 
 MINIMUM_TARGET_SCRIPT_SHARE = 0.5
 """How much of an output's letters must be in the target script.
@@ -147,12 +163,37 @@ def _script_share(text: str, *, ethiopic: bool) -> float:
 
 
 def _longest_repetition(text: str) -> int:
+    """Longest run of identical adjacent tokens."""
     tokens = text.split()
     longest = run = 1 if tokens else 0
     for previous, current in pairwise(tokens):
         run = run + 1 if current == previous else 1
         longest = max(longest, run)
     return longest
+
+
+def _worst_cycle(text: str) -> tuple[int, str]:
+    """The most-repeated phrase and how many times it occurs.
+
+    Counts non-overlapping consecutive repeats of each n-gram length in
+    :data:`CYCLE_LENGTHS`, which is what a looping decoder produces: the same
+    phrase back to back, not the same phrase scattered through the sentence.
+    """
+    tokens = text.lower().split()
+    worst, phrase = 1, ""
+    for size in CYCLE_LENGTHS:
+        if len(tokens) < size * 2:
+            continue
+        for start in range(len(tokens) - size * 2 + 1):
+            window = tokens[start : start + size]
+            repeats = 1
+            cursor = start + size
+            while tokens[cursor : cursor + size] == window:
+                repeats += 1
+                cursor += size
+            if repeats > worst:
+                worst, phrase = repeats, " ".join(window)
+    return worst, phrase
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,6 +209,8 @@ class Mechanics:
     copied_source: bool
     numerals_preserved: bool
     longest_repetition: int
+    worst_cycle: int
+    cycled_phrase: str
 
     @property
     def mechanically_clean(self) -> bool:
@@ -177,6 +220,7 @@ class Mechanics:
             and not self.copied_source
             and self.numerals_preserved
             and self.longest_repetition < REPETITION_RUN
+            and self.worst_cycle <= MAX_ACCEPTABLE_CYCLE
         )
 
     def describe(self) -> dict[str, object]:
@@ -186,6 +230,8 @@ class Mechanics:
             "copied_source": self.copied_source,
             "numerals_preserved": self.numerals_preserved,
             "longest_repetition_run": self.longest_repetition,
+            "worst_phrase_cycle": self.worst_cycle,
+            "cycled_phrase": self.cycled_phrase,
             "mechanically_clean": self.mechanically_clean,
             "what_this_does_not_say": (
                 "Nothing here is evidence that the translation is correct. These are "
@@ -199,12 +245,15 @@ def mechanics(probe: Probe, translation: Translation) -> Mechanics:
     output = translation.text
     target_is_ethiopic = probe.direction.target.startswith("amh")
     source_digits = DIGITS.findall(probe.text)
+    cycle, phrase = _worst_cycle(output)
     return Mechanics(
         non_empty=bool(output.strip()),
         target_script_share=_script_share(output, ethiopic=target_is_ethiopic),
         copied_source=output.strip() == probe.text.strip(),
         numerals_preserved=DIGITS.findall(output) == source_digits,
         longest_repetition=_longest_repetition(output),
+        worst_cycle=cycle,
+        cycled_phrase=phrase,
     )
 
 
@@ -280,9 +329,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "mechanically_clean": clean,
         "by_feature": by_feature,
         "what_mechanically_clean_means": (
-            "Non-empty, mostly in the target script, not a copy of the source, "
-            "numerals unchanged, no run of four identical tokens. It is not a "
-            "quality judgement and no count here is evidence of translation "
+            "Non-empty, at least half the letters in the target script, not a copy "
+            "of the source, numerals unchanged, no run of four identical adjacent "
+            "tokens, and no phrase repeated back to back more than twice. It is not "
+            "a quality judgement and no count here is evidence of translation "
             "adequacy."
         ),
         "translations": rows,
