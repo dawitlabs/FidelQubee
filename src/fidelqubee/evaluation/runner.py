@@ -111,12 +111,17 @@ def load_benchmark(
     split: str,
     name: str = "flores200",
     limit: int | None = None,
+    offset: int = 0,
 ) -> Benchmark:
     """Load one official split in one direction, in deterministic order.
 
     :param limit: take the first ``limit`` examples *after* sorting by
         identifier, for a development subset. A limited benchmark keeps its own
         content hash, so a subset score can never be mistaken for a full one.
+    :param offset: skip the first ``offset`` examples, also after sorting.
+        ``offset=40`` is the complement of ``limit=40``: the part of the split
+        whose outputs have never been inspected, which can therefore still be
+        read as a held-out diagnostic. It keeps its own content hash too.
     :raises BenchmarkError: if the file is missing, the split is empty, or a
         sentence side is blank.
     """
@@ -151,8 +156,14 @@ def load_benchmark(
     if not examples:
         raise BenchmarkError(f"{path}: no records with official split {split!r}")
     examples.sort(key=lambda e: e.example_id)
+    if offset:
+        examples = examples[offset:]
     if limit is not None:
         examples = examples[:limit]
+    if not examples:
+        raise BenchmarkError(
+            f"{path}: offset {offset} and limit {limit} select no examples from {split!r}"
+        )
 
     digest = hashlib.sha256()
     for example in examples:
@@ -210,11 +221,18 @@ class RunReport:
 
 
 def configuration_hash(session: TranslationSession, benchmark: Benchmark) -> str:
-    """Hash the settings a score depends on, so a resume cannot change them midway."""
+    """Hash the settings a score depends on, so a resume cannot change them midway.
+
+    The adapter's identity is part of the hash. Without it the pretrained model
+    and an adapted one produce the same hash over the same benchmark and
+    settings, and a resumed adapted run would silently accept the baseline's
+    predictions as its own.
+    """
     payload = json.dumps(
         {
             "model": session.artifacts.repo_id,
             "revision": session.artifacts.revision,
+            "adapter": session.adapter,
             "generation": session.settings.describe(),
             "preparation": session.preparation.describe(),
             "benchmark": benchmark.content_sha256,

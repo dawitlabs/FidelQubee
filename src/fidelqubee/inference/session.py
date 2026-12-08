@@ -269,6 +269,14 @@ class TranslationSession:
     preparation: Preparation
     settings: GenerationSettings
     timings: SessionTimings = field(default_factory=SessionTimings)
+    adapter: dict[str, object] | None = None
+    """Identity of a loaded LoRA adapter, or ``None`` for the pretrained model.
+
+    Carried on the session rather than kept by the caller because it belongs in
+    :func:`fidelqubee.evaluation.runner.configuration_hash`. Without it a
+    baseline run and an adapted run over the same benchmark and the same
+    generation settings hash identically, and ``--resume`` would read one
+    model's predictions into the other's file."""
 
     @classmethod
     def load(
@@ -279,6 +287,7 @@ class TranslationSession:
         preparation: Preparation = CONSERVATIVE,
         settings: GenerationSettings | None = None,
         threads: int | None = None,
+        adapter: Path | None = None,
     ) -> TranslationSession:
         """Load the checkpoint once and validate its language conditioning.
 
@@ -288,9 +297,16 @@ class TranslationSession:
             is acceptable.
         :param threads: intra-op thread count. Left alone when ``None``, so the
             default is torch's rather than a guess of this module's.
+        :param adapter: a PEFT adapter directory holding a
+            ``fidelqubee-adapter.json`` card. The card's base repository,
+            revision and weight digest are checked against the loaded
+            checkpoint before the adapter is attached, because PEFT checks
+            none of them and an adapter on the wrong base translates badly for
+            a reason no artifact would record.
         :raises LanguageIdMismatchError: if the tokenizer's language ids
             disagree with the published checkpoint, which is Round 04's defect
             and is rejected here before any weight is read.
+        :raises AdapterError: if the adapter's card names a different base.
         """
         if threads is not None:
             torch.set_num_threads(threads)
@@ -310,6 +326,25 @@ class TranslationSession:
             local_files_only=True,
             dtype=torch.float32,
         )
+        identity: dict[str, object] | None = None
+        if adapter is not None:
+            # Imported here, not at module scope: peft belongs to the training
+            # extra, and an evaluation-only install must still load a session.
+            from peft import PeftModel  # noqa: PLC0415
+
+            from fidelqubee.training.adapter import AdapterCard, assert_compatible  # noqa: PLC0415
+
+            card = AdapterCard.read(adapter)
+            assert_compatible(card, inventory)
+            model = PeftModel.from_pretrained(model, str(adapter))
+            identity = {
+                "directory": str(adapter),
+                "run_id": card.run_id,
+                "adapter_sha256": card.adapter_sha256,
+                "experiment_config_hash": card.experiment_config_hash,
+                "training_manifest_hash": card.training_manifest_hash,
+                "trainable_parameters": card.trainable_parameters,
+            }
         model.eval()
         timings.model_seconds = time.perf_counter() - start
 
@@ -320,6 +355,7 @@ class TranslationSession:
             preparation=preparation,
             settings=settings or GenerationSettings(),
             timings=timings,
+            adapter=identity,
         )
 
     def language_id(self, language: str) -> int:
@@ -427,6 +463,8 @@ class TranslationSession:
             "preparation": self.preparation.describe(),
             "generation": self.settings.describe(),
             "timings": self.timings.describe(),
+            "adapter": self.adapter,
+            "fine_tuned": self.adapter is not None,
             "max_input_tokens": MAX_INPUT_TOKENS,
             "torch_threads": torch.get_num_threads(),
             "language_ids": {language: self.language_id(language) for language in (AMHARIC, GAZ)},

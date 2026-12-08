@@ -11,8 +11,14 @@ number it did not compute.
     fq.py benchmark --split dev --limit 50      run a subset
     fq.py benchmark --split devtest             run a full split
     fq.py benchmark --split dev --resume        continue an interrupted run
+    fq.py benchmark --adapter <dir> ...         the same, through a LoRA adapter
     fq.py score --split dev                     metrics over existing predictions
     fq.py metadata                              session configuration, no weights
+
+`--adapter` attaches a PEFT adapter whose `fidelqubee-adapter.json` card is
+verified against the loaded checkpoint's revision and weight digest first. The
+adapter's identity is part of the predictions path and of the configuration
+hash, so an adapted run can never resume from the baseline's predictions.
 
 Exit codes: 0 success, 1 a blocked precondition (checkpoint absent, run
 incomplete), 2 a usage error.
@@ -72,6 +78,7 @@ def _session(args: argparse.Namespace) -> TranslationSession:
         preparation=_preparation(args.preparation),
         settings=_settings(args),
         threads=args.threads,
+        adapter=getattr(args, "adapter", None),
     )
 
 
@@ -83,6 +90,15 @@ def _predictions_path(args: argparse.Namespace, direction: Direction) -> Path:
     new one.
     """
     stem = f"{args.split}.{direction.source}-{direction.target}.{args.preparation}"
+    adapter: Path | None = getattr(args, "adapter", None)
+    if adapter is not None:
+        # The run id, which is the adapter directory's parent. Two adapters
+        # scored on the same benchmark with the same settings must not share a
+        # predictions file, and neither may share one with the baseline.
+        stem = f"{stem}.{adapter.parent.name or adapter.name}"
+    offset: int = getattr(args, "offset", 0)
+    if offset:
+        stem = f"{stem}.from{offset}"
     out: Path = args.out
     return out / f"{stem}.beam{args.beams}.jsonl"
 
@@ -131,7 +147,11 @@ def benchmark(args: argparse.Namespace) -> int:
     direction = AMH_TO_GAZ if args.direction == AMH_TO_GAZ.name else GAZ_TO_AMH
     try:
         bench = load_benchmark(
-            args.benchmark, direction=direction, split=args.split, limit=args.limit
+            args.benchmark,
+            direction=direction,
+            split=args.split,
+            limit=args.limit,
+            offset=args.offset,
         )
     except BenchmarkError as error:
         print(f"blocked: {error}", file=sys.stderr)
@@ -169,7 +189,11 @@ def score(args: argparse.Namespace) -> int:
     direction = AMH_TO_GAZ if args.direction == AMH_TO_GAZ.name else GAZ_TO_AMH
     try:
         bench = load_benchmark(
-            args.benchmark, direction=direction, split=args.split, limit=args.limit
+            args.benchmark,
+            direction=direction,
+            split=args.split,
+            limit=args.limit,
+            offset=args.offset,
         )
     except BenchmarkError as error:
         print(f"blocked: {error}", file=sys.stderr)
@@ -202,7 +226,12 @@ def score(args: argparse.Namespace) -> int:
     payload: dict[str, object] = {
         **result.describe(),
         "benchmark_content_sha256": scored.content_sha256,
+        "expected_examples_in_split": len(bench.examples),
         "complete": not partial,
+        "status": "complete" if not partial else "PARTIAL",
+        "predictions": str(output),
+        "adapter": str(args.adapter) if args.adapter else None,
+        "fine_tuned": args.adapter is not None,
     }
     if args.bootstrap:
         payload["confidence_intervals"] = [
@@ -236,6 +265,12 @@ def _common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-new-tokens", type=int, default=200)
     parser.add_argument("--length-penalty", type=float, default=1.0)
     parser.add_argument("--threads", type=int, default=None)
+    parser.add_argument(
+        "--adapter",
+        type=Path,
+        default=None,
+        help="a PEFT adapter directory holding fidelqubee-adapter.json",
+    )
 
 
 def _benchmark_args(parser: argparse.ArgumentParser) -> None:
@@ -245,6 +280,13 @@ def _benchmark_args(parser: argparse.ArgumentParser) -> None:
         "--direction", default=AMH_TO_GAZ.name, choices=(AMH_TO_GAZ.name, GAZ_TO_AMH.name)
     )
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--offset",
+        type=int,
+        default=0,
+        help="skip the first N examples after sorting; --offset 40 is the complement of "
+        "--limit 40, the part of devtest whose outputs have never been inspected",
+    )
     parser.add_argument("--out", type=Path, default=PREDICTIONS)
 
 
