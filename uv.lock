@@ -658,6 +658,7 @@ scrape = [
     { name = "beautifulsoup4" },
 ]
 tokenizer = [
+    { name = "protobuf" },
     { name = "sentencepiece" },
 ]
 train = [
@@ -688,6 +689,7 @@ requires-dist = [
     { name = "lxml", marker = "extra == 'data'", specifier = ">=6.2.1" },
     { name = "pandas", marker = "extra == 'data'", specifier = ">=3.1.2" },
     { name = "peft", marker = "extra == 'train'", specifier = ">=0.22.0" },
+    { name = "protobuf", marker = "extra == 'tokenizer'", specifier = ">=7.36.2" },
     { name = "sacrebleu", marker = "extra == 'eval'", specifier = ">=2.6.0" },
     { name = "scrapy", marker = "extra == 'data'", specifier = ">=2.20.0" },
     { name = "sentencepiece", marker = "extra == 'tokenizer'", specifier = ">=0.2.3" },

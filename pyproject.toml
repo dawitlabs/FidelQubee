@@ -33,7 +33,10 @@ train = [
 # Tokenizer analysis without the training stack. SentencePiece reads NLLB's and
 # mBART's .bpe.model files directly, so Round 02's fertility, coverage and
 # round-trip measurements need ~10 MB of tokenizer files instead of torch.
-tokenizer = ["sentencepiece>=0.2.3"]
+# protobuf is required by Transformers 5 to extract the SentencePiece model from
+# a local .bpe.model. Without it, NllbTokenizer.from_pretrained fails claiming
+# tiktoken is required, which is a misleading error about a different format.
+tokenizer = ["sentencepiece>=0.2.3", "protobuf>=7.36.2"]
 # HTML extraction for the acquisition demonstration. Kept separate from `data`
 # so the scraping work does not pull pandas, datasets and scrapy. The standard
 # library covers fetching, robots.txt parsing, rate limiting and the sitemap XML;
