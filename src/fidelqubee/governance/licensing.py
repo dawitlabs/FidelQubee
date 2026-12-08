@@ -64,6 +64,18 @@ class Permission(StrEnum):
     PROHIBITED = "prohibited"
 
 
+TRANSFERABLE_TO_REMOTE = frozenset({Permission.PERMITTED, Permission.CONDITIONAL})
+"""The redistribution permissions that allow data to be sent to a remote service.
+
+``UNKNOWN`` is refused as firmly as ``PROHIBITED``: an unresolved licence is not
+permission, and nine of the registry's twelve datasets sit at ``UNKNOWN``.
+``CONDITIONAL`` is allowed because the condition can be discharged by the
+destination -- CC-BY-SA-4.0 permits processing in a private session while
+publication would carry attribution and share-alike obligations -- so whatever
+consumes this set is responsible for stating the condition it relies on.
+"""
+
+
 _RESTRICTIVENESS: Mapping[Permission, int] = {
     Permission.PERMITTED: 0,
     Permission.CONDITIONAL: 1,

@@ -736,6 +736,35 @@ def collator(tokenizer: NllbTokenizer, model: torch.nn.Module) -> DataCollatorFo
     )
 
 
+def scale_loss_for_accumulation(trainer: Seq2SeqTrainer) -> None:
+    """Make the Trainer divide the loss by the gradient accumulation steps.
+
+    Measured, not assumed: at a fixed effective batch of 8 the logged training
+    loss was 3.7421 at ``gradient_accumulation_steps=1`` and 7.6645 at 2, on the
+    same checkpoint, collator and eight real examples. The loss -- and therefore
+    the gradient -- carries a factor of the accumulation steps.
+
+    Transformers decides this at ``trainer.py:518`` by asking only whether the
+    model's ``forward`` takes ``**kwargs``. ``M2M100ForConditionalGeneration``
+    does, so ``model_accepts_loss_kwargs`` becomes ``True``, and
+    ``trainer.py:2152`` concludes that the model already normalized the loss by
+    ``num_items_in_batch`` over the whole accumulation window and skips the
+    division. The measurement says the normalization is per micro-batch, so the
+    division is still needed.
+
+    Left alone, the effective learning rate is the registered one multiplied by
+    the accumulation steps. The first Round 06 pilot ran at 4e-4 against a
+    registered 1e-4 and its training loss rose from 12.09 to 15.45 while the
+    schedule decayed; it was stopped at step 30 of 113.
+
+    ``loss_is_scaled_for_ga`` is the override the Trainer documents for exactly
+    this case. A test holds the invariance that proves it works, because a
+    silent factor on the learning rate is not visible in any artifact a run
+    writes.
+    """
+    trainer.loss_is_scaled_for_ga = False
+
+
 def build_trainer(
     config: ExperimentConfig,
     model: PeftModel,
@@ -767,6 +796,7 @@ def build_trainer(
         data_collator=collator(tokenizer, model),
         callbacks=[callback],
     )
+    scale_loss_for_accumulation(trainer)
     return trainer, callback
 
 

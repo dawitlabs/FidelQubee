@@ -28,7 +28,12 @@ from fidelqubee.evaluation import comparison
 from fidelqubee.evaluation.metrics import MetricError
 from fidelqubee.evaluation.runner import load_benchmark
 from fidelqubee.governance import training_manifest
-from fidelqubee.governance.licensing import Permission, UsageRight, resolve
+from fidelqubee.governance.licensing import (
+    TRANSFERABLE_TO_REMOTE,
+    Permission,
+    UsageRight,
+    resolve,
+)
 from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.governance.training_manifest import (
     TrainingManifest,
@@ -457,6 +462,54 @@ def test_the_model_builds_decoder_inputs_as_eos_then_target_language() -> None:
     assert deeper[0].tolist() == [2, 256_009, 3, 1]
 
 
+def test_the_training_loss_scores_logits_against_the_same_position_labels() -> None:
+    # The decoder input is shift_tokens_right(labels), so logits[t] must be
+    # scored against labels[t]. A loss that shifted the labels a second time
+    # would train against targets one position out, and the symptom is a high,
+    # flat training loss on a model whose generation is healthy -- which is
+    # exactly what the Round 06 pilot's first twenty steps looked like, so this
+    # alignment was measured rather than assumed.
+    from torch.nn.functional import cross_entropy  # noqa: PLC0415
+    from transformers import M2M100Config, M2M100ForConditionalGeneration  # noqa: PLC0415
+
+    torch.manual_seed(0)
+    vocabulary = 64
+    model = M2M100ForConditionalGeneration(
+        M2M100Config(
+            vocab_size=vocabulary,
+            d_model=16,
+            encoder_layers=1,
+            decoder_layers=1,
+            encoder_attention_heads=2,
+            decoder_attention_heads=2,
+            encoder_ffn_dim=16,
+            decoder_ffn_dim=16,
+            max_position_embeddings=64,
+            pad_token_id=1,
+            eos_token_id=2,
+            bos_token_id=0,
+            decoder_start_token_id=2,
+        )
+    ).eval()
+    labels = torch.tensor([[40, 11, 12, 2], [41, 13, 2, LABEL_PAD]])
+    with torch.no_grad():
+        output = model(
+            input_ids=torch.tensor([[30, 31, 32, 2], [33, 34, 2, 1]]),
+            attention_mask=torch.tensor([[1, 1, 1, 1], [1, 1, 1, 0]]),
+            labels=labels,
+        )
+    aligned = cross_entropy(
+        output.logits.reshape(-1, vocabulary), labels.reshape(-1), ignore_index=LABEL_PAD
+    )
+    off_by_one = cross_entropy(
+        output.logits[:, :-1].reshape(-1, vocabulary),
+        labels[:, 1:].reshape(-1),
+        ignore_index=LABEL_PAD,
+    )
+    assert float(output.loss) == pytest.approx(float(aligned), abs=1e-5)
+    assert float(output.loss) != pytest.approx(float(off_by_one), abs=1e-5)
+
+
 # --- parameters, gradients and the frozen base ------------------------------
 
 
@@ -535,6 +588,113 @@ def test_the_fingerprint_ignores_the_trainable_parameters() -> None:
     with torch.no_grad():
         trainable.add_(0.5)
     assert frozen_parameter_fingerprint(model) == before
+
+
+def _tiny_trainer(batch: int, accumulation: int, scale: bool, out: Path) -> tuple[object, float]:
+    """A real Seq2SeqTrainer over a tiny model, trained for one epoch."""
+    from torch.utils.data import Dataset  # noqa: PLC0415
+    from transformers import (  # noqa: PLC0415
+        DataCollatorForSeq2Seq,
+        M2M100Config,
+        M2M100ForConditionalGeneration,
+        NllbTokenizer,
+        Seq2SeqTrainer,
+        Seq2SeqTrainingArguments,
+    )
+
+    torch.manual_seed(0)
+    model = M2M100ForConditionalGeneration(
+        M2M100Config(
+            vocab_size=64,
+            d_model=16,
+            encoder_layers=1,
+            decoder_layers=1,
+            encoder_attention_heads=2,
+            decoder_attention_heads=2,
+            encoder_ffn_dim=16,
+            decoder_ffn_dim=16,
+            max_position_embeddings=64,
+            pad_token_id=1,
+            eos_token_id=2,
+            bos_token_id=0,
+            decoder_start_token_id=2,
+        )
+    )
+    features = [
+        {
+            "input_ids": [20 + index, 21, 22, 2],
+            "attention_mask": [1, 1, 1, 1],
+            "labels": [30 + index, 31, 2],
+        }
+        for index in range(8)
+    ]
+
+    class _Rows(Dataset[dict[str, list[int]]]):
+        def __len__(self) -> int:
+            return len(features)
+
+        def __getitem__(self, index: int) -> dict[str, list[int]]:
+            return features[index]
+
+    trainer = Seq2SeqTrainer(
+        model=model,
+        args=Seq2SeqTrainingArguments(
+            output_dir=str(out),
+            num_train_epochs=1.0,
+            per_device_train_batch_size=batch,
+            gradient_accumulation_steps=accumulation,
+            learning_rate=0.0,
+            logging_strategy="no",
+            save_strategy="no",
+            eval_strategy="no",
+            report_to=[],
+            seed=0,
+            use_cpu=True,
+            disable_tqdm=True,
+            remove_unused_columns=False,
+        ),
+        train_dataset=_Rows(),
+        data_collator=DataCollatorForSeq2Seq(
+            tokenizer=NllbTokenizer.from_pretrained(NLLB_DIR), model=model, label_pad_token_id=-100
+        ),
+    )
+    if scale:
+        loop.scale_loss_for_accumulation(trainer)
+    return trainer, float(trainer.train().training_loss)
+
+
+@needs_tokenizer
+def test_the_training_loss_is_invariant_to_the_accumulation_split(tmp_path: Path) -> None:
+    # The learning rate is zero, so every configuration below sees the same
+    # model on the same eight examples and the only thing that can move the
+    # number is the loss arithmetic. At a fixed effective batch of 8 the logged
+    # loss must not depend on how that batch is split between micro-batches and
+    # accumulation steps.
+    #
+    # Measured on the real checkpoint before the fix: 3.7421 at accumulation 1
+    # and 7.6645 at accumulation 2. The factor rides on the gradient as well as
+    # the log, so the effective learning rate was the registered one times the
+    # accumulation steps, and the first Round 06 pilot diverged.
+    _, one = _tiny_trainer(8, 1, scale=True, out=tmp_path / "a")
+    _, two = _tiny_trainer(4, 2, scale=True, out=tmp_path / "b")
+    _, four = _tiny_trainer(2, 4, scale=True, out=tmp_path / "c")
+    # Within 1%, not exactly: `num_items_in_batch` is counted per micro-batch,
+    # so the padding each split produces differs slightly. The defect this
+    # guards against is a whole factor of the accumulation steps, which is
+    # 100% and 300% here.
+    assert two == pytest.approx(one, rel=1e-2)
+    assert four == pytest.approx(one, rel=1e-2)
+
+
+@needs_tokenizer
+def test_without_the_fix_the_loss_carries_the_accumulation_factor(tmp_path: Path) -> None:
+    # The negative control. If a later Transformers release repairs the
+    # assumption at trainer.py:2152, this test goes red and
+    # scale_loss_for_accumulation becomes a double division that must be
+    # removed. That is the failure worth being told about.
+    _, one = _tiny_trainer(8, 1, scale=False, out=tmp_path / "a")
+    _, two = _tiny_trainer(4, 2, scale=False, out=tmp_path / "b")
+    assert two == pytest.approx(2 * one, rel=1e-2)
 
 
 # --- configuration ----------------------------------------------------------
@@ -884,17 +1044,15 @@ def test_only_permitted_and_conditional_data_may_leave_the_repository() -> None:
     # printed line. `unknown` is refused as firmly as `prohibited`: an
     # unresolved licence is not permission, and the registry holds real examples
     # of both, so this gate has cases that make it fire.
-    from scripts.export_remote_package import TRANSFERABLE  # noqa: PLC0415
-
-    assert Permission.PROHIBITED not in TRANSFERABLE
-    assert Permission.UNKNOWN not in TRANSFERABLE
-    assert {Permission.PERMITTED, Permission.CONDITIONAL} == TRANSFERABLE
+    assert Permission.PROHIBITED not in TRANSFERABLE_TO_REMOTE
+    assert Permission.UNKNOWN not in TRANSFERABLE_TO_REMOTE
+    assert {Permission.PERMITTED, Permission.CONDITIONAL} == TRANSFERABLE_TO_REMOTE
 
     rights = {
         name: resolve(REGISTRY[name].stack)[UsageRight.DATASET_REDISTRIBUTION] for name in REGISTRY
     }
-    refused = sorted(name for name, right in rights.items() if right not in TRANSFERABLE)
-    cleared = sorted(name for name, right in rights.items() if right in TRANSFERABLE)
+    refused = sorted(name for name, right in rights.items() if right not in TRANSFERABLE_TO_REMOTE)
+    cleared = sorted(name for name, right in rights.items() if right in TRANSFERABLE_TO_REMOTE)
     assert "aau_jw_bible" in refused
     assert "tico19" in cleared
     assert "opus_wikimedia" in cleared

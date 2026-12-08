@@ -30,7 +30,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fidelqubee.collection.schema import read_jsonl
-from fidelqubee.governance.licensing import Permission, UsageRight, resolve
+from fidelqubee.governance.licensing import (
+    TRANSFERABLE_TO_REMOTE,
+    UsageRight,
+    resolve,
+)
 from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.inference.artifacts import LICENSE, REPO_ID, REVISION
 from fidelqubee.inference.session import PREPARATIONS
@@ -38,7 +42,9 @@ from fidelqubee.training.config import ExperimentConfig
 from fidelqubee.training.examples import build_examples, content_hash, dataset_counts
 
 BLOCKED = 1
-TRANSFERABLE = {Permission.PERMITTED, Permission.CONDITIONAL}
+TRANSFERABLE = TRANSFERABLE_TO_REMOTE
+"""Imported from the governance package rather than restated here, so the test
+that pins which permissions allow transfer does not have to import a script."""
 
 CORPUS_FILES = (
     Path("data/processed/corpus.jsonl"),
@@ -54,7 +60,7 @@ Generated {generated_at}. Everything here is derived from
 
 | file | what it is |
 |---|---|
-| `remote_train.py` | the training run, self-contained, no repository needed |
+| `fidelqubee_remote_train.py` | the training run, self-contained, no repository needed |
 | `round06-examples.jsonl` | {examples} authorized directional examples, train and development |
 | `round06-config.json` | the registered experiment configuration plus the expected content hashes |
 
@@ -84,7 +90,7 @@ publish the adapter without the owner's approval and a licence review.
 ```
 !pip install -q "transformers==5.26.0" "peft==0.22.0" "accelerate==1.16.0" \\
     "sentencepiece==0.2.3" "sacrebleu==2.6.0" "tensorboard"
-!python remote_train.py --inspect-only --examples round06-examples.jsonl \\
+!python fidelqubee_remote_train.py --inspect-only --examples round06-examples.jsonl \\
     --config round06-config.json --out /kaggle/working/round06-run
 ```
 
@@ -92,7 +98,7 @@ Read the printed environment report. It must show `cuda_available: true` and a
 GPU with at least 7 GiB. Then:
 
 ```
-!python remote_train.py --examples round06-examples.jsonl \\
+!python fidelqubee_remote_train.py --examples round06-examples.jsonl \\
     --config round06-config.json --out /kaggle/working/round06-run
 ```
 
@@ -111,7 +117,7 @@ GPU with at least 7 GiB. Then:
 ## If the run is interrupted
 
 ```
-!python remote_train.py --examples round06-examples.jsonl \\
+!python fidelqubee_remote_train.py --examples round06-examples.jsonl \\
     --config round06-config.json --out <same --out> --resume
 ```
 
@@ -235,7 +241,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         json.dumps(remote_config, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    (args.out / "remote_train.py").write_text(
+    # Not "remote_train.py": mypy_path includes the repository root, so a second
+    # module with the same name as scripts/remote_train.py makes mypy refuse to
+    # check anything at all, and `make check` goes red the moment anyone exports.
+    (args.out / "fidelqubee_remote_train.py").write_text(
         Path("scripts/remote_train.py").read_text(encoding="utf-8"), encoding="utf-8"
     )
     (args.out / "README.md").write_text(

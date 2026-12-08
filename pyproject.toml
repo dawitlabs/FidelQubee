@@ -98,6 +98,11 @@ quote-style = "double"
 python_version = "3.13"
 files = ["src", "tests", "scripts"]
 mypy_path = ["."]
+# artifacts/ holds generated copies of scripts, so an ad-hoc `mypy .` would
+# collect them. The exported trainer is also renamed on the way out, because
+# mypy_path includes the repository root and two modules of the same name make
+# mypy refuse to check anything.
+exclude = ["^artifacts/"]
 strict = true
 warn_unreachable = true
 disallow_any_explicit = true
