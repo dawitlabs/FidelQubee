@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="482" viewBox="0 0 820 482" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Memory: the checkpoint fits, with room to spare</title>
+<desc id="d">Peak resident set size is the kernel's VmHWM for the inference process, so it includes the spike while the 2.46 GB pickle is read. Memory is not the constraint on CPU evaluation here; time is.</desc>
+<rect width="820" height="482" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Memory: the checkpoint fits, with room to spare</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Peak resident set size is the kernel's VmHWM for the inference process, so it includes the spike while the 2.46 GB</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">pickle is read. Memory is not the constraint on CPU evaluation here; time is.</text>
+<text x="72" y="78" font-size="11" fill="#6b6b76">MiB</text>
+<line x1="72" y1="390.0" x2="796" y2="390.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="394.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="315.0" x2="796" y2="315.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="319.0" font-size="11" fill="#6b6b76" text-anchor="end">4560.26</text>
+<line x1="72" y1="240.0" x2="796" y2="240.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="244.0" font-size="11" fill="#6b6b76" text-anchor="end">9120.51</text>
+<line x1="72" y1="165.0" x2="796" y2="165.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="169.0" font-size="11" fill="#6b6b76" text-anchor="end">13680.8</text>
+<line x1="72" y1="90.0" x2="796" y2="90.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="94.0" font-size="11" fill="#6b6b76" text-anchor="end">18241</text>
+<rect x="169.7" y="351.4" width="42.0" height="38.6" fill="#2f4f7f"/>
+<text x="190.7" y="345.4" font-size="11" fill="#1b1b1f" text-anchor="middle">2346</text>
+<text x="192.7" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">weight file</text>
+<text x="192.7" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">on disk</text>
+<rect x="411.0" y="307.1" width="42.0" height="82.9" fill="#2f4f7f"/>
+<text x="432.0" y="301.1" font-size="11" fill="#1b1b1f" text-anchor="middle">5043</text>
+<text x="434.0" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">peak resident</text>
+<text x="434.0" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">during inference</text>
+<rect x="652.3" y="129.1" width="42.0" height="260.9" fill="#2f4f7f"/>
+<text x="673.3" y="123.1" font-size="11" fill="#1b1b1f" text-anchor="middle">15862</text>
+<text x="675.3" y="410" font-size="12" fill="#1b1b1f" text-anchor="middle">machine</text>
+<text x="675.3" y="424" font-size="12" fill="#1b1b1f" text-anchor="middle">total</text>
+<rect x="72" y="446" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="457" font-size="12" fill="#1b1b1f">MiB</text>
+</svg>

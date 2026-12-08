@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-08T14:57:14+00:00",
+  "source": "every value read from another script's artifact under artifacts/round05; nothing is computed here, so a chart cannot disagree with its measurement",
+  "simulated_values": "none",
+  "charts": [
+    "wikimedia-acquisition.svg",
+    "inference-latency.svg",
+    "cost-by-source-length.svg",
+    "memory-headroom.svg",
+    "diagnostic-controls.svg",
+    "decoding-configurations.svg",
+    "baseline-scores.svg"
+  ],
+  "skipped": [],
+  "statistics": {
+    "wikimedia-acquisition.svg": {
+      "acquired": 748.0,
+      "accepted": 219.0,
+      "quarantined": 527.0,
+      "excluded": 2.0
+    },
+    "inference-latency.svg": {
+      "amh_Ethi->gaz_Latn_beam4": 23.3649,
+      "gaz_Latn->amh_Ethi_beam4": 15.5178,
+      "amh_to_gaz_beams1": 11.4694,
+      "amh_to_gaz_beams4": 15.4185
+    },
+    "cost-by-source-length.svg": {
+      "1-15": {
+        "seconds_per_sentence": 2.2379,
+        "sentences_available": 5
+      },
+      "16-30": {
+        "seconds_per_sentence": 3.9477,
+        "sentences_available": 106
+      },
+      "31-50": {
+        "seconds_per_sentence": 4.819,
+        "sentences_available": 214
+      },
+      "51-400": {
+        "seconds_per_sentence": 6.789,
+        "sentences_available": 75
+      }
+    },
+    "memory-headroom.svg": {
+      "weight_file_mib": 2346.5,
+      "peak_resident_mib": 5043.2,
+      "machine_total_mib": 15861.8
+    },
+    "diagnostic-controls.svg": {
+      "reference": {
+        "amh_Ethi->gaz_Latn": 100.0,
+        "gaz_Latn->amh_Ethi": 100.0
+      },
+      "source_copy": {
+        "amh_Ethi->gaz_Latn": 0.8713,
+        "gaz_Latn->amh_Ethi": 1.1819
+      },
+      "shuffled_reference": {
+        "amh_Ethi->gaz_Latn": 16.3885,
+        "gaz_Latn->amh_Ethi": 5.6655
+      },
+      "empty": {
+        "amh_Ethi->gaz_Latn": 0.0,
+        "gaz_Latn->amh_Ethi": 0.0
+      }
+    },
+    "decoding-configurations.svg": {
+      "greedy": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 33.3621,
+          "gaz_Latn->amh_Ethi": 21.2007
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 16.9736,
+          "gaz_Latn->amh_Ethi": 15.5352
+        }
+      },
+      "beam2": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 34.3622,
+          "gaz_Latn->amh_Ethi": 22.6721
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.9737,
+          "gaz_Latn->amh_Ethi": 17.0066
+        }
+      },
+      "beam4": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 33.7744,
+          "gaz_Latn->amh_Ethi": 21.9157
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.3859,
+          "gaz_Latn->amh_Ethi": 16.2502
+        }
+      },
+      "beam4-lp0.8": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 33.7698,
+          "gaz_Latn->amh_Ethi": 21.916
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.3813,
+          "gaz_Latn->amh_Ethi": 16.2505
+        }
+      },
+      "beam4-lp1.2": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 33.9605,
+          "gaz_Latn->amh_Ethi": 21.945
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.572,
+          "gaz_Latn->amh_Ethi": 16.2795
+        }
+      },
+      "beam4-raw": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 33.7296,
+          "gaz_Latn->amh_Ethi": 22.2577
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.3411,
+          "gaz_Latn->amh_Ethi": 16.5922
+        }
+      },
+      "beam4-folded": {
+        "chrf_plus": {
+          "amh_Ethi->gaz_Latn": 34.3398,
+          "gaz_Latn->amh_Ethi": 21.9157
+        },
+        "margin_over_own_floor": {
+          "amh_Ethi->gaz_Latn": 17.9513,
+          "gaz_Latn->amh_Ethi": 16.2502
+        }
+      }
+    },
+    "baseline-scores.svg": {
+      "amh_Ethi->gaz_Latn:devtest": {
+        "BLEU": 3.1889,
+        "chrF++": 29.894,
+        "hypotheses": 40,
+        "complete": false,
+        "random_pairing_floor_chrf_plus": 16.3885,
+        "chrf_plus_margin_over_floor": 13.5055
+      },
+      "gaz_Latn->amh_Ethi:devtest": {
+        "BLEU": 4.4187,
+        "chrF++": 22.726,
+        "hypotheses": 40,
+        "complete": false,
+        "random_pairing_floor_chrf_plus": 5.6655,
+        "chrf_plus_margin_over_floor": 17.0605
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="514" viewBox="0 0 820 514" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">chrF++ controls: the floor is not the same in both directions</title>
+<desc id="d">reference at 100 proves the scoring path is lossless and empty at 0 proves there is no phantom credit. The bar that matters is shuffled reference, which scores wrong sentences in the right language: 16.39 against Oromo references and 5.67 against Amharic ones. Ge'ez characters are more distinctive, so random Amharic pairs share fewer n-grams. A raw chrF++ comparison across the two directions is therefore meaningless.</desc>
+<rect width="820" height="514" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">chrF++ controls: the floor is not the same in both directions</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">reference at 100 proves the scoring path is lossless and empty at 0 proves there is no phantom credit. The bar</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">that matters is shuffled reference, which scores wrong sentences in the right language: 16.39 against Oromo</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">references and 5.67 against Amharic ones. Ge'ez characters are more distinctive, so random Amharic pairs share</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">fewer n-grams. A raw chrF++ comparison across the two directions is therefore meaningless.</text>
+<text x="72" y="110" font-size="11" fill="#6b6b76">chrF++</text>
+<line x1="72" y1="422.0" x2="796" y2="422.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="426.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="347.0" x2="796" y2="347.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="351.0" font-size="11" fill="#6b6b76" text-anchor="end">25</text>
+<line x1="72" y1="272.0" x2="796" y2="272.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="276.0" font-size="11" fill="#6b6b76" text-anchor="end">50</text>
+<line x1="72" y1="197.0" x2="796" y2="197.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="201.0" font-size="11" fill="#6b6b76" text-anchor="end">75</text>
+<line x1="72" y1="122.0" x2="796" y2="122.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="126.0" font-size="11" fill="#6b6b76" text-anchor="end">100</text>
+<rect x="116.5" y="122.0" width="42.0" height="300.0" fill="#2f4f7f"/>
+<text x="137.5" y="116.0" font-size="11" fill="#1b1b1f" text-anchor="middle">100.00</text>
+<rect x="162.5" y="122.0" width="42.0" height="300.0" fill="url(#hatch)"/>
+<text x="183.5" y="116.0" font-size="11" fill="#1b1b1f" text-anchor="middle">100.00</text>
+<text x="162.5" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">reference</text>
+<rect x="297.5" y="419.4" width="42.0" height="2.6" fill="#2f4f7f"/>
+<text x="318.5" y="413.4" font-size="11" fill="#1b1b1f" text-anchor="middle">0.87</text>
+<rect x="343.5" y="418.5" width="42.0" height="3.5" fill="url(#hatch)"/>
+<text x="364.5" y="412.5" font-size="11" fill="#1b1b1f" text-anchor="middle">1.18</text>
+<text x="343.5" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">source copy</text>
+<rect x="478.5" y="372.8" width="42.0" height="49.2" fill="#2f4f7f"/>
+<text x="499.5" y="366.8" font-size="11" fill="#1b1b1f" text-anchor="middle">16.39</text>
+<rect x="524.5" y="405.0" width="42.0" height="17.0" fill="url(#hatch)"/>
+<text x="545.5" y="399.0" font-size="11" fill="#1b1b1f" text-anchor="middle">5.67</text>
+<text x="524.5" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">shuffled reference</text>
+<rect x="659.5" y="422.0" width="42.0" height="0.0" fill="#2f4f7f"/>
+<text x="680.5" y="416.0" font-size="11" fill="#1b1b1f" text-anchor="middle">0.00</text>
+<rect x="705.5" y="422.0" width="42.0" height="0.0" fill="url(#hatch)"/>
+<text x="726.5" y="416.0" font-size="11" fill="#1b1b1f" text-anchor="middle">0.00</text>
+<text x="705.5" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">empty</text>
+<rect x="72" y="478" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="489" font-size="12" fill="#1b1b1f">amh-&gt;gaz</text>
+<rect x="292" y="478" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="489" font-size="12" fill="#1b1b1f">gaz-&gt;amh</text>
+</svg>

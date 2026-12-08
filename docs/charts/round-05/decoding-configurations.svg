@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="514" viewBox="0 0 820 514" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Decoding configurations, chrF++ margin over the random floor</title>
+<desc id="d">Official FLORES-200 dev split only; devtest was not read. Bars are chrF++ minus that direction's own random-pairing floor as measured by the shuffled control, so zero means indistinguishable from random pairing and the two directions can share an axis. beam4-folded is measured but ineligible for selection, because homophone folding is irreversible.</desc>
+<rect width="820" height="514" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Decoding configurations, chrF++ margin over the random floor</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Official FLORES-200 dev split only; devtest was not read. Bars are chrF++ minus that direction's own random-</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">pairing floor as measured by the shuffled control, so zero means indistinguishable from random pairing and the two</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">directions can share an axis. beam4-folded is measured but ineligible for selection, because homophone folding is</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">irreversible.</text>
+<text x="72" y="110" font-size="11" fill="#6b6b76">chrF++ over floor</text>
+<line x1="72" y1="422.0" x2="796" y2="422.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="426.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="347.0" x2="796" y2="347.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="351.0" font-size="11" fill="#6b6b76" text-anchor="end">6.06612</text>
+<line x1="72" y1="272.0" x2="796" y2="272.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="276.0" font-size="11" fill="#6b6b76" text-anchor="end">12.1322</text>
+<line x1="72" y1="197.0" x2="796" y2="197.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="201.0" font-size="11" fill="#6b6b76" text-anchor="end">18.1984</text>
+<line x1="72" y1="122.0" x2="796" y2="122.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="126.0" font-size="11" fill="#6b6b76" text-anchor="end">24.2645</text>
+<rect x="81.0" y="212.1" width="38.7" height="209.9" fill="#2f4f7f"/>
+<text x="100.4" y="206.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.0</text>
+<rect x="123.7" y="229.9" width="38.7" height="192.1" fill="url(#hatch)"/>
+<text x="143.1" y="223.9" font-size="11" fill="#1b1b1f" text-anchor="middle">+15.5</text>
+<text x="123.7" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">greedy</text>
+<rect x="184.4" y="199.8" width="38.7" height="222.2" fill="#2f4f7f"/>
+<text x="203.8" y="193.8" font-size="11" fill="#1b1b1f" text-anchor="middle">+18.0</text>
+<rect x="227.1" y="211.7" width="38.7" height="210.3" fill="url(#hatch)"/>
+<text x="246.5" y="205.7" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.0</text>
+<text x="227.1" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam2</text>
+<rect x="287.9" y="207.0" width="38.7" height="215.0" fill="#2f4f7f"/>
+<text x="307.2" y="201.0" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.4</text>
+<rect x="330.6" y="221.1" width="38.7" height="200.9" fill="url(#hatch)"/>
+<text x="349.9" y="215.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+16.3</text>
+<text x="330.6" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam4</text>
+<rect x="391.3" y="207.1" width="38.7" height="214.9" fill="#2f4f7f"/>
+<text x="410.6" y="201.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.4</text>
+<rect x="434.0" y="221.1" width="38.7" height="200.9" fill="url(#hatch)"/>
+<text x="453.4" y="215.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+16.3</text>
+<text x="434.0" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam4-lp0.8</text>
+<rect x="494.7" y="204.7" width="38.7" height="217.3" fill="#2f4f7f"/>
+<text x="514.1" y="198.7" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.6</text>
+<rect x="537.4" y="220.7" width="38.7" height="201.3" fill="url(#hatch)"/>
+<text x="556.8" y="214.7" font-size="11" fill="#1b1b1f" text-anchor="middle">+16.3</text>
+<text x="537.4" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam4-lp1.2</text>
+<rect x="598.1" y="207.6" width="38.7" height="214.4" fill="#2f4f7f"/>
+<text x="617.5" y="201.6" font-size="11" fill="#1b1b1f" text-anchor="middle">+17.3</text>
+<rect x="640.9" y="216.9" width="38.7" height="205.1" fill="url(#hatch)"/>
+<text x="660.2" y="210.9" font-size="11" fill="#1b1b1f" text-anchor="middle">+16.6</text>
+<text x="640.9" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam4-raw</text>
+<rect x="701.6" y="200.1" width="38.7" height="221.9" fill="#2f4f7f"/>
+<text x="720.9" y="194.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+18.0</text>
+<rect x="744.3" y="221.1" width="38.7" height="200.9" fill="url(#hatch)"/>
+<text x="763.6" y="215.1" font-size="11" fill="#1b1b1f" text-anchor="middle">+16.3</text>
+<text x="744.3" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">beam4-folded</text>
+<rect x="72" y="478" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="489" font-size="12" fill="#1b1b1f">amh-&gt;gaz</text>
+<rect x="292" y="478" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="489" font-size="12" fill="#1b1b1f">gaz-&gt;amh</text>
+</svg>
