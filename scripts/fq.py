@@ -259,6 +259,20 @@ def score(args: argparse.Namespace) -> int:
     return 0
 
 
+def train(args: argparse.Namespace) -> int:
+    """Delegate to scripts/train_adapter.py with its own arguments."""
+    from train_adapter import main as run  # noqa: PLC0415
+
+    return run(args.forward)
+
+
+def compare(args: argparse.Namespace) -> int:
+    """Delegate to scripts/compare_models.py with its own arguments."""
+    from compare_models import main as run  # noqa: PLC0415
+
+    return run(args.forward)
+
+
 def _common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--preparation", default="conservative")
     parser.add_argument("--beams", type=int, default=4)
@@ -323,6 +337,17 @@ def build_parser() -> argparse.ArgumentParser:
     scoring.add_argument("--bootstrap", action="store_true")
     scoring.add_argument("--resamples", type=int, default=metrics.DEFAULT_RESAMPLES)
     scoring.add_argument("--controls", action="store_true")
+
+    # Delegating rather than restating: train_adapter.py and compare_models.py
+    # own their arguments, and a second copy here would drift from them. This
+    # exists so that the round has one entry point, not a second CLI. The `--`
+    # is argparse's: REMAINDER does not win against the top-level -h.
+    for name, help_text in (
+        ("train", "fine-tune an adapter; `fq.py train -- --help` for its flags"),
+        ("compare", "paired comparison; `fq.py compare -- --help` for its flags"),
+    ):
+        delegated = sub.add_parser(name, help=help_text, add_help=False)
+        delegated.add_argument("forward", nargs=argparse.REMAINDER)
     return parser
 
 
@@ -335,6 +360,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "oromo": lambda a: translate(a, GAZ_TO_AMH),
         "benchmark": benchmark,
         "score": score,
+        "train": train,
+        "compare": compare,
     }
     try:
         return commands[args.command](args)
