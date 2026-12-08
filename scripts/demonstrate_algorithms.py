@@ -95,8 +95,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 }
             )
             print(
-                f"  {probe:14}{len(probe):>12}  "
-                f"{'|'.join(bpe)[:36]:38}{'|'.join(unigram.pieces)}"
+                f"  {probe:14}{len(probe):>12}  {'|'.join(bpe)[:36]:38}{'|'.join(unigram.pieces)}"
             )
 
         growth = vocabulary_growth(sentences)

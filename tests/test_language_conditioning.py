@@ -178,9 +178,7 @@ def test_modules_to_save_unties_the_embeddings() -> None:
     """
     rows = torch.tensor([[60, 61, 62, 2]])
     with pytest.warns(UserWarning, match="tied layer is part of the adapter"):
-        verdict = pe.verify_lora_with_modules_to_save(
-            lambda: pe.tiny_model(64), 60, rows, rows
-        )
+        verdict = pe.verify_lora_with_modules_to_save(lambda: pe.tiny_model(64), 60, rows, rows)
     assert not verdict.usable
     assert verdict.distinct_embedding_tensors > 1
 

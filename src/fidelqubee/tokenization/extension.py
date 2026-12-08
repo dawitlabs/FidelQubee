@@ -119,9 +119,7 @@ class IdentityAudit:
             "length_delta": self.length_delta,
             "count_disagreement": self.count_disagreement,
             "new_token_ids_first_and_last": (
-                [self.new_token_ids[0], self.new_token_ids[-1]]
-                if self.new_token_ids
-                else []
+                [self.new_token_ids[0], self.new_token_ids[-1]] if self.new_token_ids else []
             ),
             "requested_tokens_already_in_the_vocabulary": (
                 len(self.tokens_requested) - len(self.new_token_ids)

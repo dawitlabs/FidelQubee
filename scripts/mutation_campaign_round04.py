@@ -83,8 +83,7 @@ def unauthorized_record(bench: workbench.Workbench) -> Mutation:
     return _expect_raises(
         "train_on_an_unauthorized_sentence",
         "governance.training_manifest.assert_authorized",
-        "one sentence not present in the authorized manifest was added to the "
-        "fitting text",
+        "one sentence not present in the authorized manifest was added to the fitting text",
         lambda: assert_authorized(sentences, bench.fit, purpose="mutation campaign"),
         UnauthorizedTrainingDataError,
     )
@@ -213,17 +212,14 @@ def gradients_blocked() -> Mutation:
     """Mutation 6: prevent gradients from reaching the new embedding rows."""
     vocabulary, first_new_row = 256, 248
     rows = torch.tensor([[first_new_row, first_new_row + 1, first_new_row + 2, 2]])
-    blocked = pe.verify_lora_only(
-        lambda: pe.tiny_model(vocabulary), first_new_row, rows, rows
-    )
+    blocked = pe.verify_lora_only(lambda: pe.tiny_model(vocabulary), first_new_row, rows, rows)
     working = pe.verify_lora_with_masked_embedding(
         lambda: pe.tiny_model(vocabulary), first_new_row, rows, rows
     )
     return Mutation(
         "prevent_gradients_reaching_the_new_embeddings",
         "parameter_efficient.GradientVerdict.usable",
-        "LoRA was applied to the attention projections only, leaving the "
-        "embedding frozen",
+        "LoRA was applied to the attention projections only, leaving the embedding frozen",
         not blocked.usable and working.usable,
         (
             f"frozen strategy: usable={blocked.usable}, new-row gradient="
@@ -240,12 +236,8 @@ def gradients_blocked() -> Mutation:
 
 def mismatched_tokenizer_and_model() -> Mutation:
     """Mutation 7: pair a tokenizer with a model whose vocabulary is smaller."""
-    honest = extension.revision_match(
-        tokenizer_length=256_204, model_vocabulary_size=256_206
-    )
-    broken = extension.revision_match(
-        tokenizer_length=256_204, model_vocabulary_size=256_000
-    )
+    honest = extension.revision_match(tokenizer_length=256_204, model_vocabulary_size=256_206)
+    broken = extension.revision_match(tokenizer_length=256_204, model_vocabulary_size=256_000)
     return Mutation(
         "load_a_mismatched_tokenizer_and_model",
         "extension.revision_match",

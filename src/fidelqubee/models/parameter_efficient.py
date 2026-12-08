@@ -516,9 +516,7 @@ def exercise_trainer(
         pretrained_rows_bit_identical=bool(
             torch.equal(after[:first_new_row], before[:first_new_row])
         ),
-        new_rows_changed=not bool(
-            torch.equal(after[first_new_row:], before[first_new_row:])
-        ),
+        new_rows_changed=not bool(torch.equal(after[first_new_row:], before[first_new_row:])),
         embeddings_still_tied=_distinct_embedding_tensors(peft_model) == 1,
         adapter_saved=saved,
         reload_matches=reload_ok,

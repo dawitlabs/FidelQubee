@@ -53,9 +53,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"  batched {batching.batched_seconds:7.4f}s  "
         f"{batching.batched_sentences_per_second:9.1f} sentences/s"
     )
-    print(
-        f"  speedup {batching.speedup:.2f}x  identical_output={batching.identical_output}"
-    )
+    print(f"  speedup {batching.speedup:.2f}x  identical_output={batching.identical_output}")
 
     print("\ntokenizer construction against use")
     cost = performance.initialization_cost(

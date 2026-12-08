@@ -70,9 +70,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     grouped: list[tuple[str, str, Sequence[TokenView]]] = []
     for language, text, note in inputs:
-        pool: Sequence[Candidate] = by_language.get(
-            language, next(iter(by_language.values()))
-        )
+        pool: Sequence[Candidate] = by_language.get(language, next(iter(by_language.values())))
         views = [visualize.view(candidate, language, text) for candidate in pool]
         grouped.append((f"{language}: {note}", text, views))
         print(visualize.render_terminal(views))

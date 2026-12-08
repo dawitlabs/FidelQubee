@@ -72,8 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         as_expected = code == EXPECTED_NONZERO.get(name, 0)
         results.append((name, code, elapsed, as_expected))
         print(
-            f"--- {name}: exit {code} in {elapsed:.1f}s"
-            f"{'' if as_expected else '  UNEXPECTED'}",
+            f"--- {name}: exit {code} in {elapsed:.1f}s{'' if as_expected else '  UNEXPECTED'}",
             flush=True,
         )
 
