@@ -75,8 +75,13 @@ artifacts/*
 runs/
 wandb/
 tensorboard/
-experiments/*/checkpoints/
-experiments/*/logs/
+# The whole tree, not only checkpoints and logs: Round 06 added
+# experiments/<run>/adapter/ (4.6 MB of LoRA safetensors) and
+# experiments/<run>/configuration.json, which were left untracked rather than
+# ignored, so one `git add .` would have committed model weights against the
+# project's rule that no checkpoint is ever committed. Every value worth keeping
+# from a run is mirrored into artifacts/round*/<run>-run.json.
+experiments/
 *.log
 
 # OS / editor
