@@ -35,6 +35,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
+import tempfile
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -54,9 +56,14 @@ from fidelqubee.tokenization.pretrained import (
     EXPECTED_NLLB_LENGTH,
     GAZ,
     NLLB_DIR,
+    PUBLISHED_LANGUAGE_IDS,
+    REQUIRED_NLLB_FILES,
+    IncompleteArtifactSetError,
     conditioned,
     load_nllb,
+    reconstruct_without_tokenizer_json,
     token_id,
+    verify_language_ids,
 )
 
 NAIVE_NLLB_LENGTH = 256_002
@@ -168,6 +175,40 @@ CORRECTIONS: tuple[dict[str, str], ...] = (
             "a re-run produces. The 47,925 figure is a ratio of two independently "
             "varying timings, so it drifts further than either: 51% against 7% and "
             "17%. Ranges, not points."
+        ),
+    },
+    {
+        "claim": "amh_Ethi is token 256,010 and gaz_Latn is token 256,136",
+        "appeared_in": (
+            "docs/rounds/ROUND_04_REPORT.md, docs/rounds/ROUND_04_EVIDENCE.md, "
+            "docs/architecture/model-input-contract.md, "
+            "docs/research/mbart-adaptation.md, "
+            "src/fidelqubee/tokenization/merge.py, and every Round 04 artifact"
+        ),
+        "corrected_to": (
+            "amh_Ethi is 256,009 and gaz_Latn is 256,135. Round 04's ids were every "
+            "language code shifted by one: 256,010 is apc_Arab, North Levantine "
+            "Arabic, and 256,136 is ory_Orya, Odia"
+        ),
+        "why": (
+            "This is a defect and not a transcription error. Round 02 pinned "
+            "sentencepiece.bpe.model, tokenizer_config.json and "
+            "special_tokens_map.json but not tokenizer.json, so Transformers had to "
+            "rebuild the tokenizer, and the pinned config's "
+            "additional_special_tokens: null dropped all 202 codes. Round 04's "
+            "repair reinstated them as additional_special_tokens, which registers "
+            "them after <mask> has already taken 256001, putting the codes at "
+            "256002-256203 instead of the published 256001-256202. A training run "
+            "built on it would condition the encoder on Arabic while feeding it "
+            "Amharic and ask the decoder for Odia while scoring against Afaan "
+            "Oromoo. Every Round 04 check passed: len() was 256,204, no code "
+            "resolved to <unk>, the ids were stable across loads and across a "
+            "save/reload, and the batch contract placed the declared ids correctly "
+            "-- a uniform shift satisfies all of that. The fix is to pin "
+            "tokenizer.json, which is part of the checkpoint and needs no "
+            "reconstruction. Every tokenizer measurement in Round 04 survives: the "
+            "two tokenizers share one SentencePiece model, content piece ids are "
+            "byte-identical, and fertility is 2.2666 and 2.2723 either way."
         ),
     },
 )
@@ -413,28 +454,64 @@ def manifest_checks(
 
 def load_defect_checks() -> tuple[PreTrainedTokenizerBase, list[Check]]:
     """Reproduce Round 04's language-token load defect and its repair."""
-    naive = NllbTokenizer.from_pretrained(str(NLLB_DIR), local_files_only=True)
+    # The defect is a property of Round 02's partial artifact set, not of the
+    # loader, so it is reproduced against a copy of that set rather than against
+    # the pinned directory, which now carries tokenizer.json and loads correctly.
+    with tempfile.TemporaryDirectory() as scratch:
+        partial = Path(scratch)
+        for name in REQUIRED_NLLB_FILES:
+            if name != "tokenizer.json":
+                shutil.copy(NLLB_DIR / name, partial / name)
+        naive = NllbTokenizer.from_pretrained(str(partial), local_files_only=True)
+        shifted_ids = reconstruct_without_tokenizer_json(partial)[1]
+        rejected = False
+        try:
+            load_nllb(partial)
+        except IncompleteArtifactSetError:
+            rejected = True
+
     checks = [
         Check(
-            "naive NLLB load reports len()",
+            "naive load of the partial artifact set reports len()",
             NAIVE_NLLB_LENGTH,
             len(naive),
             "recomputed",
-            "NllbTokenizer.from_pretrained",
+            "Round 02's three files, no tokenizer.json",
         ),
         Check(
             "naive load resolves amh_Ethi to the unknown token",
             True,
             naive.convert_tokens_to_ids(AMHARIC) == naive.unk_token_id,
             "recomputed",
-            "NllbTokenizer.from_pretrained",
+            "Round 02's three files, no tokenizer.json",
         ),
         Check(
             "naive load resolves gaz_Latn to the unknown token",
             True,
             naive.convert_tokens_to_ids(GAZ) == naive.unk_token_id,
             "recomputed",
-            "NllbTokenizer.from_pretrained",
+            "Round 02's three files, no tokenizer.json",
+        ),
+        Check(
+            "Round 04's repair of the partial set shifts amh_Ethi to apc_Arab's id",
+            256_010,
+            shifted_ids[AMHARIC],
+            "recomputed",
+            "reconstruct_without_tokenizer_json",
+        ),
+        Check(
+            "Round 04's repair of the partial set shifts gaz_Latn to ory_Orya's id",
+            256_136,
+            shifted_ids[GAZ],
+            "recomputed",
+            "reconstruct_without_tokenizer_json",
+        ),
+        Check(
+            "the partial artifact set is now refused rather than reconstructed",
+            True,
+            rejected,
+            "recomputed",
+            "load_nllb raises IncompleteArtifactSetError",
         ),
     ]
 
@@ -455,20 +532,33 @@ def load_defect_checks() -> tuple[PreTrainedTokenizerBase, list[Check]]:
             "load_nllb",
         ),
         Check(
-            "language codes reinstated",
-            202,
+            "language codes needing reinstatement",
+            0,
             diagnostic.codes_reinstated,
             "recomputed",
-            "load_nllb",
+            "load_nllb; 202 before tokenizer.json was pinned",
         ),
         Check(
             "amh_Ethi token id",
-            256_010,
+            256_009,
             token_id(tokenizer, AMHARIC),
             "recomputed",
-            "load_nllb",
+            "load_nllb; Round 04 reported 256,010, which is apc_Arab",
         ),
-        Check("gaz_Latn token id", 256_136, token_id(tokenizer, GAZ), "recomputed", "load_nllb"),
+        Check(
+            "gaz_Latn token id",
+            256_135,
+            token_id(tokenizer, GAZ),
+            "recomputed",
+            "load_nllb; Round 04 reported 256,136, which is ory_Orya",
+        ),
+        Check(
+            "every published language id agrees with the checkpoint",
+            PUBLISHED_LANGUAGE_IDS,
+            verify_language_ids(tokenizer),
+            "recomputed",
+            "load_nllb against tokenizer.json at the pinned revision",
+        ),
         Check(
             "the two language ids are distinct",
             True,
@@ -495,7 +585,10 @@ def load_defect_checks() -> tuple[PreTrainedTokenizerBase, list[Check]]:
             13.7,
             round(construction_seconds, 4),
             "recomputed",
-            "one construction, this run",
+            "one construction, this run; superseded by the tokenizer.json fix, "
+            "which loads the published fast tokenizer instead of converting the "
+            "SentencePiece proto, so this is now a different operation and not a "
+            "faster one",
             run_dependent=True,
         ),
     ]
@@ -767,6 +860,13 @@ def artifact_checks(artifacts: Path) -> list[Check]:
             "pretrained-row gradient norm under the usable strategy",
             0.0,
             usable[0].get("pretrained_rows_gradient_norm") if usable else None,
+            "artifact",
+            "model-compatibility.json",
+        ),
+        Check(
+            "amh_Ethi after the proto merge",
+            257_415,
+            _dig(compat_art, *relocation, "project_tokens", "amh_Ethi", "new_id"),
             "artifact",
             "model-compatibility.json",
         ),

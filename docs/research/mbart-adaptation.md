@@ -87,9 +87,9 @@ pieces land exactly where those 203 tokens live:
 | token | old id | new id |
 |---|---|---|
 | `<mask>` | 256,001 | 257,407 |
-| `amh_Ethi` | 256,010 | 257,416 |
-| `eng_Latn` | 256,048 | 257,454 |
-| `gaz_Latn` | 256,136 | 257,542 |
+| `amh_Ethi` | 256,009 | 257,415 |
+| `eng_Latn` | 256,047 | 257,453 |
+| `gaz_Latn` | 256,135 | 257,541 |
 
 **This is a change to pretrained token ids, so it is not a resize.**
 `resize_token_embeddings` appends rows and leaves every existing id alone; here

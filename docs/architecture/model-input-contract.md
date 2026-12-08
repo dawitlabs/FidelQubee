@@ -12,10 +12,10 @@ Evidence: `artifacts/round04/model-compatibility.json`. The decision behind it:
 For `amh_Ethi → gaz_Latn`, one example of a padded batch:
 
 ```
-input_ids      : [256010, 10234, 7781, ..., 2,      1,  1,  1]
+input_ids      : [256009, 10234, 7781, ..., 2,      1,  1,  1]
                    amh_Ethi  <source pieces>   </s>  <pad>
 attention_mask : [1,      1,     1,    ..., 1,      0,  0,  0]
-labels         : [256136, 8812,  443,  ..., 2,   -100, -100, -100]
+labels         : [256135, 8812,  443,  ..., 2,   -100, -100, -100]
                    gaz_Latn  <target pieces>  </s>  ignored
 ```
 

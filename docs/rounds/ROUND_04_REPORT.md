@@ -285,7 +285,7 @@ concatenated. Full contract:
 | merge into the SentencePiece proto | yes, within the piece range | 2.2666 → **2.1125** | works; moves 203 ids |
 
 The merge shifts `<mask>` and all 202 language codes by 1,406 — `amh_Ethi` from
-256,010 to 257,416 — so it needs a verified permutation of 203 trained embedding
+256,009 to 257,415 — so it needs a verified permutation of 203 trained embedding
 rows, not a resize. `merge.plan_relocation` computes it and
 `merge.apply_relocation` checks it row by row.
 

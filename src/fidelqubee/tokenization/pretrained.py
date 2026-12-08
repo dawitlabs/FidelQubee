@@ -1,34 +1,58 @@
 """Load and audit the pretrained tokenizer artifacts, correctly.
 
-**Two defects in the obvious way of doing this**, both found by probing the
-installed Transformers (5.26.0) rather than reading documentation for another
-version. Both are silent, and both would have produced plausible-looking numbers.
+**Three defects in the obvious way of doing this**, all found by probing the
+installed Transformers (5.26.0) against the published checkpoint rather than
+reading documentation for another version. All three are silent, and all three
+produce plausible-looking numbers.
 
-1. ``NllbTokenizer.from_pretrained("data/raw/tokenizers/nllb200")`` loads a
-   tokenizer with **no language tokens at all**. The pinned
-   ``tokenizer_config.json`` carries ``"additional_special_tokens": null``,
-   which overrides the 202 codes listed in ``special_tokens_map.json``, and
-   Transformers 5 no longer hard-codes the fairseq code list inside the class
-   the way 4.x did. The result has ``len(tokenizer) == 256002`` instead of
-   256204, ``convert_tokens_to_ids("amh_Ethi")`` returns 3 (``<unk>``), and an
-   encoded sequence begins with ``<unk>`` where the source language token
-   belongs. Nothing raises. :func:`load_nllb` reinstates the codes from
-   ``special_tokens_map.json`` and :class:`LoadDiagnostic` records that it had
-   to. ``MBart50Tokenizer`` does not share the defect: it still carries its 52
-   codes in the class, so the two models behave differently for the same reason
-   the codes went missing from one of them.
+1. **An incomplete artifact set makes the language tokens vanish.** Round 02
+   pinned ``sentencepiece.bpe.model``, ``special_tokens_map.json`` and
+   ``tokenizer_config.json`` and not ``tokenizer.json``. Without the last one,
+   Transformers rebuilds the tokenizer from the SentencePiece model, and the
+   pinned ``tokenizer_config.json`` carries
+   ``"additional_special_tokens": null``, which overrides the 202 codes listed
+   in ``special_tokens_map.json``. Transformers 5 no longer hard-codes the
+   fairseq code list inside the class the way 4.x did. The result reports
+   ``len(tokenizer) == 256002`` instead of 256204,
+   ``convert_tokens_to_ids("amh_Ethi")`` returns 3 (``<unk>``), and an encoded
+   sequence begins with ``<unk>`` where the source language token belongs.
+   Nothing raises.
 
-2. Both tokenizers default ``src_lang`` to English: ``eng_Latn`` for NLLB,
+2. **Reinstating the codes by hand shifts every one of them by one.** This was
+   Round 04's repair, and it is worse than the hole it filled, because the hole
+   is visible and the shift is not. Passing the 202 codes as
+   ``additional_special_tokens`` registers them *after* ``<mask>``, which the
+   configuration has already claimed at 256001, so the codes occupy
+   256002-256203 instead of the published 256001-256202. ``len()`` is 256204,
+   no code resolves to ``<unk>``, the ids are stable across loads, and every
+   content piece is byte-identical — so every check Round 04 ran passed. The
+   ids are nonetheless wrong by one, uniformly:
+
+   ======== ============ ==================== ====================
+   token    published id  reconstructed id     what that id really is
+   ======== ============ ==================== ====================
+   amh_Ethi       256009               256010  ``apc_Arab``
+   gaz_Latn       256135               256136  ``ory_Orya``
+   ``<mask>``     256203               256001  a language code
+   ======== ============ ==================== ====================
+
+   A training run built on the reconstructed tokenizer conditions the encoder on
+   North Levantine Arabic while feeding it Amharic, and asks the decoder for
+   Odia while scoring it against Afaan Oromoo. :data:`PUBLISHED_LANGUAGE_IDS` is
+   the authority and :func:`load_nllb` refuses a tokenizer that disagrees with
+   it. The fix is to pin ``tokenizer.json``, which is part of the checkpoint at
+   the pinned revision and needs no reconstruction at all.
+
+3. Both tokenizers default ``src_lang`` to English: ``eng_Latn`` for NLLB,
    ``en_XX`` for mBART-50. Encoding Amharic without setting a language succeeds
    and tags the sequence as English. :func:`conditioned` refuses to encode
    unless a language is named, because a default that is wrong for every
    sentence in this project is worse than an error.
 
-**Why the local ``.bpe.model`` and not the hub.** The artifacts were acquired and
-checksummed in Round 02. Transformers converts the SentencePiece model to the
-fast format at load time, which needs ``protobuf`` and no network, so CI stays
-offline-capable and the vocabulary is traceable to a file this repository
-records a hash for. No model weights are downloaded by anything in this module.
+**Why the local artifacts and not the hub.** The files are pinned and
+checksummed in this repository against the published revision, so CI stays
+offline-capable and the vocabulary is traceable to a hash. No model weights are
+downloaded by anything in this module.
 """
 
 from __future__ import annotations
@@ -63,6 +87,43 @@ above from a silent 202-token hole into a failure.
 
 EXPECTED_NLLB_CODES = 202
 EXPECTED_MBART_CODES = 52
+
+NLLB_REVISION = "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+"""The checkpoint revision every pinned NLLB artifact in this repository is from.
+
+``sentencepiece.bpe.model`` hashes to
+``14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a`` and
+``tokenizer.json`` to
+``e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665`` at this
+revision, both verified against the publisher's own digests."""
+
+PUBLISHED_LANGUAGE_IDS: dict[str, int] = {
+    AMHARIC: 256_009,
+    GAZ: 256_135,
+    "eng_Latn": 256_047,
+    "<mask>": 256_203,
+}
+"""Token ids as the published ``tokenizer.json`` assigns them, at :data:`NLLB_REVISION`.
+
+**This table is the authority, and it is a table rather than an assertion inside
+one function because it is the only thing that catches defect 2.** Every other
+property of a shifted vocabulary looks correct. ``eng_Latn`` and ``<mask>`` are
+included even though this project never conditions on English: a uniform shift
+moves them too, and checking four tokens rather than two makes the failure read
+as a shift instead of as two unrelated surprises."""
+
+
+class IncompleteArtifactSetError(RuntimeError):
+    """A tokenizer directory is missing a file the published checkpoint ships.
+
+    Raised instead of loading, because every reconstruction route from a partial
+    artifact set either loses the language codes or shifts them, and both
+    failures are silent.
+    """
+
+
+class LanguageIdMismatchError(RuntimeError):
+    """A loaded tokenizer disagrees with :data:`PUBLISHED_LANGUAGE_IDS`."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,20 +207,80 @@ def _special_ids(tokenizer: PreTrainedTokenizerBase) -> dict[str, int | None]:
     }
 
 
+REQUIRED_NLLB_FILES = (
+    "tokenizer.json",
+    "sentencepiece.bpe.model",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+)
+"""The files a usable NLLB artifact directory must carry.
+
+``tokenizer.json`` is first because it is the one Round 02 omitted and the one
+whose absence causes both language-token defects."""
+
+
+def verify_language_ids(tokenizer: PreTrainedTokenizerBase) -> dict[str, int]:
+    """Check every token in :data:`PUBLISHED_LANGUAGE_IDS` and return what was found.
+
+    :raises LanguageIdMismatchError: on any disagreement, naming what the
+        offending id actually means in the published vocabulary. A shifted
+        vocabulary is otherwise indistinguishable from a correct one.
+    """
+    found = {token: token_id(tokenizer, token) for token in PUBLISHED_LANGUAGE_IDS}
+    wrong = {t: i for t, i in found.items() if i != PUBLISHED_LANGUAGE_IDS[t]}
+    if wrong:
+        # Deliberately not asking this tokenizer what the offending id means: a
+        # shifted vocabulary answers that question with its own shifted opinion.
+        # What each wrong id really denotes is recorded in the module docstring,
+        # measured against the published tokenizer.
+        detail = ", ".join(
+            f"{token} is {actual} and should be {PUBLISHED_LANGUAGE_IDS[token]}"
+            for token, actual in sorted(wrong.items())
+        )
+        shift = {i - PUBLISHED_LANGUAGE_IDS[t] for t, i in found.items()}
+        uniform = (
+            f"a uniform shift of {shift.pop():+d}" if len(shift) == 1 else "an irregular shift"
+        )
+        raise LanguageIdMismatchError(
+            f"this tokenizer's language ids are {uniform} away from the published "
+            f"checkpoint at {NLLB_REVISION}: {detail}. Conditioning on them would "
+            "condition the model on the wrong languages, and every other property "
+            "of the tokenizer would still look correct."
+        )
+    return found
+
+
 def load_nllb(
     directory: Path = NLLB_DIR,
     *,
     legacy_behaviour: bool = False,
 ) -> tuple[NllbTokenizer, LoadDiagnostic]:
-    """Load NLLB-200's tokenizer with its 202 language codes actually present.
+    """Load NLLB-200's published tokenizer and verify its language ids.
+
+    No repair is attempted and none is needed: with ``tokenizer.json`` present
+    the 202 codes arrive with their published ids. The previous version of this
+    function reinstated them from ``special_tokens_map.json``, which shifted
+    every code by one; see defect 2 in the module docstring.
 
     :param legacy_behaviour: selects the pre-1.0 fairseq token arrangement. See
         :func:`fidelqubee.tokenization.conditioning.arrangement` for what
-        changes; both are measured in Phase H rather than assumed equivalent.
+        changes; both are measured rather than assumed equivalent.
+    :raises IncompleteArtifactSetError: if any of :data:`REQUIRED_NLLB_FILES` is
+        absent.
     :raises RuntimeError: if the loaded tokenizer does not report
-        :data:`EXPECTED_NLLB_LENGTH`, or if either project language is missing.
-        A tokenizer that silently lost its language tokens must not be returned.
+        :data:`EXPECTED_NLLB_LENGTH`.
+    :raises LanguageIdMismatchError: if any id disagrees with
+        :data:`PUBLISHED_LANGUAGE_IDS`.
     """
+    missing = [name for name in REQUIRED_NLLB_FILES if not (directory / name).exists()]
+    if missing:
+        raise IncompleteArtifactSetError(
+            f"{directory}: missing {', '.join(missing)}. Transformers would rebuild "
+            "the tokenizer from the SentencePiece model, which either drops all 202 "
+            "language codes or shifts every one of them by one depending on how they "
+            f"are reinstated. Re-acquire the artifact set at revision {NLLB_REVISION}."
+        )
+
     codes = _declared_codes(directory)
     if len(codes) != EXPECTED_NLLB_CODES:
         raise RuntimeError(
@@ -170,21 +291,15 @@ def load_nllb(
     tokenizer = NllbTokenizer.from_pretrained(
         str(directory),
         local_files_only=True,
-        additional_special_tokens=list(codes),
         legacy_behaviour=legacy_behaviour,
     )
-    naive_length = len(NllbTokenizer.from_pretrained(str(directory), local_files_only=True))
     if len(tokenizer) != EXPECTED_NLLB_LENGTH:
         raise RuntimeError(
             f"{directory}: loaded NLLB tokenizer reports len={len(tokenizer)}, "
             f"expected {EXPECTED_NLLB_LENGTH}."
         )
-    for code in (AMHARIC, GAZ):
-        if token_id(tokenizer, code) == tokenizer.unk_token_id:
-            raise RuntimeError(
-                f"{directory}: {code} resolves to the unknown token, so language "
-                "conditioning would be silently wrong."
-            )
+    verify_language_ids(tokenizer)
+
     diagnostic = LoadDiagnostic(
         name=NLLB_NAME,
         directory=str(directory),
@@ -193,7 +308,7 @@ def load_nllb(
         length=len(tokenizer),
         sentencepiece_vocabulary_size=int(tokenizer.vocab_size),
         declared_codes=len(codes),
-        codes_reinstated=len(tokenizer) - naive_length,
+        codes_reinstated=0,
         default_source_language=str(tokenizer.src_lang),
         amharic_token_id=_id_or_none(tokenizer, AMHARIC),
         oromo_token_id=_id_or_none(tokenizer, GAZ),
@@ -201,6 +316,34 @@ def load_nllb(
         special_token_ids=_special_ids(tokenizer),
     )
     return tokenizer, diagnostic
+
+
+def reconstruct_without_tokenizer_json(
+    directory: Path,
+) -> tuple[NllbTokenizer, dict[str, int]]:
+    """Reproduce Round 04's repair, so the shift it introduced stays measurable.
+
+    Loads from an artifact directory with no ``tokenizer.json`` and reinstates
+    the 202 codes from ``special_tokens_map.json``, which is exactly what
+    :func:`load_nllb` used to do. Returns the tokenizer and the ids it assigns,
+    for a caller that wants to assert they are wrong.
+
+    Kept rather than deleted because a defect with no reproduction stops being
+    checked: this is the input a future change to Transformers, or to the pinned
+    artifact set, would silently reintroduce.
+    """
+    if (directory / "tokenizer.json").exists():
+        raise ValueError(
+            f"{directory} carries tokenizer.json, so there is nothing to "
+            "reconstruct and this function would measure the correct path."
+        )
+    codes = _declared_codes(directory)
+    tokenizer = NllbTokenizer.from_pretrained(
+        str(directory),
+        local_files_only=True,
+        additional_special_tokens=list(codes),
+    )
+    return tokenizer, {token: token_id(tokenizer, token) for token in PUBLISHED_LANGUAGE_IDS}
 
 
 def load_mbart(directory: Path = MBART_DIR) -> tuple[MBart50Tokenizer, LoadDiagnostic]:

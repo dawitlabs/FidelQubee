@@ -174,8 +174,8 @@ sentence is not in the manifest. Benchmark exclusion is a property of how the
 manifest is built, not a separate check at write time.
 
 **3. Reverse the language tokens.** Amharic declared `gaz_Latn`, Oromo labels
-declared `amh_Ethi`. Declared source id 256,136 where the honest direction
-declares 256,010; declared target 256,010 against 256,136. **The batch contract
+declared `amh_Ethi`. Declared source id 256,135 where the honest direction
+declares 256,009; declared target 256,009 against 256,135. **The batch contract
 still holds**, because it checks that declared tokens are placed correctly and
 they are. A batch contract cannot tell which language a sentence is in. This is
 the limit of what that gate protects, and it is stated rather than papered over.

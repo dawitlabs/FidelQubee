@@ -27,14 +27,14 @@ id. The cost is in the layout above the SentencePiece range::
     tokenizer id 256001  <mask>
     tokenizer id 256002  ace_Arab    the first of 202 language codes
     ...
-    tokenizer id 256010  amh_Ethi
-    tokenizer id 256136  gaz_Latn
+    tokenizer id 256009  amh_Ethi
+    tokenizer id 256135  gaz_Latn
     tokenizer id 256203  zul_Latn    the last
 
 ``NllbTokenizer`` places ``<mask>`` and the 202 codes immediately after the
 SentencePiece pieces, so 1,406 new pieces land exactly where those 203 tokens
 live. A tokenizer rebuilt on the merged proto shifts every one of them upward by
-1,406 and ``amh_Ethi`` becomes 257416. That is a change to pretrained token ids,
+1,406 and ``amh_Ethi`` becomes 257415. That is a change to pretrained token ids,
 so it is not a resize: it needs a deliberate row permutation that carries the
 203 embedding rows to their new positions and leaves the 256,000 below them
 untouched. :class:`Relocation` computes that permutation and

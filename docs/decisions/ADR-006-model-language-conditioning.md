@@ -33,7 +33,7 @@ wrong conditioning.
 which raises `UnspecifiedLanguageError` on an absent or empty code.** There is no
 default language anywhere in this project.
 
-**Every load goes through `load_nllb` or `load_mbart`**, which reinstate the
+**Every load goes through `load_nllb` or `load_mbart`**, which verify the
 codes from `special_tokens_map.json` and assert both the resulting vocabulary
 length and that both project codes resolve to real ids. A load that silently
 produces a tokenizer without language tokens fails instead.
