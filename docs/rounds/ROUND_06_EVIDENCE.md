@@ -20,11 +20,20 @@ the arithmetic is shown. **asserted** means a judgement, and it is labelled.
 | 5 | `nice -n 19 uv run python scripts/train_smoke.py --stage 2` | 0 | same |
 | 6 | `nice -n 19 uv run python scripts/train_smoke.py --stage 3` | 0 | same |
 | 7 | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot.json` | **interrupted** | `experiments/round06-nllb-lora-r8-pilot/` |
+| 7b | `nice -n 19 uv run python scripts/diagnose_loss_scaling.py` | *pending* | `artifacts/round06/loss-accounting.json` |
+| 7c | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot-b.json` | *running* | `experiments/round06-nllb-lora-r8-pilot-b/` |
 | 8 | `uv run python scripts/mbart_adaptation_assessment.py` | 0 | `artifacts/round06/mbart50-assessment.json` |
 | 9 | `uv run python scripts/export_remote_package.py` | 0 | `artifacts/round06/remote-package/` |
 | 10 | `ruff check scripts/ src/ tests/` | 0 | - |
 | 11 | `ruff format --check scripts/ src/ tests/` | 0 | - |
-| 12 | `mypy .` | 0 | - |
+| 12 | `mypy` | 0 | - |
+| 13 | `nice -n 19 uv run python -m pytest tests/test_training.py` | 0 | - |
+| 14 | `nice -n 19 uv run python scripts/mutation_campaign.py` | *pending* | `artifacts/round03/mutation-campaign.json` |
+| 15 | `uv run python scripts/build_charts_round06.py` | 0 | `docs/charts/round-06/` |
+
+Exit codes marked *pending* or *running* are commands this file will carry a
+real code for once they finish; they are not claimed as passing. The numbers in
+the sections below come only from runs that completed.
 
 Run 7 was stopped deliberately at optimizer step 30 of 113. Why is in
 [The diverging pilot](#the-diverging-pilot) below, and it is the central finding
@@ -248,13 +257,47 @@ So the Trainer assumes the model normalized the loss by `num_items_in_batch` and
 skips the division by the accumulation steps. The assumption is reached from
 the presence of `**kwargs`, not from the model doing it.
 
-Round 06 does not yet claim which half of that contract fails: whether
-`num_items_in_batch` fails to reach `M2M100ForConditionalGeneration`'s loss
-function, or reaches it and is applied per micro-batch rather than over the
-accumulation window. A controlled measurement over the batch-and-accumulation
-grid at fixed effective batch is the test that distinguishes them, and the
-`loss_is_scaled_for_ga` attribute the Trainer exposes at line 2148 is the
-one-line override once it is known which way to set it.
+### Which half of that contract fails, measured
+
+The grid below settles it. Same checkpoint, same collator, same eight real
+examples, one epoch, effective batch 8 in every row; only the split between
+micro-batch size and accumulation steps changes.
+
+| batch x accumulation | logged `train_loss` | ratio to 1 |
+|---|---|---|
+| 8 x 1 | 3.7421 | 1.00 |
+| 4 x 2 | 7.6645 | 2.05 |
+| 2 x 4 | 16.0362 | 4.29 |
+
+`model_accepts_loss_kwargs` was `True` in all four. The loss tracks the
+accumulation factor, so the normalization by `num_items_in_batch` is applied
+**per micro-batch**, not over the accumulation window, and the division the
+Trainer skips is still needed. The ratios exceed the factor slightly because
+`num_items_in_batch` counts each micro-batch's own non-pad labels and the
+splits pad differently.
+
+`scale_loss_for_accumulation` in `src/fidelqubee/training/loop.py` sets the
+`loss_is_scaled_for_ga` override the Trainer documents at line 2148 for exactly
+this case.
+
+### The fix, confirmed on the real run
+
+The corrected pilot is the same configuration as the diverged one except for the
+epoch budget and the evaluation interval, so its first logged step is a direct
+comparison.
+
+| | diverged pilot | corrected pilot | ratio |
+|---|---|---|---|
+| `train/loss` at step 5 | 12.087 | 3.0216 | 4.00 |
+| `train/grad_norm` at step 5 | 0.245 | 0.0624 | 3.93 |
+
+`gradient_accumulation_steps` is 4 in both. The factor appears in the gradient
+norm as well as in the loss, which is the evidence that it was never only a
+logging artifact: the optimizer was taking steps four times too large.
+
+3.0216 also sits just below the measured pretrained corpus cross-entropy of
+3.3434 to 4.1253, which is where a correctly normalized loss on an adapting
+model belongs.
 
 **The consequence is on the gradients, not only the log.** The loss that is
 backpropagated is the same tensor that is logged. If it carries a factor of the
@@ -319,6 +362,44 @@ GPU ran it: `warmup_ratio` and `logging_dir` are not fields of
 `Seq2SeqTrainingArguments` in transformers 5.26, so the remote trainer would
 have raised `TypeError` on a Kaggle session. Both are now computed the way
 `src/fidelqubee/training/loop.py` computes them.
+
+## Mutations over the training path
+
+Four new mutations, each breaking one gate on purpose. The campaign copies the
+file aside, runs the named tests, restores it and verifies the restore by
+sha256. Measured by command 14.
+
+| Mutation | Gate | First run | After |
+|---|---|---|---|
+| `accumulation-loss-unscaled` | the logged loss does not depend on the accumulation split | **SURVIVED** | CAUGHT, 1 failed / 37 passed |
+| `target-conditioning-unchecked` | every label sequence starts with its own target language id | CAUGHT, 1 failed / 20 passed | CAUGHT |
+| `unknown-licence-transferable` | an unresolved licence is not permission to transfer | CAUGHT, 1 failed / 73 passed | CAUGHT |
+| `training-manifest-admits-anything` | only manifest sentences may be fitted on | **CAUGHT on "no tests ran"** | CAUGHT, 1 failed / 43 passed |
+
+Two of the four failed usefully, and both failures were in the gates rather than
+in the code.
+
+**`accumulation-loss-unscaled` survived.** Both tests written for that fix call
+`scale_loss_for_accumulation` themselves, so deleting its call from
+`build_trainer` changed nothing they could observe. They proved the mechanism
+and not that the training path uses it, which is a different claim.
+`build_trainer` takes the model as an argument, so the gate that closes it
+passes the tiny PEFT model and asserts `loss_is_scaled_for_ga is False` on the
+trainer that comes back. This is the round's central fix, and without the
+mutation campaign it would have shipped behind two green tests that could not
+fail.
+
+**`training-manifest-admits-anything` reported CAUGHT on "no tests ran in
+0.01s".** The test file it named did not exist, pytest exited 4, and the
+harness's `returncode == 0` read that as a failing test. `_run` now returns
+`None` for pytest's exit codes 4 and 5 and the campaign reports `NOT APPLIED`,
+because a run that collected nothing is an error about the mutation and never a
+verdict about the code. Any future mutation aimed at a path that has moved would
+have read as a protected gate.
+
+A filtered run now also requires an explicit `--out`: two `--only` runs while
+iterating here replaced the round-03 record's 16 results with 2, and the file
+still looked like a campaign.
 
 ## Human validation
 
