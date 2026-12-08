@@ -15,11 +15,11 @@ IMPLEMENTED = [
     "fidelqubee.corpus",
     "fidelqubee.models",
     "fidelqubee.tokenization",
+    "fidelqubee.inference",
+    "fidelqubee.evaluation",
 ]
 PLANNED = [
     "fidelqubee.training",
-    "fidelqubee.evaluation",
-    "fidelqubee.inference",
 ]
 
 
@@ -42,9 +42,14 @@ def test_planned_subpackages_expose_no_api_yet(module: str) -> None:
 
     ``fidelqubee.collection`` left this list in Round 02 when it was actually
     implemented, ``fidelqubee.models`` left it in Round 03 when the mBART-50
-    adaptation checks were built, and ``fidelqubee.tokenization`` left it in
-    Round 04. The rest stay here until the round that builds
-    them.
+    adaptation checks were built, ``fidelqubee.tokenization`` left it in Round 04
+    and ``fidelqubee.inference`` and ``fidelqubee.evaluation`` in Round 05. Only
+    ``fidelqubee.training`` is left, and it stays here until the round that
+    actually fine-tunes.
+
+    Both of Round 05's packages stay in the import test above: their ``__init__``
+    modules deliberately import nothing, so each package is importable without
+    torch or sacrebleu and only its submodules pull those in.
     """
     mod = importlib.import_module(module)
     public = [n for n in vars(mod) if not n.startswith("_")]
