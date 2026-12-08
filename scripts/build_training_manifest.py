@@ -31,6 +31,11 @@ from fidelqubee.governance.registry import REGISTRY
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=Path("data/processed/corpus.jsonl"))
+    # Round 05's Wikimedia expansion writes its accepted records to a separate
+    # file rather than into corpus.jsonl, so that admitting them is a recorded
+    # decision at manifest-build time instead of an edit to the corpus release.
+    # Every gate in build() runs over them identically.
+    parser.add_argument("--extra", type=Path, action="append", default=[])
     parser.add_argument("--benchmarks", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
     parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
     parser.add_argument(
@@ -40,6 +45,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     decisions = licensing.parse_decisions(json.loads(args.decisions.read_text(encoding="utf-8")))
     records = list(read_jsonl(args.corpus))
+    base_records = len(records)
+    for extra in args.extra:
+        added = list(read_jsonl(extra))
+        records.extend(added)
+        print(f"extra records from {extra}: {len(added)}")
     reserved = training_manifest.load_reserved_sentences(args.benchmarks)
 
     manifest = training_manifest.build(
@@ -51,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         decisions=decisions,
     )
 
-    print(f"corpus records: {manifest.corpus_records}")
+    print(f"corpus records: {manifest.corpus_records} ({base_records} from {args.corpus})")
     print(
         f"reserved benchmark sentences the exclusion runs against: "
         f"{manifest.reserved_sentence_count}"
@@ -95,6 +105,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"\nsufficient for custom vocabulary engineering: {sufficient}")
 
     payload = manifest.describe()
+    payload["base_corpus_records"] = base_records
+    payload["extra_record_files"] = [str(path) for path in args.extra]
     payload["authorized_pair_ids"] = list(manifest.pair_ids)
     payload["permission_axes"] = [right.value for right in UsageRight]
     args.out.parent.mkdir(parents=True, exist_ok=True)
