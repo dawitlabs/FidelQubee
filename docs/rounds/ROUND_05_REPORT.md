@@ -675,6 +675,11 @@ inferred from `ruff check`.
 | `tests/test_error_detectors.py` | 30 | the detectors, on known verdicts, including the two withdrawn |
 | `tests/test_adversarial.py` | 33 | hostile inputs to the real paths |
 
+**Whole suite: 917 passed**, with `ruff check`, `ruff format --check` and `mypy`
+clean over 152 source files. Measured by running `make check` once at the end of
+the round, exit code 0, logged to
+`~/.local/share/fidelqubee-round05/make-check-final.log`.
+
 ### The adversarial cases worth naming
 
 Each is a failure that would produce a **plausible wrong number** rather than an
@@ -834,8 +839,8 @@ constraints are compute time and authorized data.
 | 10 | Measured inference performance | **met** | latency, memory, threads, length, batch; spread stated; §9 |
 | 11 | Wikimedia corpus expansion results | **met** | 748 → 324 → 219; zero contamination measured; §3 |
 | 12 | Benchmark integrity preserved | **met** | dev/devtest disjoint by measurement; devtest unread during selection; §3, §6, §11 |
-| 13 | Engineering verification passing | **met** | `make check` green, all four commands; §13 |
-| 14 | Licensing and human-evaluation blockers retained | **met** | 11,251 refused, 0/360 annotated, both gates still exit 1; §18 |
+| 13 | Engineering verification passing | **met** | `make check` exit 0: 917 tests, lint, formatter, mypy; §13 |
+| 14 | Licensing and human-evaluation blockers retained | **met** | 11,251 refused; 0 of 360 target rows and 0 of this round's 80 annotated; both gates still exit 1; §18 |
 | 15 | Practical Round 06 training plan | **met** | metrics pre-registered, LoRA measured, no training begun; §16 |
 
 **14 met, 1 partially met.**
