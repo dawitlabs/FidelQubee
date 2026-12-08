@@ -55,13 +55,16 @@ def test_a_word_absent_from_training_still_segments() -> None:
     assert "".join(pieces).replace(WORD_END, "") == "barsiisummaa"
 
 
-def test_viterbi_recovers_a_stem_that_bpe_splits_through() -> None:
-    """Recorded as an observation about two algorithms, not about morphology.
+def test_the_two_algorithms_disagree_on_a_suffixed_word() -> None:
+    """They disagree, and neither recovers the stem. Both facts are the point.
 
-    BPE replays frequency-ordered merges and Viterbi maximizes the probability
-    of a whole segmentation, so they disagree here. That ``mana`` is the stem is
-    a fact about Afaan Oromoo; that Viterbi found it is a coincidence of this
-    sample until a native speaker says otherwise.
+    ``manatti`` is ``mana`` plus a locative suffix. BPE returns the whole word
+    here, because the fixture contains it; Viterbi returns ``man|atti``, cutting
+    inside the stem. On the real 653-pair corpus both return ``man|atti``.
+
+    The disagreement is asserted and the stem recovery is not, because the stem
+    recovery does not happen. An earlier version of this test asserted that
+    Viterbi finds ``mana``, which was written from memory and is false.
     """
     merges = learn_bpe(OROMO, merges=60)
     pieces = unigram_seed_vocabulary(OROMO)
@@ -69,7 +72,9 @@ def test_viterbi_recovers_a_stem_that_bpe_splits_through() -> None:
     bpe = bpe_segment("manatti", merges)
     viterbi = viterbi_segment("manatti", seeds)
     assert "".join(viterbi.pieces) == "manatti"
+    assert "".join(bpe).replace(WORD_END, "") == "manatti"
     assert viterbi.pieces != bpe
+    assert "mana" not in viterbi.pieces
 
 
 def test_viterbi_prefers_the_higher_probability_path() -> None:

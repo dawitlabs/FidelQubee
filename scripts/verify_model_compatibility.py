@@ -215,12 +215,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
     ]
     for verdict in verdicts:
+        # None, not 0.0, when the embedding never received a gradient at all:
+        # the distinction between "trained to zero" and "not trained" is the
+        # whole finding for the attention-only strategy.
+        new_grad = (
+            "none"
+            if verdict.new_rows_gradient_norm is None
+            else f"{verdict.new_rows_gradient_norm:.4f}"
+        )
+        old_grad = (
+            "none"
+            if verdict.pretrained_rows_gradient_norm is None
+            else f"{verdict.pretrained_rows_gradient_norm:.4f}"
+        )
         print(
             f"  {verdict.strategy:32} usable={verdict.usable!s:5} "
             f"one_tensor={verdict.input_output_embeddings_are_one_tensor!s:5} "
             f"tensors={verdict.distinct_embedding_tensors} "
-            f"new_grad={verdict.new_rows_gradient_norm:.4f} "
-            f"old_grad={verdict.pretrained_rows_gradient_norm:.4f} "
+            f"new_grad={new_grad:>8} "
+            f"old_grad={old_grad:>8} "
             f"pretrained_identical="
             f"{verdict.pretrained_rows_bit_identical_after_step!s:5} "
             f"trainable={verdict.trainable_parameters}"

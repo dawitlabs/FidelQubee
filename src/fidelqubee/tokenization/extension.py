@@ -118,7 +118,14 @@ class IdentityAudit:
             "reported_added_by_transformers": self.reported_added,
             "length_delta": self.length_delta,
             "count_disagreement": self.count_disagreement,
-            "new_token_ids": list(self.new_token_ids),
+            "new_token_ids_first_and_last": (
+                [self.new_token_ids[0], self.new_token_ids[-1]]
+                if self.new_token_ids
+                else []
+            ),
+            "requested_tokens_already_in_the_vocabulary": (
+                len(self.tokens_requested) - len(self.new_token_ids)
+            ),
             "probe_tokens_checked": self.probe_tokens_checked,
             "probe_ids_unchanged": self.probe_ids_unchanged,
             "first_changed_probe": self.first_changed_probe,
@@ -221,12 +228,14 @@ def extend_tokenizer(
         for token, before, after in zip(probes, before_probe_ids, after_probe_ids, strict=True)
         if before != after
     ]
-    new_ids = tuple(token_id(tokenizer, t) for t in tokens)
-    appended = (
-        all(i >= before_length for i in new_ids)
-        and sorted(new_ids) == list(range(min(new_ids), min(new_ids) + len(new_ids)))
-        if new_ids
-        else False
+    requested_ids = tuple(token_id(tokenizer, piece) for piece in tokens)
+    # A requested word already in the vocabulary keeps its existing id, which is
+    # below before_length. Counting it as "not appended" would report a correct
+    # extension as broken, so contiguity is checked over the ids that are
+    # actually new and the rest are reported as already present.
+    new_ids = tuple(i for i in requested_ids if i >= before_length)
+    appended = bool(new_ids) and sorted(new_ids) == list(
+        range(before_length, before_length + len(new_ids))
     )
 
     round_trip_failure = ""
