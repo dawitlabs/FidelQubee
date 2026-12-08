@@ -55,9 +55,11 @@ from fidelqubee.training.examples import (
 from fidelqubee.training.loop import (
     DevelopmentEvaluation,
     TrainingError,
+    assert_resumable,
     build,
     build_trainer,
     encode_for,
+    record_configuration,
     translate_for_development,
     write_atomically,
 )
@@ -274,8 +276,10 @@ def main(  # noqa: PLR0912, PLR0915 - the run is one ordered procedure: each
         )
         if not existing:
             raise TrainingError(f"--resume was given but {run_dir / 'checkpoints'} has none")
+        assert_resumable(run_dir, config)
         resume = str(existing[-1])
         print(f"resuming from {resume}")
+    record_configuration(run_dir, config)
 
     failure: str | None = None
     try:

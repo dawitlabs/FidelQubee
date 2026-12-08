@@ -736,6 +736,44 @@ def collator(tokenizer: NllbTokenizer, model: torch.nn.Module) -> DataCollatorFo
     )
 
 
+CONFIGURATION_RECORD = "configuration.json"
+"""Where a run stores the configuration it started under.
+
+Resume is the one place a configuration change is invisible. ``trainer.train``
+restores the optimizer, the scheduler and the step counter from the checkpoint
+and then runs under whatever arguments it was just given, so a resumed run with
+a different learning rate, batch size or epoch budget produces a single adapter
+whose provenance is two configurations and whose record names one. Nothing
+raises, and the loss curve looks ordinary.
+"""
+
+
+def record_configuration(run_dir: Path, config: ExperimentConfig) -> None:
+    """Store the configuration this run is executing, for a later resume."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    config.write(run_dir / CONFIGURATION_RECORD)
+
+
+def assert_resumable(run_dir: Path, config: ExperimentConfig) -> None:
+    """Raise unless the configuration matches the one the run started under."""
+    recorded_path = run_dir / CONFIGURATION_RECORD
+    if not recorded_path.exists():
+        raise TrainingError(
+            f"--resume was given but {recorded_path} is absent, so the configuration "
+            "the checkpoints were produced under cannot be verified. A run started "
+            "before this check existed has to be restarted rather than resumed."
+        )
+    recorded = ExperimentConfig.read(recorded_path)
+    if recorded.content_hash() == config.content_hash():
+        return
+    raise TrainingError(
+        "--resume was given under a different configuration: the checkpoints were "
+        f"produced under {recorded.content_hash()[:12]} and this run is "
+        f"{config.content_hash()[:12]}. Differences: {recorded.differences(config)}. "
+        "Resuming would produce one adapter from two configurations and record one."
+    )
+
+
 def scale_loss_for_accumulation(trainer: Seq2SeqTrainer) -> None:
     """Make the Trainer divide the loss by the gradient accumulation steps.
 

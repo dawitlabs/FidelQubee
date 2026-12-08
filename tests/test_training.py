@@ -686,6 +686,24 @@ def test_the_training_loss_is_invariant_to_the_accumulation_split(tmp_path: Path
     assert four == pytest.approx(one, rel=1e-2)
 
 
+def test_resuming_under_an_edited_configuration_is_refused(tmp_path: Path) -> None:
+    started = ExperimentConfig(run_id="resume-probe", learning_rate=1e-4)
+    loop.record_configuration(tmp_path, started)
+    # The control: the same configuration resumes without complaint, so the
+    # gate is refusing the edit and not refusing everything.
+    loop.assert_resumable(tmp_path, started)
+
+    edited = started.variant("resume-probe", learning_rate=3e-4)
+    with pytest.raises(loop.TrainingError, match="different configuration"):
+        loop.assert_resumable(tmp_path, edited)
+
+    # And a run from before the record existed is restarted, never resumed:
+    # trainer.train would restore the step counter and the scheduler from the
+    # checkpoint and then run under arguments nothing has compared.
+    with pytest.raises(loop.TrainingError, match="is absent"):
+        loop.assert_resumable(tmp_path / "elsewhere", started)
+
+
 def test_the_remote_trainer_carries_the_accumulation_fix_too() -> None:
     # scripts/remote_train.py is standalone on purpose: it runs in a Kaggle or
     # Colab session with no repository, so it cannot import the fix and holds
