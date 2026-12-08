@@ -207,3 +207,96 @@ that costs a session to discover in a Colab notebook.
 - Whether mBART-50 with two added language identifiers can learn this pair at
   all. Nothing here speaks to it. Its vocabulary is measurably worse for Afaan
   Oromoo, which is a reason to expect less, not evidence of how much less.
+
+## What Round 05 settled, and what it did not
+
+**Settled: the vocabulary is not extended.** NLLB-200's original tokenizer and
+pretrained token ids are retained, per
+[ADR-005](../decisions/ADR-005-pretrained-tokenizer-retention.md). The relocation
+table above is therefore documentation of a path not taken rather than a plan.
+
+**Settled: the id arithmetic in this document was wrong by one.** Every id in
+the relocation table has been corrected. `amh_Ethi` is 256,009 before the merge
+and 257,415 after, not 256,010 and 257,416. The cause was an incomplete pinned
+artifact set, and the correction is empirically confirmed against the checkpoint
+itself: forcing 256,136 as the decoder's first token produces Odia script. See
+[baseline-model.md](baseline-model.md) and the Round 04 corrections.
+
+The *structural* findings survive unchanged: 203 tokens relocate, the shift is
+1,406, and the permutation is still what a proto merge would force.
+
+**Not settled, and not attempted: mBART-50 weights were not downloaded.** Only
+its tokenizer artifacts are pinned, which is what the fertility and coverage
+comparison needed. There is no mBART-50 baseline in this round, and claiming one
+for `amh_Ethi` and `gaz_Latn` would be claiming a baseline for languages the
+checkpoint does not declare.
+
+**Not done, on purpose: no unrelated language identifier was repurposed.** The
+tempting shortcut is to reuse, say, `hi_IN` or `sw_KE` for Afaan Oromoo and
+avoid vocabulary extension altogether. That trains the model to associate an
+existing, trained language embedding with a different language, and any later
+comparison against published numbers for that identifier becomes meaningless. It
+is not done here and is not recommended.
+
+## The procedure for a later full adaptation
+
+Written from the Round 04 mechanical evidence in
+`artifacts/round04/model-compatibility.json`, which was re-measured in Round 05
+after the id correction. Every step below has been executed on a tiny model;
+none has been executed on real mBART-50 weights.
+
+1. **Register the language tokens.** `tokenizer.add_special_tokens({"additional_special_tokens": [...]})`. In Transformers 5 the keyword is
+   `additional_special_tokens`, not the 4.x `replace_additional_special_tokens`.
+   Verify the resulting ids against the checkpoint rather than against the call,
+   which is the whole lesson of Round 05.
+2. **Extend the embedding.** `model.resize_token_embeddings(len(tokenizer))`.
+   Confirm `model.config.tie_word_embeddings` is still true afterwards and that
+   input and output embeddings are the same tensor object, since mBART ties
+   them and a resize can break the tie silently.
+3. **Initialize the new rows.** Not from the default normal distribution.
+   Initialize each new language row from the mean of the existing language-code
+   rows, which places it in the region the model already uses for that role.
+   Record the initialization so it is reproducible.
+4. **Mask the gradient on the tied tensor.** The usable strategy from Round 04,
+   and the only one of three that worked: register a gradient hook on the single
+   tied embedding tensor that zeroes every row except the new ones. Verified
+   measurements: new-row gradient norm 1.9170, pretrained-row gradient norm
+   0.0000, pretrained rows byte-identical after training, embeddings still tied.
+   `modules_to_save` does **not** work here -- it produced three separate
+   tensors and no gradient on either old or new rows.
+5. **Check save and reload.** Round 04 verified `adapter_saved`, `reload` and
+   that pretrained rows survive a round trip. Repeat on the real checkpoint:
+   a tie that survives training can still break on reload.
+6. **Integrate with `Seq2SeqTrainer`.** Verified mechanically on a tiny model:
+   4 steps, loss recorded, new rows changed, pretrained rows identical, still
+   tied. The trainer does not interfere with the hook.
+7. **Budget the resources.** mBART-large-50 is 610M parameters, comparable to
+   NLLB-200-distilled-600M. The measured CPU inference cost for the NLLB
+   checkpoint (see [baseline-results.md](baseline-results.md)) rules out CPU
+   fine-tuning of either, so this step requires the remote GPU path.
+
+## Round 06 or an approved change of scope
+
+The controlled experiment this prepares for is: NLLB-200 LoRA fine-tuning
+against mBART-50 with two added language identifiers, both on the 1,034
+authorized pairs, both evaluated on FLORES-200 devtest in both directions.
+
+Two reasons that experiment may need instructor-approved rescoping, both
+measured rather than feared:
+
+**The corpus is 1,034 pairs.** That is 2,068 sentence sides against the
+project's own 10,000-side threshold for custom vocabulary work, and the
+governance gate still refuses 11,251 records with unresolved training
+permissions. A fine-tuning run on 1,034 pairs will overfit quickly and its
+result will characterize the corpus, not the method. This is the binding
+constraint on Round 06 and it is a licensing problem, not an engineering one.
+
+**mBART-50's Afaan Oromoo vocabulary is measurably worse** (Round 04 fertility
+and coverage comparison). Adding two language identifiers does not fix a
+subword inventory. Expecting a weaker result is reasonable; the experiment
+measures how much weaker, which is a legitimate finding either way.
+
+If the licensing blocker does not move, the honest alternative scope is to run
+the NLLB LoRA arm only, report it against the frozen baseline, and document
+mBART-50 as prepared-but-unrun with this procedure as the evidence that it was
+prepared rather than abandoned.

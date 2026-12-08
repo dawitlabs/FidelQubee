@@ -239,3 +239,98 @@ The standards this project is held to, restated as commitments:
   pair. See [`../research/literature-review.md`](../research/literature-review.md)
   §11 and [`../rounds/ROUND_01_REMEDIATION.md`](../rounds/ROUND_01_REMEDIATION.md).
   **An unsearched source is a limitation, never a result.**
+
+## 7. Round 05: the checkpoint is now on disk, which changes what is at stake
+
+Until this round the CC-BY-NC-4.0 constraint in §1 was prospective. The weights
+are now acquired, every number this project reports was produced by them, and the
+constraint is operative.
+
+### The acquired artifact
+
+| | |
+|---|---|
+| Model | `facebook/nllb-200-distilled-600M` |
+| Revision | `f8d333a098d19b4fd9a8b18f94170487ad3f821d` |
+| License | CC-BY-NC-4.0, as §1 recorded |
+| Weight file | `pytorch_model.bin`, 2,460,457,927 bytes |
+| sha256 | `c266c2cfd19758b6d09c1fc31ecdf1e485509035f6b51dfe84f1ada83eefcc42` |
+| Files verified against the publisher's digests | 7 of 7 |
+
+The weights live in the Hugging Face cache, outside this repository. Nothing in
+`.gitignore`'s coverage of `data/` and `artifacts/` was relaxed, and no
+checkpoint, tokenizer binary or corpus is committed or published. Verified: the
+only new tracked files this round are source, tests and documentation.
+
+Two claims this round therefore does **not** make, restating §6 against concrete
+results rather than against hypothetical ones:
+
+- **Not commercially usable.** Every BLEU and chrF++ figure in
+  [baseline-results.md](../research/baseline-results.md) came from a
+  non-commercially-licensed model. A paid product on these weights is not
+  possible without changing checkpoints.
+- **Not certified translation.** NLLB-200 is a research artifact and its own
+  model card advises against consequential-domain deployment without domain
+  evaluation. A chrF++ number is not a safety argument.
+
+Attribution to the NLLB team accompanies the model identifier, revision and
+license wherever a result derived from it appears.
+
+### Governance: the licensing blocker did not move
+
+| Reason | Records |
+|---|---|
+| `training_permission_unresolved` | **11,251** |
+| `reserved_benchmark` | 2,009 |
+| Authorized training pairs after Round 05 | **1,034** (from 819) |
+| Authorized sentence sides | **2,068** (from 1,638) |
+| Project threshold for custom vocabulary work | 10,000 sides |
+
+Round 05 grew the authorized corpus by vetting a separately licensed source, not
+by resolving the 11,251 refusals. `scripts/build_training_manifest.py` still
+exits 1 because `sufficient_for_custom_vocabulary` is still false, and the gate
+was not weakened to let the new records through -- they passed it.
+
+The OPUS `wikimedia` corpus was checked against the §1 criteria before admission:
+canonical source and revision, license, model-training permission, attribution
+requirement and original data provenance. 219 of 748 records were accepted; 527
+were quarantined rather than discarded and 2 excluded.
+
+### Benchmark integrity, measured rather than assumed
+
+| Check | Result |
+|---|---|
+| Exact overlap with FLORES-200 dev or devtest | 0 |
+| Near-duplicate Jaccard against either split (threshold 0.60) | 0; highest observed 0.1013 |
+| Single-sided overlap | 0 |
+| Cross-source pair duplicates | 0 |
+| Reverse-direction leakage | 0 |
+
+Shared Wikimedia provenance was treated as evidence of neither contamination nor
+independence. FLORES-200 draws on Wikinews, Wikijunior and Wikivoyage; this
+corpus on Wikipedia article text via Content Translation. That is an argument;
+the measurements above are the demonstration.
+
+### Human evaluation: still zero, and still load-bearing
+
+0 of 360 prepared worksheet rows are complete, and the project has no bilingual
+reviewers. The consequence for this round specifically:
+
+**No output of the model is described as a correct translation anywhere.**
+`scripts/smoke_translate.py` reports only mechanical string properties and says
+so inside its own output payload. The English glosses on its probe sentences are
+labelled author-supplied and not native-speaker validated: they record what a
+probe was *meant* to express, which is a different claim from what it does
+express. `scripts/error_inventory.py` keeps a `human_confirmed` evidence class
+that is empty by construction, and reports the categories needing a reviewer as
+unmeasured rather than as zero.
+
+This is the §4 dialect caution in operational form: the model's Afaan Oromoo
+output cannot be assessed for dialect appropriateness without a speaker, so it
+is not assessed, rather than assessed by someone unqualified to.
+
+### No personal data
+
+No personal data is collected, stored or processed. The worksheets record
+judgements about sentences and carry an opaque positional assignment id and no
+reviewer identity.
