@@ -1,0 +1,300 @@
+# Round 06: Model Fine-Tuning and Controlled Neural Adaptation
+
+**Classification: PARTIAL.**
+
+The adaptation path was built, verified and executed, and it produced an adapted
+model whose quality is **not measurably different** from the frozen pretrained
+baseline. The round's objective was measurable translation improvement. That was
+not achieved, the result is reported as the negative result it is, and the
+registered three-epoch experiment was never run because no GPU was available.
+
+Supporting evidence, with every command and exit code:
+[`ROUND_06_EVIDENCE.md`](ROUND_06_EVIDENCE.md). Results narrative:
+[`../research/adaptation-results.md`](../research/adaptation-results.md).
+
+## Executive summary
+
+Six paired differences were measured on held-out FLORES-200 devtest, three
+metrics in each direction, on 40 sentences per direction aligned by example
+identifier. **All six confidence intervals include zero**, with p from 0.448 to
+0.826. `amh_Ethi->gaz_Latn` chrF++ moved +0.2429 and `gaz_Latn->amh_Ethi` moved
+-0.0652.
+
+The round's substantive contribution is not the model. It is a defect found in
+the training stack and the gates that now hold it:
+
+**Transformers 5.26 does not divide the training loss by the gradient
+accumulation steps for this model family.** `trainer.py:518` sets
+`model_accepts_loss_kwargs` from the presence of `**kwargs` in the model's
+`forward` alone; `M2M100ForConditionalGeneration` has it and normalizes per
+micro-batch rather than over the accumulation window, so `trainer.py:2152` skips
+a division that is still required. The factor lands on the gradient as well as
+the log, so the effective learning rate was the registered one multiplied by the
+accumulation steps.
+
+| Evidence | Measurement |
+|---|---|
+| Accumulation grid, fixed effective batch 8 | 3.7421 / 7.6645 / 16.0362 / 31.5891 at accumulation 1 / 2 / 4 / 8 |
+| Ratios | 1.0000 / 2.0482 / 4.2853 / 8.4415 |
+| First pilot, step 5 | loss 12.087, grad norm 0.245, rose to 15.450 by step 30 |
+| Corrected pilot, step 5 | loss 3.0216, grad norm 0.0624 |
+| Pretrained teacher-forced CE on the same data | 3.3434 to 4.1253 corpus, 2.4640 to 3.7536 FLORES dev |
+
+The first pilot was stopped at step 30 of 113 and the fix was measured, not
+guessed, before the second was launched.
+
+## Branch status
+
+`round-06-model-fine-tuning`, created from the verified Round 05 branch. Nothing
+pushed, nothing merged, no model or adapter published. Commits in this round:
+
+| Commit | Subject |
+|---|---|
+| `8c29c81` | test(training): 70 gates over the adaptation path, each with a negative control |
+| `6a80f3e` | test(training): the remote transfer gate, with the cases that make it fire |
+| `e2ff38c` | docs(round06): the method, the registration, the selection rule and the evidence |
+| `44d8a20` | fix(training): divide the loss by the accumulation steps, which Transformers does not |
+| `cf35694` | feat(round06): a script that accounts for the training loss, and the corrected pilot |
+| `585ffb2` | feat(round06): round 06 charts, and train and compare behind the one CLI |
+| `dbd9969` | test(round06): four mutations over the training path, and two gates the campaign found blind |
+| `22ab712` | fix(training): the remote trainer had the same accumulation defect |
+| `c98e60b` | feat(training): refuse a resume under a configuration the checkpoints did not come from |
+| `ac40885` | docs: gotchas, starting with the five traps this round cost time to find |
+| `2f8ebf5` | docs(round06): the accumulation grid, the fix confirmed, and what the mutations found |
+| `71b3078` | docs(round06): the adaptation result, which is negative |
+
+## Round 05 verification
+
+The ADR-008 wrong-language-token failure was reproduced independently, without
+hardcoding replacement ids: the published ids are read from the tokenizer and
+checked, and the Round 04 values 256010 and 256136 are shown to be `apc_Arab`
+and `ory_Orya`. The two devtest comparison subset hashes
+(`6f57ad41d00c5150...`, `7fa077bad68eef52...`) re-derive to the values Round 05
+recorded, so the baseline predictions reused here are on byte-identical
+examples. The training manifest hash `4519e10164fc09b9...` likewise re-derives
+from source.
+
+No Round 05 correction was required.
+
+## Corpus inventory
+
+| Quantity | Value |
+|---|---|
+| corpus records read | 14,455 |
+| authorized pairs | 1,034 |
+| refused: training permission unresolved | 11,251 |
+| refused: held-out split | 3,308 |
+| refused: reserved benchmark | 0 |
+| directional examples | 2,068 |
+| train / development | 1,820 / 248 |
+| datasets surviving | `tico19` (1,638), `opus_wikimedia` (430) |
+| truncation at 256 tokens | 0 source, 0 target |
+| disjointness from 4,018 reserved sentences | PASS |
+
+## GPU environment
+
+**No GPU.** CUDA unavailable, `nvidia-smi` absent, 4 logical cores, 15.49 GiB
+RAM, 50.25 GiB free disk. Measured step time at batch 8, sequence 21: 7.904 s,
+peak RSS 5,070 MiB. All training in this round ran on CPU.
+
+A portable training package was built for a remote session
+(`artifacts/round06/remote-package/`, 2,068 examples, train hash
+`a2cabdad9083da13`). **It was not uploaded and not executed.** No remote job is
+reported as complete, because none was started. No computing resources were
+purchased.
+
+## Configurations and parameters
+
+| | registered | pilot actually run |
+|---|---|---|
+| config hash | `14b8db6f46af404e...` | `78dcb572109b66a6...` |
+| batch x accumulation | 8 x 2 | 4 x 4 |
+| effective batch | 16 | 16 |
+| epochs | 3.0 | **0.35** |
+| optimizer steps | 339 | **39** |
+| evaluation interval | per epoch | every 20 steps |
+
+| Parameters | Value |
+|---|---|
+| total | 616,253,440 |
+| trainable | 1,179,648 |
+| frozen | 615,073,792 |
+| trainable share | 0.191423% |
+| adapter tensors | 144, all received a gradient |
+| base tensors with a gradient | 0 |
+| base weights bit-identical after training | yes |
+| adapted modules | 72 (24 encoder self, 24 decoder self, 24 decoder cross) |
+
+## Training run
+
+| | |
+|---|---|
+| status | COMPLETED |
+| optimizer steps | 39 |
+| epochs | 0.3516 |
+| wall clock | 3,673 s |
+| `train_loss` final | 3.208 |
+| `eval_loss` | 3.0248 at step 20, 3.0160 at step 40 |
+| learning rate | 9.474e-05 at step 5 decaying to 2.632e-06 at step 39 |
+| checkpoints | `checkpoint-20`, `checkpoint-40` |
+| TensorBoard | `experiments/round06-nllb-lora-r8-pilot-b/logs`, 2 event files |
+
+## Model selection
+
+Development only, 32 sentences per direction, greedy, balanced on the weaker
+direction with a 0.5 regression tolerance.
+
+| Candidate | amh->gaz | gaz->amh | balanced |
+|---|---|---|---|
+| pretrained | 34.4293 | 23.1504 | 23.1504 |
+| `checkpoint-20` | 34.6633 | 23.2017 | 23.2017 |
+| **`checkpoint-40`** | 34.6633 | 23.2067 | **23.2067** |
+
+Selected `checkpoint-40`: highest balanced development chrF++ with no direction
+regressing beyond tolerance. The rule had two adapted candidates and a baseline,
+so it chose rather than merely accepted. The final test played no part.
+
+## Paired comparison, the result
+
+40 FLORES-200 devtest sentences per direction, beam 2, identical decoding for
+both systems, 1,000 bootstrap resamples, p by approximate randomization.
+
+| Direction | Metric | Pretrained | Adapted | Difference | 95% CI | p |
+|---|---|---|---|---|---|---|
+| amh->gaz | **chrF++** | 29.8940 | 30.1369 | **+0.2429** | [-0.3566, +0.9057] | 0.458 |
+| amh->gaz | BLEU | 3.1889 | 3.2082 | +0.0193 | [-0.0237, +0.1092] | 0.584 |
+| amh->gaz | chrF | 35.4170 | 35.7118 | +0.2948 | [-0.4119, +1.0728] | 0.448 |
+| gaz->amh | **chrF++** | 22.7260 | 22.6607 | **-0.0652** | [-0.4564, +0.2635] | 0.786 |
+| gaz->amh | BLEU | 4.4187 | 4.4099 | -0.0088 | [-0.1242, +0.0208] | 0.636 |
+| gaz->amh | chrF | 25.0932 | 25.0381 | -0.0551 | [-0.4629, +0.2739] | 0.826 |
+
+Coverage: 40 of 40 in the registered comparison view, status `complete`, out of
+1,012 devtest examples per direction. The remaining 972 per direction are
+registered and were **not** evaluated; this is a 40-sentence comparison and is
+labelled as one, never as a devtest benchmark.
+
+`gaz_Latn->amh_Ethi` **reversed sign** between development (+0.0563) and
+held-out devtest (-0.0652). Both are noise, and noise disagrees. This is what
+final-test-driven selection would have converted into a reported effect, and the
+frozen registration prohibited it.
+
+## mBART-50
+
+**BLOCKED on download and compute, not on mechanism.** Measured without
+downloading a single weight: revision `4ef55a20b36c6903...`, 2.282 GiB PyTorch
+path (4.559 GiB whole repository), 56.6 minutes to download at the measured
+705 KiB/s, 610,879,488 parameters, vocabulary 250,054, disk sufficient at
+50.19 GiB free. A usable adaptation strategy was verified on a tiny model: LoRA
+plus a masked tied embedding, new-rows gradient norm 2.340813, pretrained rows
+bit-identical after 4 steps, embeddings still tied. **No weights were
+downloaded.** Full statement:
+[`../research/mbart-adaptation-results.md`](../research/mbart-adaptation-results.md).
+
+## Error analysis and annotation status
+
+Automated inspection found 4 findings per system for `amh->gaz` (2
+digit-sequence changed, 1 phrase cycling, 1 addition) and 0 for `gaz->amh`. The
+counts and classes are **identical** before and after adaptation, consistent
+with a model that moved very little.
+
+| | |
+|---|---|
+| blinded comparison worksheet rows | 40 per direction, randomised order, separate key |
+| single-system worksheet rows | 360 |
+| annotations returned | **0** |
+| reviewers recruited | **0 of 2** |
+| `human_confirmed` findings | **0**, empty by fact |
+
+No automated inspection is represented as human evaluation anywhere in this
+round.
+
+## Governance status
+
+| Constraint | Status |
+|---|---|
+| No English pivot | held; direct bidirectional conditioning, verified per example |
+| No external translation API | held |
+| No unauthorized training records | held; 11,251 refused on unresolved permission |
+| No evaluation leakage | held; 3,308 held-out refused, 4,018 reserved sentences checked |
+| No fabricated outputs or metrics | held |
+| No weakening of existing gates | held; 4 gates added, 0 relaxed |
+| No final-test-driven selection | held; selection on development only |
+| No AI agent files tracked | held; `CLAUDE.md` untracked |
+| No paid computing resources | held; nothing purchased |
+| No push, merge or public release | held |
+| Remote transfer permission | checked before export: only `permitted` and `conditional` redistribution rights clear, `unknown` refused as firmly as `prohibited` |
+
+## Verification
+
+| Gate | Command | Result |
+|---|---|---|
+| lint | `ruff check src tests scripts` | passed |
+| format | `ruff format --check src tests scripts` | 172 files already formatted |
+| types | `mypy` | no issues in 172 source files |
+| training suite | `pytest tests/test_training.py` | 78 passed |
+
+`mypy` found the Transformers removed-argument defect in
+`scripts/remote_train.py` before any GPU session could, and the
+duplicate-module-name trap that had turned `make check` red.
+
+## What the gates caught about themselves
+
+Three gates in this round were not protecting what they claimed, and all three
+were found by a tool rather than by reading:
+
+1. **The test for this round's central fix survived its own mutation.** Both
+   tests called `scale_loss_for_accumulation` directly, so deleting its call
+   from `build_trainer` left them green. A call-site test now closes it.
+2. **The mutation harness scored pytest's "no tests collected" as a catch.** A
+   mutation naming a test file that does not exist reported CAUGHT on
+   `no tests ran in 0.01s`. Exit codes 4 and 5 now report NOT APPLIED.
+3. **`scripts/remote_train.py` carried the same accumulation defect**, and it is
+   the script intended for the three-epoch GPU run. It is standalone, so it
+   carries its own copy of the fix and a test asserts that copy is present.
+
+A fourth gate was missing entirely: `--resume` accepted an edited
+configuration, which the test file's own docstring already listed among the
+silent failures it guarded.
+
+## Skipped, and why
+
+- **The registered three-epoch experiment.** No GPU; none purchased. The
+  package is built and unexecuted.
+- **mBART-50 training.** Documented blocker; weights not downloaded.
+- **Hyperparameter matrix.** One registered configuration; the CPU budget bought
+  39 optimizer steps.
+- **Human validation.** 0 of 2 reviewers recruited. Blocking and unchanged.
+- **972 uninspected devtest examples per direction.** Registered, unevaluated.
+- **Seed variance.** One seed; no variance estimate, so an effect of a point or
+  two could not have been attributed to adaptation even had one appeared.
+
+## Limitations
+
+The honest reading of this round is that the adaptation machinery is verified
+and the science is inconclusive by construction: 39 optimizer steps over 0.3516
+epochs, 0.19% of parameters trainable, 1,820 directional training examples from
+two datasets one of which is single-domain, one seed, and 40 evaluation
+sentences per direction whose paired bootstrap cannot resolve less than roughly
+half a chrF++ point. A null result at that budget is uninformative about whether
+LoRA adaptation helps this language pair.
+
+Two unresolved items are recorded rather than smoothed over. First, in a full
+mutation campaign two mutations reported "anchor occurs 0 times" and then both
+registered CAUGHT when re-run individually minutes later, against a working tree
+clean against HEAD both times; the cause was not found, so the harness now
+records the file digest, the digest at HEAD and the nearest matching lines
+whenever it refuses. Second, one machine-inspected example shows the adapted
+model replacing an imperative with a declarative, which chrF++ would not
+penalise; it is logged as a hypothesis for a bilingual reviewer and is not a
+finding.
+
+## Round 07
+
+1. Execute the registered three-epoch configuration on a free remote GPU from
+   the existing package, and compare against this round's baseline predictions.
+2. Recruit the two bilingual reviewers. Every `human_confirmed` count in the
+   project is zero and several questions now depend on them, including whether
+   adaptation trades imperative mood for fluency.
+3. Widen the comparison beyond 40 sentences per direction once a model shows a
+   development effect worth spending devtest on.
+4. Measure seed variance before reporting any difference of a point or two.

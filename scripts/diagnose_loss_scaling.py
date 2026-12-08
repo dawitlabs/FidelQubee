@@ -61,10 +61,19 @@ OUT = Path("artifacts/round06/loss-accounting.json")
 GRID = ((8, 1), (4, 2), (2, 4), (1, 8))
 """Four ways to reach an effective batch of 8. The loss must not notice."""
 
-INVARIANCE_TOLERANCE = 0.01
-"""Within 1%, not exactly: ``num_items_in_batch`` is counted per micro-batch, so
-each split pads slightly differently. The defect is a whole factor of the
-accumulation steps, which is 100% and 700% across this grid."""
+INVARIANCE_TOLERANCE = 0.10
+"""How close the grid must be to call the loss independent of the split.
+
+Not 1%, which was the first guess and is wrong for real data. Measured with the
+fix applied, on eight real corpus sentences of very different lengths: ratios
+1.0000, 1.0241, 1.0714, 1.0552. ``num_items_in_batch`` is counted per
+micro-batch, so a batch of 1 and a batch of 8 pad differently and the
+normalization differs with them; the residual is padding, not the defect.
+
+10% separates the two cases without pretending to a precision that is not
+there: the defect is a whole factor of the accumulation steps, measured at
+8.4415 across this grid, and the residual is 7%.
+"""
 
 SAMPLE = 6
 """Examples per direction in part one. Each is a separate forward pass on a
@@ -174,8 +183,12 @@ def accumulation_grid(
         "ratio_to_accumulation_1": {
             key: round(value / reference, 4) for key, value in measured.items()
         },
-        "invariant_within_one_percent": all(
+        "tolerance": INVARIANCE_TOLERANCE,
+        "invariant_within_tolerance": all(
             abs(value / reference - 1.0) < INVARIANCE_TOLERANCE for value in measured.values()
+        ),
+        "largest_deviation_from_one": round(
+            max(abs(value / reference - 1.0) for value in measured.values()), 4
         ),
     }
 
@@ -275,7 +288,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     grid = payload["accumulation_grid"]
     if isinstance(grid, dict):
         print(f"ratios: {grid['ratio_to_accumulation_1']}")
-        print(f"invariant within 1%: {grid['invariant_within_one_percent']}")
+        print(
+            f"invariant within {grid['tolerance']:.0%}: "
+            f"{grid['invariant_within_tolerance']} "
+            f"(largest deviation {grid['largest_deviation_from_one']:+.4f})"
+        )
     return 0
 
 

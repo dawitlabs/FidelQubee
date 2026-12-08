@@ -258,8 +258,8 @@ MUTATIONS: tuple[Mutation, ...] = (
         name="accumulation-loss-unscaled",
         gate="the logged loss does not depend on the accumulation split",
         path=Path("src/fidelqubee/training/loop.py"),
-        find="    scale_loss_for_accumulation(trainer)",
-        replace="    pass  # mutation: leave the Trainer's own inference in place",
+        find="scale_loss_for_accumulation(trainer)",
+        replace="pass  # mutation: leave the Trainer's own inference in place",
         tests=("tests/test_training.py",),
         why=(
             "This is the defect that stopped the round's first pilot. Without the "
@@ -325,6 +325,19 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _head_digest(path: Path) -> str:
+    """The file's sha256 at git HEAD, or a reason it could not be read."""
+    process = subprocess.run(
+        ["git", "show", f"HEAD:{path}"],
+        capture_output=True,
+        timeout=TIMEOUT,
+        check=False,
+    )
+    if process.returncode != 0:
+        return f"unavailable: git show exited {process.returncode}"
+    return hashlib.sha256(process.stdout).hexdigest()
+
+
 NO_TESTS_COLLECTED = 5
 PYTEST_USAGE_ERROR = 4
 
@@ -362,6 +375,11 @@ def apply_mutation(mutation: Mutation) -> dict[str, object]:
     original = mutation.path.read_text(encoding="utf-8")
     occurrences = original.count(mutation.find)
     if occurrences != 1:
+        # "anchor occurs 0 times" on its own is not diagnosable. On 2026-12-08
+        # two mutations reported it in a full campaign and then both CAUGHT when
+        # re-run individually minutes later, against a working tree that was
+        # clean against HEAD both times, and the cause was never found. Record
+        # enough to tell next time whether the file moved or the anchor is stale.
         return {
             "mutation": mutation.name,
             "gate": mutation.gate,
@@ -370,6 +388,18 @@ def apply_mutation(mutation: Mutation) -> dict[str, object]:
                 f"anchor occurs {occurrences} times in {mutation.path}; a mutation "
                 "must target exactly one site"
             ),
+            "diagnosis": {
+                "file_sha256": _digest(mutation.path),
+                "file_sha256_at_git_head": _head_digest(mutation.path),
+                "file_matches_git_head": _digest(mutation.path) == _head_digest(mutation.path),
+                "anchor": mutation.find,
+                "anchor_stripped_occurrences": original.count(mutation.find.strip()),
+                "nearest_lines": [
+                    f"{number}: {line}"
+                    for number, line in enumerate(original.splitlines(), start=1)
+                    if mutation.find.strip()[:40] in line
+                ][:5],
+            },
             "why_it_matters": mutation.why,
         }
 
