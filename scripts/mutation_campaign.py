@@ -254,6 +254,70 @@ MUTATIONS: tuple[Mutation, ...] = (
             "it would do."
         ),
     ),
+    Mutation(
+        name="accumulation-loss-unscaled",
+        gate="the logged loss does not depend on the accumulation split",
+        path=Path("src/fidelqubee/training/loop.py"),
+        find="    scale_loss_for_accumulation(trainer)",
+        replace="    pass  # mutation: leave the Trainer's own inference in place",
+        tests=("tests/test_training.py",),
+        why=(
+            "This is the defect that stopped the round's first pilot. Without the "
+            "call, Transformers infers that the model normalized the loss over the "
+            "accumulation window because its forward takes **kwargs, and skips "
+            "dividing by the accumulation steps; the factor rides on the gradient, "
+            "so the effective learning rate was 4e-4 against a registered 1e-4. It "
+            "is invisible in every artifact a run writes, which is why the gate has "
+            "to be a test and not a reading of the loss curve."
+        ),
+    ),
+    Mutation(
+        name="target-conditioning-unchecked",
+        gate="every label sequence starts with its own target language id",
+        path=Path("src/fidelqubee/training/encoding.py"),
+        find="        if not item.labels or item.labels[0] != item.target_language_id:",
+        replace="        if not item.labels:",
+        tests=("tests/test_training.py",),
+        why=(
+            "A bidirectional model conditioned on the wrong target id trains both "
+            "directions into one. ADR-008 recorded the cost of guessing these ids "
+            "once already: Round 04 used 256010 and 256136, which are apc_Arab and "
+            "ory_Orya. Dropping the per-example check would let the same class of "
+            "error back in silently, because the loss still falls."
+        ),
+    ),
+    Mutation(
+        name="unknown-licence-transferable",
+        gate="an unresolved licence is not permission to transfer",
+        path=Path("src/fidelqubee/governance/licensing.py"),
+        find=("TRANSFERABLE_TO_REMOTE = frozenset({Permission.PERMITTED, Permission.CONDITIONAL})"),
+        replace=(
+            "TRANSFERABLE_TO_REMOTE = frozenset(\n"
+            "    {Permission.PERMITTED, Permission.CONDITIONAL, Permission.UNKNOWN}\n"
+            ")"
+        ),
+        tests=("tests/test_training.py",),
+        why=(
+            "Nine of the registry's twelve datasets sit at UNKNOWN for "
+            "dataset_redistribution. Treating that as permission would upload them "
+            "to a third-party notebook service, which is the one action in this "
+            "round that cannot be undone once taken."
+        ),
+    ),
+    Mutation(
+        name="training-manifest-admits-anything",
+        gate="only manifest sentences may be fitted on",
+        path=Path("src/fidelqubee/governance/training_manifest.py"),
+        find=("    offenders = sorted({canonical(s) for s in sentences if s.strip()} - allowed)"),
+        replace="    offenders: list[str] = []",
+        tests=("tests/unit/test_governance.py", "tests/test_training.py"),
+        why=(
+            "The manifest refused 11,251 records for unresolved training permission "
+            "and 3,308 for being held out. A gate that computes no offenders would "
+            "pass every one of them through while still printing its own content "
+            "hash, so the artifact would look governed and would not be."
+        ),
+    ),
 )
 
 
@@ -261,8 +325,24 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _run(tests: Sequence[str]) -> tuple[bool, str]:
-    """Run pytest on specific files. True means the tests passed."""
+NO_TESTS_COLLECTED = 5
+PYTEST_USAGE_ERROR = 4
+
+# A mutation pointed at a test file that does not exist made pytest exit 4,
+# which `returncode == 0` read as "the tests failed", which the campaign printed
+# as CAUGHT. The round-06 manifest mutation reported CAUGHT on "no tests ran in
+# 0.01s" and would have gone into the report as a protected gate. A run that
+# collected nothing is an error about the mutation, never a verdict about the
+# code.
+
+
+def _run(tests: Sequence[str]) -> tuple[bool | None, str]:
+    """Run pytest on specific files.
+
+    True means the tests passed, so the mutation survived. False means they
+    failed, so it was caught. None means pytest never ran the tests, which is
+    neither.
+    """
     process = subprocess.run(
         [".venv/bin/python", "-m", "pytest", "-x", "-q", *tests],
         capture_output=True,
@@ -271,7 +351,10 @@ def _run(tests: Sequence[str]) -> tuple[bool, str]:
         check=False,
     )
     tail = (process.stdout or process.stderr).strip().splitlines()
-    return process.returncode == 0, tail[-1] if tail else ""
+    summary = tail[-1] if tail else ""
+    if process.returncode in {NO_TESTS_COLLECTED, PYTEST_USAGE_ERROR}:
+        return None, f"pytest collected nothing (exit {process.returncode}): {summary}"
+    return process.returncode == 0, summary
 
 
 def apply_mutation(mutation: Mutation) -> dict[str, object]:
@@ -311,7 +394,7 @@ def apply_mutation(mutation: Mutation) -> dict[str, object]:
         "gate": mutation.gate,
         "file": str(mutation.path),
         "tests": list(mutation.tests),
-        "status": "SURVIVED" if passed else "CAUGHT",
+        "status": "NOT APPLIED" if passed is None else ("SURVIVED" if passed else "CAUGHT"),
         "detail": summary,
         "why_it_matters": mutation.why,
         "file_restored": True,
@@ -331,6 +414,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         if unknown:
             raise SystemExit(f"unknown mutation(s): {sorted(unknown)}")
         selected = tuple(m for m in MUTATIONS if m.name in names)
+        if args.out == OUT:
+            # A filtered run writing the default path replaces a full campaign
+            # record with a couple of entries, and the file still looks like a
+            # campaign. It happened: two --only runs while iterating on the
+            # round-06 mutations left the round-03 artifact holding 2 of 16.
+            raise SystemExit(
+                "--only needs an explicit --out: a filtered run must not overwrite "
+                f"the full campaign record at {OUT}"
+            )
 
     print(f"{len(selected)} mutation(s); each file is copied aside and restored\n")
     results: list[dict[str, object]] = []

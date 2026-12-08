@@ -687,6 +687,32 @@ def test_the_training_loss_is_invariant_to_the_accumulation_split(tmp_path: Path
 
 
 @needs_tokenizer
+def test_build_trainer_applies_the_accumulation_fix(
+    tokenizer: NllbTokenizer, tmp_path: Path
+) -> None:
+    # The two tests above prove the mechanism works; this one proves the
+    # training path uses it, which is a different claim. The mutation campaign
+    # found the difference: deleting the call from build_trainer left both of
+    # them green, because they reach into the helper themselves.
+    examples = build_examples(_records(2))
+    trainer, _ = loop.build_trainer(
+        ExperimentConfig(run_id="call-site", gradient_accumulation_steps=4),
+        _tiny_peft(),
+        tokenizer,
+        train=encode(examples, tokenizer, max_source_tokens=64, max_target_tokens=64),
+        development=(),
+        development_examples=(),
+        output_dir=tmp_path / "checkpoints",
+        log_dir=tmp_path / "logs",
+        history_path=tmp_path / "development.json",
+    )
+    assert trainer.loss_is_scaled_for_ga is False
+    # The Trainer's own inference, recorded so that the reason the override is
+    # needed is visible beside the override.
+    assert trainer.model_accepts_loss_kwargs is True
+
+
+@needs_tokenizer
 def test_without_the_fix_the_loss_carries_the_accumulation_factor(tmp_path: Path) -> None:
     # The negative control. If a later Transformers release repairs the
     # assumption at trainer.py:2152, this test goes red and
