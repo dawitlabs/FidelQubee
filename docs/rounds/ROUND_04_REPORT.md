@@ -68,11 +68,14 @@ written from memory and reproduces nowhere. Details in the corrections section.
 |---|---|
 | branch | `round-04-tokenizer-engineering` |
 | base | `main` at `508d3de` (Round 03) |
-| commits this round | 8 |
+| commits this round | 10 |
 | pushed | **no** |
 | merged | **no** |
 
 ```
+75b78b6 chore(format): run ruff format, which had never gated a commit this round
+b2c526c docs(rounds): the round 04 report, and why 14,236 minus 11,251 is wrong twice
+17914a0 test(tokenization): break all seven gates on purpose, and declare protobuf
 651ef57 feat(tokenization): the evidence scripts, and three research documents
 e9c1d85 feat(models): tiny-model compatibility, and the two counts transformers disagrees on
 d31a89f feat(tokenization): NLLB drops the Oromo glottal stop, and the extension that was supposed to help
@@ -310,7 +313,7 @@ process rather than to add a cache.
 | tests passing | 774 |
 | new this round | 35 |
 | ruff | clean |
-| ruff format | clean |
+| ruff format | clean, after a fix commit; see the evidence document |
 | mypy strict | clean, 128 files |
 | **mutations caught** | **7 of 7** |
 
@@ -394,6 +397,13 @@ fixture BPE returns the whole word. The claim is retracted in
 A fourth, smaller one: `add_tokens` reported 2,000 tokens added while
 `len(tokenizer)` grew by 1,829. The length delta is authoritative; the reported
 figure is kept beside it rather than reconciled.
+
+A fifth, procedural rather than factual: **`ruff format --check` had never
+gated a commit this round, and was failing on the branch.** Eight files had
+hand-wrapped lines that fit inside the 100-character limit, so `ruff check`
+passed while the formatter did not, across two source files and four scripts
+already committed. Fixed in `75b78b6`. The cause was assuming the lint pass
+covered formatting; they are separate commands with separate exit codes.
 
 ## Acceptance criteria
 

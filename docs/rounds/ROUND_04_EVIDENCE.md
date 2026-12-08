@@ -53,13 +53,23 @@ make check
 | check | result |
 |---|---|
 | `ruff check src tests scripts` | All checks passed |
-| `ruff format --check` | clean |
+| `ruff format --check` | clean, after `75b78b6` |
 | `mypy` (strict, `disallow_any_explicit`, `warn_unreachable`) | Success: no issues found in 128 source files |
 | `pytest -m "not integration"` | **774 passed in 37.56s** |
 
 Test count: 739 at the end of Round 03, 774 now, **35 new**. No test asserts the
 same property twice at a different granularity; the count grew because the round
 added nine modules of behaviour to assert.
+
+**The formatter gate failed before `75b78b6` and had never gated a commit
+this round.** Eight files carried hand-wrapped lines that fit inside the
+100-character limit, so `ruff check` passed on all of them while
+`ruff format --check` did not. Two were source files committed earlier in the
+round and four were committed scripts, so `make check` was failing on the
+branch before that commit. The cause was mine: I gated the earlier commits on
+`ruff check` and `mypy` and never ran the formatter, having assumed the lint
+pass covered it. They are separate commands with separate exit codes, and only
+the one I skipped reads wrapping.
 
 One warning is asserted rather than silenced. `pytest` runs with
 `filterwarnings = ["error"]`, and peft emits a `UserWarning` that a tied layer is
