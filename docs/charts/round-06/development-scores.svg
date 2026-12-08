@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="498" viewBox="0 0 820 498" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Development chrF++ before and after adaptation</title>
+<desc id="d">32 sentences per direction, greedy decoding, at optimizer step 40. Development scores rank checkpoints; they are not results. The two directions are never compared with each other, because their references are in different scripts.</desc>
+<rect width="820" height="498" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Development chrF++ before and after adaptation</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">32 sentences per direction, greedy decoding, at optimizer step 40. Development scores rank checkpoints; they are</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">not results. The two directions are never compared with each other, because their references are in different</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">scripts.</text>
+<text x="72" y="94" font-size="11" fill="#6b6b76">chrF++</text>
+<line x1="72" y1="406.0" x2="796" y2="406.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="410.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="331.0" x2="796" y2="331.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="335.0" font-size="11" fill="#6b6b76" text-anchor="end">10.8323</text>
+<line x1="72" y1="256.0" x2="796" y2="256.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="260.0" font-size="11" fill="#6b6b76" text-anchor="end">21.6646</text>
+<line x1="72" y1="181.0" x2="796" y2="181.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="185.0" font-size="11" fill="#6b6b76" text-anchor="end">32.4968</text>
+<line x1="72" y1="106.0" x2="796" y2="106.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="110.0" font-size="11" fill="#6b6b76" text-anchor="end">43.3291</text>
+<rect x="207.0" y="167.6" width="42.0" height="238.4" fill="#2f4f7f"/>
+<text x="228.0" y="161.6" font-size="11" fill="#1b1b1f" text-anchor="middle">34.43</text>
+<rect x="253.0" y="166.0" width="42.0" height="240.0" fill="url(#hatch)"/>
+<text x="274.0" y="160.0" font-size="11" fill="#1b1b1f" text-anchor="middle">34.66</text>
+<text x="253.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">am to om</text>
+<rect x="569.0" y="245.7" width="42.0" height="160.3" fill="#2f4f7f"/>
+<text x="590.0" y="239.7" font-size="11" fill="#1b1b1f" text-anchor="middle">23.15</text>
+<rect x="615.0" y="245.3" width="42.0" height="160.7" fill="url(#hatch)"/>
+<text x="636.0" y="239.3" font-size="11" fill="#1b1b1f" text-anchor="middle">23.21</text>
+<text x="615.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">om to am</text>
+<rect x="72" y="462" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="473" font-size="12" fill="#1b1b1f">pretrained</text>
+<rect x="292" y="462" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="473" font-size="12" fill="#1b1b1f">adapted, step 40</text>
+</svg>

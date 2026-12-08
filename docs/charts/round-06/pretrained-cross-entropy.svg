@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="498" viewBox="0 0 820 498" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Frozen checkpoint's teacher-forced cross-entropy</title>
+<desc id="d">One example per forward pass, no padding, six per direction. Corpus targets are only slightly harder than FLORES-200's professional translations, which is the expected relationship and the reason a training loss above 12 was read as a defect rather than as data.</desc>
+<rect width="820" height="498" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Frozen checkpoint's teacher-forced cross-entropy</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">One example per forward pass, no padding, six per direction. Corpus targets are only slightly harder than</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">FLORES-200's professional translations, which is the expected relationship and the reason a training loss above 12</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">was read as a defect rather than as data.</text>
+<text x="72" y="94" font-size="11" fill="#6b6b76">cross-entropy</text>
+<line x1="72" y1="406.0" x2="796" y2="406.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="410.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="331.0" x2="796" y2="331.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="335.0" font-size="11" fill="#6b6b76" text-anchor="end">1.5</text>
+<line x1="72" y1="256.0" x2="796" y2="256.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="260.0" font-size="11" fill="#6b6b76" text-anchor="end">3</text>
+<line x1="72" y1="181.0" x2="796" y2="181.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="185.0" font-size="11" fill="#6b6b76" text-anchor="end">4.5</text>
+<line x1="72" y1="106.0" x2="796" y2="106.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="110.0" font-size="11" fill="#6b6b76" text-anchor="end">6</text>
+<rect x="207.0" y="199.7" width="42.0" height="206.3" fill="#2f4f7f"/>
+<text x="228.0" y="193.7" font-size="11" fill="#1b1b1f" text-anchor="middle">4.13</text>
+<rect x="253.0" y="218.3" width="42.0" height="187.7" fill="url(#hatch)"/>
+<text x="274.0" y="212.3" font-size="11" fill="#1b1b1f" text-anchor="middle">3.75</text>
+<text x="253.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">am to om</text>
+<rect x="569.0" y="238.8" width="42.0" height="167.2" fill="#2f4f7f"/>
+<text x="590.0" y="232.8" font-size="11" fill="#1b1b1f" text-anchor="middle">3.34</text>
+<rect x="615.0" y="282.8" width="42.0" height="123.2" fill="url(#hatch)"/>
+<text x="636.0" y="276.8" font-size="11" fill="#1b1b1f" text-anchor="middle">2.46</text>
+<text x="615.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">om to am</text>
+<rect x="72" y="462" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="473" font-size="12" fill="#1b1b1f">authorized corpus</text>
+<rect x="292" y="462" width="14" height="14" fill="url(#hatch)"/>
+<text x="312" y="473" font-size="12" fill="#1b1b1f">FLORES-200 dev</text>
+</svg>

@@ -17,10 +17,15 @@ IMPLEMENTED = [
     "fidelqubee.tokenization",
     "fidelqubee.inference",
     "fidelqubee.evaluation",
-]
-PLANNED = [
     "fidelqubee.training",
 ]
+PLANNED: list[str] = []
+"""Packages that exist as namespaces and must expose nothing yet.
+
+``fidelqubee.training`` left this list in Round 06, when the adaptation path was
+built. The list is empty and the guard is kept parameterised rather than
+deleted, so the next planned package restores it by being added here.
+"""
 
 
 @pytest.mark.parametrize("module", IMPLEMENTED + PLANNED)

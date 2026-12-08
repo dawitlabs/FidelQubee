@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="514" viewBox="0 0 820 514" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Logged training loss against the gradient accumulation split</title>
+<desc id="d">Micro-batch size times accumulation steps is 8 in every bar, so every bar trains on the same eight examples with the same effective batch. The loss cannot depend on the split, and it does: the factor rides on the gradient too, so the effective learning rate was the registered one multiplied by the accumulation steps. Measured on the real checkpoint.</desc>
+<rect width="820" height="514" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">Logged training loss against the gradient accumulation split</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">Micro-batch size times accumulation steps is 8 in every bar, so every bar trains on the same</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">eight examples with the same effective batch. The loss cannot depend on the split, and it</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">does: the factor rides on the gradient too, so the effective learning rate was the registered</text>
+<text x="72" y="98" font-size="12" fill="#6b6b76">one multiplied by the accumulation steps. Measured on the real checkpoint.</text>
+<text x="72" y="110" font-size="11" fill="#6b6b76">cross-entropy</text>
+<line x1="72" y1="422.0" x2="670" y2="422.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="426.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="347.0" x2="670" y2="347.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="351.0" font-size="11" fill="#6b6b76" text-anchor="end">9.31878</text>
+<line x1="72" y1="272.0" x2="670" y2="272.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="276.0" font-size="11" fill="#6b6b76" text-anchor="end">18.6376</text>
+<line x1="72" y1="197.0" x2="670" y2="197.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="201.0" font-size="11" fill="#6b6b76" text-anchor="end">27.9564</text>
+<line x1="72" y1="122.0" x2="670" y2="122.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="126.0" font-size="11" fill="#6b6b76" text-anchor="end">37.2751</text>
+<line x1="72" y1="391.9" x2="670" y2="391.9" stroke="#1b1b1f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="678" y="395.9" font-size="11" fill="#1b1b1f">correct value</text>
+<rect x="123.8" y="391.9" width="42.0" height="30.1" fill="#2f4f7f"/>
+<text x="144.8" y="385.9" font-size="11" fill="#1b1b1f" text-anchor="middle">3.74</text>
+<text x="146.8" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">8 x 1</text>
+<rect x="273.2" y="360.3" width="42.0" height="61.7" fill="#2f4f7f"/>
+<text x="294.2" y="354.3" font-size="11" fill="#1b1b1f" text-anchor="middle">7.66</text>
+<text x="296.2" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">4 x 2</text>
+<rect x="422.8" y="292.9" width="42.0" height="129.1" fill="#2f4f7f"/>
+<text x="443.8" y="286.9" font-size="11" fill="#1b1b1f" text-anchor="middle">16.04</text>
+<text x="445.8" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">2 x 4</text>
+<rect x="572.2" y="167.8" width="42.0" height="254.2" fill="#2f4f7f"/>
+<text x="593.2" y="161.8" font-size="11" fill="#1b1b1f" text-anchor="middle">31.59</text>
+<text x="595.2" y="442" font-size="12" fill="#1b1b1f" text-anchor="middle">1 x 8</text>
+<rect x="72" y="478" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="489" font-size="12" fill="#1b1b1f">logged train_loss</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="498" viewBox="0 0 820 498" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">mBART-50 download cost on this connection</title>
+<desc id="d">2.282 GiB of PyTorch weights against 4.559 GiB for the whole repository, which also ships a TensorFlow copy, at the measured 705.0 KiB/s. Storage is not the blocker: 50.19 GiB is free. The blockers are this hour and the absence of a GPU.</desc>
+<rect width="820" height="498" fill="#ffffff"/>
+<defs>
+<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+<line x1="0" y1="0" x2="0" y2="6" stroke="#c2663a" stroke-width="5"/>
+</pattern>
+</defs>
+<text x="72" y="30" font-size="17" font-weight="600" fill="#1b1b1f">mBART-50 download cost on this connection</text>
+<text x="72" y="50" font-size="12" fill="#6b6b76">2.282 GiB of PyTorch weights against 4.559 GiB for the whole repository, which also ships a TensorFlow copy, at</text>
+<text x="72" y="66" font-size="12" fill="#6b6b76">the measured 705.0 KiB/s. Storage is not the blocker: 50.19 GiB is free. The blockers are this hour and the</text>
+<text x="72" y="82" font-size="12" fill="#6b6b76">absence of a GPU.</text>
+<text x="72" y="94" font-size="11" fill="#6b6b76">minutes</text>
+<line x1="72" y1="406.0" x2="796" y2="406.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="410.0" font-size="11" fill="#6b6b76" text-anchor="end">0</text>
+<line x1="72" y1="331.0" x2="796" y2="331.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="335.0" font-size="11" fill="#6b6b76" text-anchor="end">36.725</text>
+<line x1="72" y1="256.0" x2="796" y2="256.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="260.0" font-size="11" fill="#6b6b76" text-anchor="end">73.45</text>
+<line x1="72" y1="181.0" x2="796" y2="181.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="185.0" font-size="11" fill="#6b6b76" text-anchor="end">110.175</text>
+<line x1="72" y1="106.0" x2="796" y2="106.0" stroke="#d8d8de" stroke-width="1"/>
+<text x="62" y="110.0" font-size="11" fill="#6b6b76" text-anchor="end">146.9</text>
+<rect x="230.0" y="290.4" width="42.0" height="115.6" fill="#2f4f7f"/>
+<text x="251.0" y="284.4" font-size="11" fill="#1b1b1f" text-anchor="middle">57 min</text>
+<text x="253.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">PyTorch path only</text>
+<rect x="592.0" y="175.2" width="42.0" height="230.8" fill="#2f4f7f"/>
+<text x="613.0" y="169.2" font-size="11" fill="#1b1b1f" text-anchor="middle">113 min</text>
+<text x="615.0" y="426" font-size="12" fill="#1b1b1f" text-anchor="middle">whole repository</text>
+<rect x="72" y="462" width="14" height="14" fill="#2f4f7f"/>
+<text x="92" y="473" font-size="12" fill="#1b1b1f">minutes to download</text>
+</svg>

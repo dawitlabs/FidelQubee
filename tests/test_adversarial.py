@@ -277,7 +277,7 @@ class TestBenchmarkProtection:
 class TestConfigurationIdentity:
     """A resumed run must not append results from different settings.
 
-    `configuration_hash` is the only thing preventing that, and it reads four
+    `configuration_hash` is the only thing preventing that, and it reads five
     things off the session plus the benchmark's content hash. The stand-in below
     supplies exactly those, so these tests exercise the hashing rather than the
     model loading.
@@ -285,7 +285,11 @@ class TestConfigurationIdentity:
 
     @staticmethod
     def _session(
-        *, beams: int = 4, revision: str = "f8d333a", preparation: str = "conservative"
+        *,
+        beams: int = 4,
+        revision: str = "f8d333a",
+        preparation: str = "conservative",
+        adapter: str | None = None,
     ) -> TranslationSession:
         stand_in = SimpleNamespace(
             artifacts=SimpleNamespace(
@@ -293,10 +297,14 @@ class TestConfigurationIdentity:
             ),
             settings=GenerationSettings(num_beams=beams),
             preparation=CONSERVATIVE if preparation == "conservative" else RAW,
+            adapter=adapter,
         )
-        # configuration_hash reads four attributes and calls no method of the
+        # configuration_hash reads five attributes and calls no method of the
         # real class, so a structural stand-in is the narrower test subject: a
         # real session would require the 2.4 GB checkpoint to test a hash.
+        # `adapter` joined the hash in Round 06: without it the pretrained model
+        # and an adapted one hash identically over the same benchmark, and a
+        # resumed adapted run would accept the baseline's predictions as its own.
         return cast("TranslationSession", stand_in)
 
     def test_the_same_configuration_hashes_identically(self) -> None:
@@ -304,6 +312,18 @@ class TestConfigurationIdentity:
         assert configuration_hash(self._session(), bench) == configuration_hash(
             self._session(), bench
         )
+
+    def test_a_different_adapter_changes_the_hash(self) -> None:
+        # Round 06. Without the adapter in the hash, a resumed adapted run
+        # accepts the pretrained model's predictions as its own, because every
+        # other field is identical by construction.
+        bench = _benchmark(4)
+        assert configuration_hash(self._session(adapter=None), bench) != configuration_hash(
+            self._session(adapter="experiments/run-a/adapter"), bench
+        )
+        assert configuration_hash(
+            self._session(adapter="experiments/run-a/adapter"), bench
+        ) != configuration_hash(self._session(adapter="experiments/run-b/adapter"), bench)
 
     def test_a_different_beam_count_changes_the_hash(self) -> None:
         bench = _benchmark(4)

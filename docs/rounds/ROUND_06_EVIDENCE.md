@@ -20,20 +20,19 @@ the arithmetic is shown. **asserted** means a judgement, and it is labelled.
 | 5 | `nice -n 19 uv run python scripts/train_smoke.py --stage 2` | 0 | same |
 | 6 | `nice -n 19 uv run python scripts/train_smoke.py --stage 3` | 0 | same |
 | 7 | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot.json` | **interrupted** | `experiments/round06-nllb-lora-r8-pilot/` |
-| 7b | `nice -n 19 uv run python scripts/diagnose_loss_scaling.py` | *pending* | `artifacts/round06/loss-accounting.json` |
-| 7c | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot-b.json` | *running* | `experiments/round06-nllb-lora-r8-pilot-b/` |
+| 7b | `nice -n 19 uv run python scripts/diagnose_loss_scaling.py` | 0 | `artifacts/round06/loss-accounting.json` |
+| 7d | `nice -n 19 uv run python scripts/diagnose_loss_scaling.py --scaled --skip-cross-entropy` | 0 | `artifacts/round06/loss-accounting-scaled.json` |
+| 7c | `nice -n 19 uv run python scripts/train_adapter.py --config configs/round06/nllb-lora-r8-pilot-b.json` | 0 | `experiments/round06-nllb-lora-r8-pilot-b/` |
+| 7e | `nice -n 19 uv run python scripts/fq.py benchmark --direction <d> --split devtest --limit 40 --beams 2 --adapter <a>` | 0, both directions | `artifacts/round06/predictions/` |
+| 7f | `nice -n 19 uv run python scripts/compare_models.py --baseline <b> --candidate <c> ...` | 0, both directions | `artifacts/round06/comparison.*.json` |
 | 8 | `uv run python scripts/mbart_adaptation_assessment.py` | 0 | `artifacts/round06/mbart50-assessment.json` |
 | 9 | `uv run python scripts/export_remote_package.py` | 0 | `artifacts/round06/remote-package/` |
 | 10 | `ruff check scripts/ src/ tests/` | 0 | - |
 | 11 | `ruff format --check scripts/ src/ tests/` | 0 | - |
 | 12 | `mypy` | 0 | - |
 | 13 | `nice -n 19 uv run python -m pytest tests/test_training.py` | 0 | - |
-| 14 | `nice -n 19 uv run python scripts/mutation_campaign.py` | *pending* | `artifacts/round03/mutation-campaign.json` |
+| 14 | `nice -n 19 uv run python scripts/mutation_campaign.py` | 0 | `artifacts/round03/mutation-campaign.json` |
 | 15 | `uv run python scripts/build_charts_round06.py` | 0 | `docs/charts/round-06/` |
-
-Exit codes marked *pending* or *running* are commands this file will carry a
-real code for once they finish; they are not claimed as passing. The numbers in
-the sections below come only from runs that completed.
 
 Run 7 was stopped deliberately at optimizer step 30 of 113. Why is in
 [The diverging pilot](#the-diverging-pilot) below, and it is the central finding

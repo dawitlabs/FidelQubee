@@ -72,7 +72,9 @@ def accumulation_chart(document: dict[str, object]) -> tuple[str, dict[str, obje
         "logged_training_loss": losses,
         "ratio_to_accumulation_1": grid["ratio_to_accumulation_1"],
         "effective_batch": grid["effective_batch"],
-        "invariant_within_one_percent": grid["invariant_within_one_percent"],
+        "tolerance": grid["tolerance"],
+        "invariant_within_tolerance": grid["invariant_within_tolerance"],
+        "largest_deviation_from_one": grid["largest_deviation_from_one"],
     }
 
 

@@ -35,13 +35,18 @@ accumulation steps.
 | Evidence | Measurement |
 |---|---|
 | Accumulation grid, fixed effective batch 8 | 3.7421 / 7.6645 / 16.0362 / 31.5891 at accumulation 1 / 2 / 4 / 8 |
-| Ratios | 1.0000 / 2.0482 / 4.2853 / 8.4415 |
+| Ratios, without the fix | 1.0000 / 2.0482 / 4.2853 / **8.4415** |
+| Ratios, with the fix (its own control) | 1.0000 / 1.0241 / 1.0714 / **1.0552** |
 | First pilot, step 5 | loss 12.087, grad norm 0.245, rose to 15.450 by step 30 |
 | Corrected pilot, step 5 | loss 3.0216, grad norm 0.0624 |
 | Pretrained teacher-forced CE on the same data | 3.3434 to 4.1253 corpus, 2.4640 to 3.7536 FLORES dev |
 
 The first pilot was stopped at step 30 of 113 and the fix was measured, not
-guessed, before the second was launched.
+guessed, before the second was launched. The two grids are the defect and its
+control: without the override the largest deviation from flat is +7.4415, with
+it +0.0714. The residual is `num_items_in_batch` being counted per micro-batch,
+so a batch of 1 and a batch of 8 pad differently. It is padding, not the
+defect, and the round does not claim the loss is exactly invariant.
 
 ## Branch status
 
@@ -232,6 +237,9 @@ round.
 | format | `ruff format --check src tests scripts` | 172 files already formatted |
 | types | `mypy` | no issues in 172 source files |
 | training suite | `pytest tests/test_training.py` | 78 passed |
+| mutations | `scripts/mutation_campaign.py` | **20 of 20 caught**, 0 survived |
+| loss accounting | `scripts/diagnose_loss_scaling.py` | exit 0, defect reproduced |
+| loss accounting, control | `scripts/diagnose_loss_scaling.py --scaled` | exit 0, grid flat within 10% |
 
 `mypy` found the Transformers removed-argument defect in
 `scripts/remote_train.py` before any GPU session could, and the

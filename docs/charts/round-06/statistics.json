@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-12-08T19:50:11+00:00",
+  "source": "every value read from another script's artifact under artifacts/round06; nothing is computed here, so a chart cannot disagree with its measurement",
+  "simulated_values": "none",
+  "charts": [
+    "accumulation-scaling.svg",
+    "pretrained-cross-entropy.svg",
+    "adapter-placement.svg",
+    "development-scores.svg",
+    "mbart-download-cost.svg"
+  ],
+  "skipped": [],
+  "statistics": {
+    "accumulation-scaling.svg": {
+      "logged_training_loss": {
+        "8x1": 3.7421,
+        "4x2": 7.6645,
+        "2x4": 16.0362,
+        "1x8": 31.5891
+      },
+      "ratio_to_accumulation_1": {
+        "8x1": 1.0,
+        "4x2": 2.0482,
+        "2x4": 4.2853,
+        "1x8": 8.4415
+      },
+      "effective_batch": 8,
+      "tolerance": 0.1,
+      "invariant_within_tolerance": false,
+      "largest_deviation_from_one": 7.4415
+    },
+    "pretrained-cross-entropy.svg": {
+      "authorized_corpus": {
+        "amh_Ethi->gaz_Latn": {
+          "examples": 6,
+          "mean_cross_entropy": 4.1253,
+          "min": 3.2221,
+          "max": 5.3549,
+          "mean_target_tokens": 69.0
+        },
+        "gaz_Latn->amh_Ethi": {
+          "examples": 6,
+          "mean_cross_entropy": 3.3434,
+          "min": 2.5579,
+          "max": 4.886,
+          "mean_target_tokens": 64.0
+        }
+      },
+      "flores200_dev": {
+        "amh_Ethi->gaz_Latn": {
+          "examples": 6,
+          "mean_cross_entropy": 3.7536,
+          "min": 3.0117,
+          "max": 4.7778,
+          "mean_target_tokens": 51.7
+        },
+        "gaz_Latn->amh_Ethi": {
+          "examples": 6,
+          "mean_cross_entropy": 2.464,
+          "min": 1.7926,
+          "max": 3.2653,
+          "mean_target_tokens": 51.2
+        }
+      },
+      "examples_per_direction": 6
+    },
+    "adapter-placement.svg": {
+      "total_parameters": 616253440,
+      "trainable_parameters": 1179648,
+      "frozen_parameters": 615073792,
+      "trainable_percent": 0.191423,
+      "adapter_tensors": 144,
+      "adapted_modules": 72,
+      "adapted_modules_by_role": {
+        "decoder_cross_attention": 24,
+        "decoder_self_attention": 24,
+        "encoder_self_attention": 24
+      },
+      "adapter_parameters": 1179648,
+      "measured_with": {
+        "torch": "2.15.0+cpu",
+        "transformers": "5.26.0"
+      }
+    },
+    "development-scores.svg": {
+      "pretrained": {
+        "amh_Ethi->gaz_Latn": {
+          "BLEU": 6.4219,
+          "chrF": 39.8012,
+          "chrF++": 34.4293,
+          "spBLEU": 11.5829
+        },
+        "gaz_Latn->amh_Ethi": {
+          "BLEU": 5.8583,
+          "chrF": 25.3721,
+          "chrF++": 23.1504,
+          "spBLEU": 14.2681
+        }
+      },
+      "selected_step": 40,
+      "adapted": {
+        "amh_Ethi->gaz_Latn": {
+          "BLEU": 6.4904,
+          "chrF": 39.9078,
+          "chrF++": 34.6633,
+          "spBLEU": 12.2206
+        },
+        "gaz_Latn->amh_Ethi": {
+          "BLEU": 5.8653,
+          "chrF": 25.4265,
+          "chrF++": 23.2067,
+          "spBLEU": 14.2808
+        }
+      },
+      "sentences_per_direction": {
+        "amh_Ethi->gaz_Latn": 32,
+        "gaz_Latn->amh_Ethi": 32
+      }
+    },
+    "mbart-download-cost.svg": {
+      "revision": "4ef55a20b36c6903b832e38f0604ab4bdf22c7d6",
+      "pytorch_path_gib": 2.282,
+      "whole_repository_gib": 4.559,
+      "download_cost": {
+        "measured_line_kib_per_second": 705.0,
+        "pytorch_path_seconds": 3393.0,
+        "pytorch_path_minutes": 56.6,
+        "whole_repository_minutes": 113.0,
+        "note": "A bare snapshot_download fetches the whole repository, including a TensorFlow copy of the same weights. allow_patterns restricted to the PyTorch path is the only affordable form, and halves the cost."
+      },
+      "weights_downloaded": 0
+    }
+  }
+}
