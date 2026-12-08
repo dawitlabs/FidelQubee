@@ -218,7 +218,7 @@ both NLLB-200's and mBART-50's SentencePiece models. Neither enables byte
 fallback, so there is no recovery path. Both custom vocabularies enable it and
 pass.
 
-**OM-03: the Afaan Oromoo hudhaa written as U+2019 is lost by NLLB-200, 1,115
+**OM-03: the Afaan Oromoo hudhaa written as U+2019 is lost by NLLB-200, 1,187
 times.** The hudhaa is a glottal stop, a consonant, not punctuation: `ja'a`
 (six) and `jaa` (love) differ by it. The raw corpus writes it as U+2019 RIGHT
 SINGLE QUOTATION MARK, and NLLB-200 has no piece for U+2019:

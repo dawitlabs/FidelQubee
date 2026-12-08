@@ -2,6 +2,17 @@
 
 **Classification: CONDITIONAL PASS.**
 
+> **Corrected by Round 05's independent verification.** Four figures in this
+> report were re-measured by `scripts/verify_round04.py` and three of them were
+> wrong, each in prose only — no artifact carried the figure being corrected.
+> The hudhaa count was 1,115 and is 1,187; the 1,214 in the normalization
+> section was attributed to U+2019 alone and is every non-ASCII variant
+> (U+2019 1,187 plus U+2018 27); and the performance table's four timings are
+> run-dependent and do not reproduce as point values. The numbers below are
+> corrected in place; the performance table now carries its re-measured
+> counterpart. Everything else in this report reproduced: 58 of 62 checks, 0
+> contradicted. See `docs/rounds/ROUND_05_REPORT.md`.
+
 Every tokenizer and compatibility objective was met with measured evidence. The
 round is not a PASS because the two blockers it inherited are still blockers, and
 because the authorized training corpus — 819 pairs, 1,638 sentence sides — is
@@ -37,7 +48,7 @@ contradicted what the code assumed:
    belongs. Nothing raises. A training run built this way converges and is
    conditioned on nothing.
 2. **NLLB-200 has no piece for U+2019, and the raw corpus writes the Afaan
-   Oromoo hudhaa that way 1,115 times.** The hudhaa is a glottal stop, a
+   Oromoo hudhaa that way 1,187 times.** The hudhaa is a glottal stop, a
    consonant: `ja'a` (six) and `jaa` (love) differ by it. 1,308 unknown tokens;
    268 of 819 Afaan Oromoo sentences survive a round trip. This makes
    `OromoNormalizer`'s apostrophe fold a correctness requirement.
@@ -214,7 +225,8 @@ for either language.
 **Unknown-token rate is 0.0 for every candidate on this holdout.** The AM-01 and
 OM-03 failures are found by targeted probes, not by corpus statistics, because
 the characters involved do not occur in TICO-19 public-health prose — and U+2019
-occurs 1,214 times in the *raw* Afaan Oromoo sides, which the normalization fold
+occurs 1,187 times in the *raw* Afaan Oromoo sides — 1,214 counting every
+non-ASCII variant — which the normalization fold
 removes before this measurement. A corpus-statistics-only audit would have
 reported both tokenizers clean.
 
@@ -292,15 +304,22 @@ reloaded. Full analysis: `docs/research/mbart-adaptation.md`.
 Measured on 4 logical cores (i5-6300U), CPU only, Python 3.13, torch 2.x,
 transformers 5.26.0, sentencepiece 0.2.3.
 
-| measurement | value |
-|---|---|
-| batched against per-sentence loop | **2.35× faster**, identical output |
-| tokenizer construction | 13.7 s (median of 3) |
-| encoding | 0.286 ms/sentence |
-| construction cost in encodes | **47,925 sentences** |
-| deterministic across runs | yes |
-| deterministic across fresh instances | yes |
-| peak resident memory | 1,304 MiB (lower bound) |
+| measurement | as reported | re-measured in Round 05 | run-dependent |
+|---|---|---|---|
+| batched against per-sentence loop | 2.35× faster, identical output | **2.76×** | yes |
+| tokenizer construction | 13.7 s (median of 3) | **11.5 s** (median of 3), 12.3 s (single) | yes |
+| encoding | 0.286 ms/sentence | **0.159 ms/sentence** | yes |
+| construction cost in encodes | 47,925 sentences | **72,485 sentences** | yes, compounded |
+| deterministic across runs | yes | yes | no |
+| deterministic across fresh instances | yes | yes | no |
+| peak resident memory | 1,304 MiB (lower bound) | **1,299 MiB** (lower bound) | yes |
+
+**The four run-dependent rows are not point values and should not have been
+written as ones.** They are properties of this laptop under its load at the
+time, and this round measured its own tokenize standard deviation at 32% of the
+mean. `construction cost in encodes` drifts furthest, 51%, because it is a ratio
+of two independently varying timings and inherits both spreads. The two
+determinism rows are properties of the code and reproduce exactly.
 
 Batching is worth doing and was measured before being claimed. Construction is
 the only cost worth engineering around, and the fix is to construct once per

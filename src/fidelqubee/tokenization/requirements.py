@@ -387,7 +387,7 @@ OROMO_REQUIREMENTS: tuple[Requirement, ...] = (
             "ja'a (six) and jaa (love) differ by it. The first version of this "
             "requirement probed only U+0027 and passed NLLB-200, which was the "
             "wrong question: the raw corpus writes the hudhaa as U+2019 RIGHT "
-            "SINGLE QUOTATION MARK 1,115 times, and NLLB-200 has no piece for "
+            "SINGLE QUOTATION MARK 1,187 times, and NLLB-200 has no piece for "
             "U+2019, so it drops the consonant from every one of those words. "
             "The probes now carry the variants the corpus actually contains, "
             "which is what makes this requirement the argument for the "

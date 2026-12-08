@@ -396,7 +396,9 @@ Round 02's split assignment was made over the whole corpus and TICO-19 is a
 small, late-arriving part of it. Three pairs cannot distinguish two tokenizers.
 The test split can and must not be touched, so the holdout is carved out of the
 819 authorized training pairs instead, which keeps the comparison honest at the
-cost of fitting on 655 pairs rather than 819.
+cost of fitting on 653 pairs rather than 819. 653 is what the hash leaves,
+not a quota: an earlier draft of this docstring said 655, which no artifact
+supports.
 """
 
 

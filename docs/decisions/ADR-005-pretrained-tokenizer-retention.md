@@ -67,7 +67,7 @@ character NLLB cannot represent, so admitting such text is a decision rather tha
 an accident.
 
 *OM-03: the hudhaa written as U+2019.* NLLB-200 has no piece for U+2019 and the
-raw corpus writes the Afaan Oromoo glottal stop that way 1,115 times.
+raw corpus writes the Afaan Oromoo glottal stop that way 1,187 times.
 **This makes `OromoNormalizer`'s apostrophe fold a correctness requirement, not
 tidying.** Folding U+2019, U+02BC, U+2018, U+0060 and U+00B4 onto U+0027 is what
 keeps a consonant in the sequence the encoder receives, and it takes Afaan Oromoo

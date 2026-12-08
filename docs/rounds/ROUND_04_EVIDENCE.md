@@ -138,8 +138,8 @@ same vocabulary. See `docs/methodology/tokenizer-reproducibility.md`.
 | best custom fertility | 1.7028 at 16,000 pieces, reach 0.608 | both |
 | raw Oromo round trips through NLLB | 268 / 819 | `normalization-tokenization.json` |
 | normalized Oromo round trips | 819 / 819 | `normalization-tokenization.json` |
-| non-ASCII hudhaa characters in raw Oromo | 1,214 | `normalization-tokenization.json` |
-| word-internal U+2019 (hudhaa) | 1,115 | probe, quoted in `tokenizer-comparison.md` |
+| non-ASCII hudhaa characters in raw Oromo | 1,214 (U+2019 1,187 + U+2018 27) | `normalization-tokenization.json` |
+| U+2019 in raw Oromo, corrected in Round 05 | 1,187 occurrences in 1,183 word tokens | `round05/round04-verification.json` |
 | velar-h characters in authorized Amharic | 0 | `normalization-tokenization.json` |
 | batch contract holds, both directions | yes, 0 truncated | `model-compatibility.json` |
 | direction switches without leakage | 24 switches, 384 sequences, 0 mismatches | `model-compatibility.json` |
@@ -150,10 +150,10 @@ same vocabulary. See `docs/methodology/tokenizer-reproducibility.md`.
 | new-row gradient norm | 1.9170 | `model-compatibility.json` |
 | old-row gradient norm | 0.0000 | `model-compatibility.json` |
 | `Seq2SeqTrainer` integration | 4 steps, all checks pass | `model-compatibility.json` |
-| batching speedup | 2.35×, identical output | `tokenizer-performance.json` |
-| tokenizer construction | 13.7 s = 47,925 sentence encodes | `tokenizer-performance.json` |
+| batching speedup, run-dependent | 2.35× then 2.76×, identical output | `tokenizer-performance.json` |
+| tokenizer construction, run-dependent | 13.7 s = 47,925 encodes, then 11.5 s = 72,485 | `tokenizer-performance.json` |
 | encoding determinism | across runs and fresh instances | `tokenizer-performance.json` |
-| peak resident memory | 1,304 MiB (lower bound) | `tokenizer-performance.json` |
+| peak resident memory, run-dependent | 1,304 then 1,299 MiB (lower bound) | `tokenizer-performance.json` |
 | mutations caught | 7 of 7 | `mutation-campaign.json` |
 
 ## Mutation evidence
