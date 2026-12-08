@@ -76,9 +76,28 @@ class IdentityAudit:
     first_changed_probe: str
     special_token_ids_unchanged: bool
     new_ids_are_contiguous_and_appended: bool
+    reported_added: int
+    length_delta: int
     round_trip_probes_checked: int
     round_trip_preserved: bool
     first_round_trip_failure: str
+
+    @property
+    def count_disagreement(self) -> str:
+        """``add_tokens``' return value against the length it produced.
+
+        Transformers reported 2,000 added for a request of 2,000 words while
+        ``len(tokenizer)`` grew by 1,829: 171 of the words were already pieces
+        in the vocabulary. The length delta is the authoritative count and is
+        what :attr:`tokens_added` carries; the reported figure is kept so the
+        disagreement is visible rather than quietly reconciled.
+        """
+        if self.reported_added == self.length_delta:
+            return ""
+        return (
+            f"add_tokens reported {self.reported_added} added while len() grew "
+            f"by {self.length_delta}; the length delta is authoritative"
+        )
 
     @property
     def holds(self) -> bool:
@@ -96,6 +115,9 @@ class IdentityAudit:
             "len_after": self.length_after,
             "tokens_requested": list(self.tokens_requested),
             "tokens_added": self.tokens_added,
+            "reported_added_by_transformers": self.reported_added,
+            "length_delta": self.length_delta,
+            "count_disagreement": self.count_disagreement,
             "new_token_ids": list(self.new_token_ids),
             "probe_tokens_checked": self.probe_tokens_checked,
             "probe_ids_unchanged": self.probe_ids_unchanged,
@@ -217,18 +239,21 @@ def extend_tokenizer(
             round_trip_failure = f"{probe!r} decoded as {decoded!r}"
             break
 
+    length_after = len(tokenizer)
     return IdentityAudit(
         tokenizer=name,
         length_before=before_length,
-        length_after=len(tokenizer),
+        length_after=length_after,
         tokens_requested=tuple(tokens),
-        tokens_added=int(added),
+        tokens_added=length_after - before_length,
         new_token_ids=new_ids,
         probe_tokens_checked=len(probes),
         probe_ids_unchanged=not changed,
         first_changed_probe=changed[0] if changed else "",
         special_token_ids_unchanged=_special_ids(tokenizer) == before_specials,
         new_ids_are_contiguous_and_appended=appended,
+        reported_added=int(added),
+        length_delta=length_after - before_length,
         round_trip_probes_checked=len(ROUND_TRIP_PROBES),
         round_trip_preserved=not round_trip_failure,
         first_round_trip_failure=round_trip_failure,

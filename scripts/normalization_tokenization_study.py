@@ -198,9 +198,7 @@ def measure(
         profile=profile.name,
         language=language,
         sentences=len(raw),
-        changed_sentences=sum(
-            1 for a, b in zip(raw, normalized, strict=True) if a != b
-        ),
+        changed_sentences=sum(1 for a, b in zip(raw, normalized, strict=True) if a != b),
         word_types_raw=len(words_raw),
         word_types_normalized=len(words_normalized),
         collision_groups=len(groups),
@@ -235,9 +233,7 @@ def rule_reach(amharic: Sequence[str], oromo: Sequence[str]) -> dict[str, object
         ),
         "velar_h_characters": sum(1 for s in amharic for c in s if c in VELAR_H),
         "ethiopic_wordspace_u1361": sum(1 for s in amharic if "\u1361" in s),
-        "non_ascii_hudhaa_characters": sum(
-            1 for s in oromo for c in s if c in HUDHAA_VARIANTS
-        ),
+        "non_ascii_hudhaa_characters": sum(1 for s in oromo for c in s if c in HUDHAA_VARIANTS),
     }
     return {
         **counts,
@@ -318,9 +314,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for profile in profiles():
         print(f"{profile.name}: {profile.description}")
         for language, raw in raw_sides.items():
-            candidate = HuggingFaceCandidate(
-                name="nllb-200", tokenizer=nllb, language=language
-            )
+            candidate = HuggingFaceCandidate(name="nllb-200", tokenizer=nllb, language=language)
             normalize = profile.amharic if language == pretrained.AMHARIC else profile.oromo
             result = measure(profile, language, raw, candidate, normalize)
             measurements.append(result)

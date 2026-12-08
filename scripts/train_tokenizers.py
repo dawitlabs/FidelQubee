@@ -127,9 +127,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"  pairs:     {summary['authorized_pairs']} ({summary['authorized_sentences']} sides)")
     print(f"  fitting:   {summary['fit_pairs']} pairs, hash {bench.fit.content_hash[:16]}")
     print(f"  holdout:   {summary['development_pairs']} pairs, never seen by any tokenizer")
-    print(f"  sufficient for custom vocabulary engineering: "
-          f"{bench.whole.sufficient_for_custom_vocabulary} "
-          f"(threshold {SUFFICIENT_AUTHORIZED_SENTENCES} sentence sides)")
+    print(
+        f"  sufficient for custom vocabulary engineering: "
+        f"{bench.whole.sufficient_for_custom_vocabulary} "
+        f"(threshold {SUFFICIENT_AUTHORIZED_SENTENCES} sentence sides)"
+    )
     print(f"  sentencepiece {SENTENCEPIECE_VERSION}")
 
     if args.fresh and args.tokenizers.exists():
@@ -173,10 +175,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"  {threads} thread(s): vocabulary {reproducibility.vocabulary_hashes[threads][:24]} "
             f"repeat {reproducibility.repeat_hashes[threads][:24]}"
         )
-    print(f"  repeatable within a thread count: "
-          f"{reproducibility.repeatable_within_thread_count}")
-    print(f"  identical across thread counts:   "
-          f"{reproducibility.identical_across_threads}")
+    print(f"  repeatable within a thread count: {reproducibility.repeatable_within_thread_count}")
+    print(f"  identical across thread counts:   {reproducibility.identical_across_threads}")
     if reproducibility.thread_count_is_the_cause:
         print("  thread count changes the vocabulary; num_threads must be pinned")
     print(

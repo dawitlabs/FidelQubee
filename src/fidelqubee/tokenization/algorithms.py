@@ -155,6 +155,8 @@ def bpe_segment(word: str, table: Sequence[Merge]) -> tuple[str, ...]:
     locally wrong: once rank 3 has merged ``aa``, no later merge can split it,
     even where this particular word wanted the boundary between the two vowels.
     """
+    if not word:
+        return ()
     symbols = _symbolize(word)
     for merge in sorted(table, key=lambda m: m.rank):
         symbols = _apply_merge(symbols, (merge.left, merge.right))

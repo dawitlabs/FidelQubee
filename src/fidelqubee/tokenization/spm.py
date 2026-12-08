@@ -528,9 +528,7 @@ def thread_reproducibility(
         for run, store in ((0, first), (1, second)):
             shutil.rmtree(scratch, ignore_errors=True)
             outcome = train(variant, sentences, manifest, scratch)
-            store[threads] = (
-                outcome.vocabulary_hash or f"infeasible: {outcome.error[:60]}"
-            )
+            store[threads] = outcome.vocabulary_hash or f"infeasible: {outcome.error[:60]}"
             if run == 0:
                 files[threads] = outcome.model_sha256
     shutil.rmtree(scratch, ignore_errors=True)
