@@ -1,0 +1,21 @@
+digraph l {
+  rankdir=LR; bgcolor="transparent"; pad=0.05; nodesep=0.26; ranksep=0.4;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.15,0.09"];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.6, fontname="Noto Sans", fontsize=8];
+
+  x [label="x\n1,024"];
+  w [label="W₀  frozen\n1,024 × 1,024\n1,048,576 parameters", fillcolor="#eceef2", color="#4a5160"];
+  a [label="A  trainable\n1,024 × 8\n8,192 parameters", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  b [label="B  trainable, init 0\n8 × 1,024\n8,192 parameters", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  s [label="scale α/r = 16/8"];
+  add [label="+", shape=circle, width=0.3, fixedsize=true, fillcolor="#ffffff"];
+  y [label="y\n1,024", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+
+  x -> w -> add;
+  x -> a -> b -> s -> add;
+  add -> y;
+  note [label="B starts at zero, so the adapted model\nbegins exactly at the pretrained one",
+        shape=plaintext, fontsize=8.2, fontcolor="#8a919e"];
+  b -> note [style=dotted, color="#d9dce3", arrowhead=none];
+}

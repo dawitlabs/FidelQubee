@@ -1,0 +1,24 @@
+digraph pivot {
+  rankdir=LR; bgcolor="transparent"; pad=0.05; nodesep=0.28; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.15,0.09"];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.65, fontname="Noto Sans", fontsize=8];
+
+  ea [label="English – Amharic\nparallel corpus"];
+  eo [label="English – Afaan Oromoo\nparallel corpus"];
+  join [label="join on the English side\nexact, then near match", fillcolor="#eceef2",
+        color="#4a5160", penwidth=1.2];
+  cand [label="candidate am – om pairs\nEnglish discarded here"];
+  score [label="score each candidate\nIBM Model 1 + length ratio\n+ language identification"];
+  gate [label="pipeline stages 3 – 14\nincluding the governance gate",
+        fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  corp [label="corpus\nam – om pairs"];
+  drop [label="rejected candidates\nwritten with their reason", shape=note, fillcolor="#ffffff",
+        color="#b6bac2", fontsize=8.3];
+
+  ea -> join; eo -> join; join -> cand -> score -> gate -> corp;
+  score -> drop [style=dashed, color="#b6bac2"];
+  note [label="no English text survives\ninto the training data", shape=plaintext,
+        fontsize=8.3, fontcolor="#8a919e", fillcolor="transparent"];
+  cand -> note [style=dotted, color="#d9dce3", arrowhead=none];
+}

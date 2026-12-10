@@ -1,0 +1,39 @@
+digraph t {
+  rankdir=BT; bgcolor="transparent"; pad=0.05; nodesep=0.18; ranksep=0.2;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=8.6, penwidth=0.8, margin="0.13,0.07", width=2.1];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.55];
+
+  subgraph cluster_enc {
+    label="Encoder  ×12"; fontname="Noto Sans"; fontsize=9.5; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded;
+    ein [label="source token ids\namh_Ethi"];
+    eemb [label="embedding  256,206 × 1,024\nscaled by √d_model"];
+    epos [label="sinusoidal positions\nmax 1,024"];
+    esa [label="self-attention, 16 heads\nq_proj  k_proj  v_proj  out_proj", fillcolor="#eceef2"];
+    eln1 [label="layer norm + residual"];
+    eff [label="feed-forward  1,024 → 4,096 → 1,024"];
+    eln2 [label="layer norm + residual"];
+    eout [label="encoder states\nlength × 1,024", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+    ein -> eemb -> epos -> esa -> eln1 -> eff -> eln2 -> eout;
+  }
+  subgraph cluster_dec {
+    label="Decoder  ×12"; fontname="Noto Sans"; fontsize=9.5; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded;
+    din [label="forced first token\ngaz_Latn = 256135", fillcolor="#f6e7c8", color="#8a6d1f"];
+    demb [label="embedding, shared with encoder"];
+    dsa [label="masked self-attention\ncausal mask", fillcolor="#eceef2"];
+    dca [label="cross-attention\nqueries from decoder,\nkeys and values from encoder", fillcolor="#eceef2"];
+    dff [label="feed-forward  1,024 → 4,096 → 1,024"];
+    dln [label="final layer norm"];
+    proj [label="output projection\ntied to the embedding"];
+    sm [label="softmax over 256,206", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+    din -> demb -> dsa -> dca -> dff -> dln -> proj -> sm;
+  }
+  eout -> dca [color="#1f6fb2", penwidth=1.2, constraint=false];
+  lora [label="LoRA  r=8  on q_proj and v_proj\n72 modules, 144 tensors, 1,179,648 trainable",
+        shape=note, fillcolor="#ffffff", color="#c4761a", fontsize=8.3, width=2.6];
+  lora -> esa [style=dashed, color="#c4761a", arrowsize=0.5];
+  lora -> dsa [style=dashed, color="#c4761a", arrowsize=0.5];
+  lora -> dca [style=dashed, color="#c4761a", arrowsize=0.5];
+}

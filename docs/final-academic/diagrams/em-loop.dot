@@ -1,0 +1,19 @@
+digraph em {
+  rankdir=TB; bgcolor="transparent"; pad=0.05; nodesep=0.25; ranksep=0.3;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.15,0.09"];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.65, fontname="Noto Sans", fontsize=8];
+
+  init [label="initialise t(f | e) uniformly\nevery Oromo word equally likely\nfor every Amharic word",
+        fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+  e [label="E step\nfor each sentence pair, compute the\nposterior that f aligns to e,\nnormalised over the sentence"];
+  m [label="M step\nre-estimate t(f | e) from the\nexpected counts collected"];
+  conv [label="converged?", shape=diamond, style="filled", fillcolor="#ffffff",
+        color="#9aa0ad", width=1.3, height=0.75, fontsize=8.5];
+  out [label="translation table t(f | e)\nused as an alignment score,\nnot as a translation system",
+       fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+
+  init -> e -> m -> conv;
+  conv -> e [label="  no", constraint=false];
+  conv -> out [label="  yes"];
+}

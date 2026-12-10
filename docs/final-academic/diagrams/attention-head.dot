@@ -1,0 +1,23 @@
+digraph a {
+  rankdir=LR; bgcolor="transparent"; pad=0.05; nodesep=0.22; ranksep=0.36;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=8.8, penwidth=0.8, margin="0.14,0.08"];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.6, fontname="Noto Sans", fontsize=8];
+
+  x [label="input\nlength × 1,024"];
+  q [label="q_proj\n1,024 × 1,024"];
+  k [label="k_proj"];
+  v [label="v_proj"];
+  split [label="split into 16 heads\nhead dim 64", fillcolor="#eceef2"];
+  score [label="QKᵀ / √64"];
+  mask [label="mask\ncausal in decoder self-attention", fillcolor="#f6e7c8", color="#8a6d1f"];
+  soft [label="softmax over source positions"];
+  weight [label="weighted sum of V"];
+  merge [label="concatenate 16 heads"];
+  o [label="out_proj\n1,024 × 1,024"];
+  y [label="output\nlength × 1,024", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+
+  x -> q; x -> k; x -> v;
+  q -> split; k -> split; v -> split;
+  split -> score -> mask -> soft -> weight -> merge -> o -> y;
+}

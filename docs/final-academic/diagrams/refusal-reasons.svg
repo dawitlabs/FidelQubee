@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="484.392687pt" height="176.77884pt" viewBox="0 0 484.392687 176.77884" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-10T00:44:19.114222</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 176.77884 
+L 484.392687 176.77884 
+L 484.392687 0 
+L 0 0 
+L 0 176.77884 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 121.13375 124.4926 
+L 455.93375 124.4926 
+L 455.93375 21.9286 
+L 121.13375 21.9286 
+L 121.13375 124.4926 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="mdc16d0bf85" d="M 0 0 
+L 0 2.5 
+" style="stroke: #4a5160; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="121.13375" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="121.13375" y="139.0446" transform="rotate(-0 121.13375 139.0446)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="171.103899" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="171.103899" y="139.0446" transform="rotate(-0 171.103899 139.0446)">2000</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="221.074049" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="221.074049" y="139.0446" transform="rotate(-0 221.074049 139.0446)">4000</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="271.044198" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="271.044198" y="139.0446" transform="rotate(-0 271.044198 139.0446)">6000</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="321.014347" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="321.014347" y="139.0446" transform="rotate(-0 321.014347 139.0446)">8000</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="370.984496" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="370.984496" y="139.0446" transform="rotate(-0 370.984496 139.0446)">10000</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#mdc16d0bf85" x="420.954646" y="124.4926" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="420.954646" y="139.0446" transform="rotate(-0 420.954646 139.0446)">12000</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 8.4px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a5160" x="288.53375" y="154.3682" transform="rotate(-0 288.53375 154.3682)">records carrying this disposition</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_8">
+      <defs>
+       <path id="mf9ab061a7a" d="M 0 0 
+L -2.5 0 
+" style="stroke: #4a5160; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#mf9ab061a7a" x="121.13375" y="35.9146" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(29.485 34.7426)">permission unresolved</text>
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(32.535 45.6386)">(two AAU JW datasets)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#mf9ab061a7a" x="121.13375" y="73.2106" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(65.59875 72.0386)">held-out split</text>
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(10.56875 82.9346)">(validation and test records)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mf9ab061a7a" x="121.13375" y="110.5066" style="fill: #4a5160; stroke: #4a5160; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(74.47125 109.3346)">authorized</text>
+      <text style="font-size: 8px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(2.88 120.2306)">(TICO-19 and Wikimedia train)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 121.13375 124.4926 
+L 455.93375 124.4926 
+" style="fill: none; stroke: #d9dce3; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 121.13375 26.5906 
+L 402.240825 26.5906 
+L 402.240825 45.2386 
+L 121.13375 45.2386 
+z
+" clip-path="url(#pc0e0ee9c14)" style="fill: #8a919e"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16181d" x="408.237243" y="39.2514" transform="rotate(-0 408.237243 39.2514)">11,251</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 121.13375 63.8866 
+L 203.784377 63.8866 
+L 203.784377 82.5346 
+L 121.13375 82.5346 
+z
+" clip-path="url(#pc0e0ee9c14)" style="fill: #c4761a"/>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16181d" x="209.780795" y="76.5474" transform="rotate(-0 209.780795 76.5474)">3,308</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 121.13375 101.1826 
+L 146.968317 101.1826 
+L 146.968317 119.8306 
+L 121.13375 119.8306 
+z
+" clip-path="url(#pc0e0ee9c14)" style="fill: #2f8f5b"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16181d" x="152.964735" y="113.8434" transform="rotate(-0 152.964735 113.8434)">1,034</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.6px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(121.13375 161.32084)">These counts are dispositions, not a partition: one record can carry more than one refusal reason,</text>
+    <text style="font-size: 7.6px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; fill: #4a5160" transform="translate(121.13375 171.67204)">so they do not sum to the corpus. Lifting one reason does not clear a record that also carries another.</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 9.4px; font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16181d" x="121.13375" y="12.9286" transform="rotate(-0 121.13375 12.9286)">Why 13,421 of 14,455 corpus records cannot be trained on (measured)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc0e0ee9c14">
+   <rect x="121.13375" y="21.9286" width="334.8" height="102.564"/>
+  </clipPath>
+ </defs>
+</svg>

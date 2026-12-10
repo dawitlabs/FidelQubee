@@ -1,0 +1,26 @@
+digraph bt {
+  rankdir=LR; bgcolor="transparent"; pad=0.05; nodesep=0.3; ranksep=0.42;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.15,0.09"];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.65, fontname="Noto Sans", fontsize=8];
+
+  mono [label="monolingual Afaan Oromoo\nTARGET-side text\n(this project has none)",
+        fillcolor="#f1d9d6", color="#9d3b2f", penwidth=1.1];
+  rev [label="reverse model\ngaz_Latn → amh_Ethi\ntrained on genuine pairs only"];
+  synth [label="synthetic Amharic\nMACHINE OUTPUT\nused as SOURCE side only",
+         fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  mix [label="training mixture\ngenuine pairs + synthetic pairs\nratio registered before the run"];
+  fwd [label="forward model\namh_Ethi → gaz_Latn"];
+  eval [label="evaluation\nFLORES-200 devtest\nhuman references only",
+        fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+
+  mono -> rev [label=" translate"];
+  rev -> synth;
+  synth -> mix; 
+  gen [label="genuine pairs\nfrom the corpus"];
+  gen -> mix;
+  mix -> fwd [label=" train"];
+  fwd -> eval [label=" measure"];
+  synth -> eval [style=dashed, color="#9d3b2f", arrowhead=none,
+                 label="  never", fontcolor="#9d3b2f"];
+}

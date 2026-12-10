@@ -1,0 +1,35 @@
+digraph pair {
+  rankdir=LR; bgcolor="transparent"; splines=spline; pad=0.08; nodesep=0.34; ranksep=0.62;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=10.5, penwidth=0.9, margin="0.16,0.10"];
+  edge [color="#4a5160", fontname="Noto Sans", fontsize=9, penwidth=1.0, arrowsize=0.75];
+
+  subgraph cluster_am {
+    label="Amharic  amh_Ethi"; fontname="Noto Sans"; fontsize=10; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded; penwidth=0.9;
+    am_s [label="ሰላም ነህ?", fontname="Noto Serif Ethiopic", fontsize=13, fillcolor="#ffffff"];
+    am_f [label="Fidel abugida\nU+1200–U+137F\n358 of 384 code points used", fontsize=9];
+    am_s -> am_f [style=dotted, arrowhead=none, color="#b6bac2"];
+  }
+
+  subgraph cluster_om {
+    label="Afaan Oromoo  gaz_Latn"; fontname="Noto Sans"; fontsize=10; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded; penwidth=0.9;
+    om_s [label="Nagaa jirtaa?", fontsize=13, fillcolor="#ffffff"];
+    om_f [label="Qubee Latin orthography\nvowel length and gemination\nare phonemic", fontsize=9];
+    om_s -> om_f [style=dotted, arrowhead=none, color="#b6bac2"];
+  }
+
+  model [label="one bidirectional model\nNLLB-200 encoder–decoder\nconditioned by target language token",
+         fillcolor="#eceef2", color="#4a5160", penwidth=1.3];
+
+  am_s -> model [label="  forced_bos = gaz_Latn (256135)", fontsize=8.5];
+  model -> om_s [label="  amh → gaz", fontsize=8.5];
+  om_s -> model [label="  forced_bos = amh_Ethi (256009)", fontsize=8.5, style=dashed];
+  model -> am_s [label="  gaz → amh", fontsize=8.5, style=dashed];
+
+  pivot [label="English pivot\nnot used at translation time",
+         shape=box, style="rounded,dashed,filled", fillcolor="#ffffff", color="#b6bac2",
+         fontcolor="#8a919e", fontsize=9];
+  model -> pivot [style=dotted, color="#d9dce3", arrowhead=none];
+}

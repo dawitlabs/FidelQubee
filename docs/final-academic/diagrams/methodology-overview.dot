@@ -1,0 +1,38 @@
+digraph method {
+  rankdir=LR; bgcolor="transparent"; pad=0.06; nodesep=0.3; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9.5, penwidth=0.8, margin="0.16,0.10"];
+  edge [color="#4a5160", penwidth=1.0, arrowsize=0.7, fontname="Noto Sans", fontsize=8];
+
+  subgraph cluster_d { label="Data programme"; fontname="Noto Sans"; fontsize=9.5;
+    fontcolor="#43484f"; color="#c9ced8"; style=rounded;
+    acq [label="acquire\nCh 5"]; pipe [label="15-stage pipeline\nCh 6"];
+    mine [label="align and mine\nCh 7"]; synth [label="synthesize\nCh 8"];
+    acq -> pipe; mine -> pipe; synth -> pipe;
+  }
+  subgraph cluster_p { label="Text processing"; fontname="Noto Sans"; fontsize=9.5;
+    fontcolor="#43484f"; color="#c9ced8"; style=rounded;
+    norm [label="normalize\nCh 9"]; tok [label="tokenize\nCh 10"];
+    norm -> tok;
+  }
+  subgraph cluster_m { label="Model"; fontname="Noto Sans"; fontsize=9.5;
+    fontcolor="#43484f"; color="#c9ced8"; style=rounded;
+    sel [label="select\nCh 11"]; arch [label="architecture\nCh 12"];
+    train [label="train\nCh 13"]; infer [label="optimize and decode\nCh 14"];
+    sel -> arch -> train -> infer;
+  }
+  subgraph cluster_e { label="Measurement"; fontname="Noto Sans"; fontsize=9.5;
+    fontcolor="#43484f"; color="#c9ced8"; style=rounded;
+    proto [label="protocol\nCh 15"]; res [label="results\nCh 16"];
+    proto -> res;
+  }
+  gate [label="governance gate\nrefuses unauthorized text", shape=box,
+        style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  bench [label="benchmarks\nreserved before stage 1", shape=box,
+         style="rounded,filled", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+
+  pipe -> norm; tok -> gate -> train; train -> proto;
+  bench -> proto [label=" evaluation only"];
+  bench -> pipe [label=" decontamination", style=dashed];
+  res -> acq [label=" next data stage", style=dashed, constraint=false];
+}

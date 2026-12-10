@@ -1,0 +1,29 @@
+digraph ts {
+  rankdir=TB; bgcolor="transparent"; pad=0.05; nodesep=0.18; ranksep=0.22;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=8.8, penwidth=0.8, margin="0.14,0.08", width=2.7];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.6, fontname="Noto Sans", fontsize=8];
+
+  man [label="training manifest\ncontent hash 4519e101…", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  gate [label="assert_authorized()\nraises before any artifact is written",
+        fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.1];
+  pair [label="authorized pairs  →  directional examples\n1,034 pairs  →  2,068 examples"];
+  split [label="train 1,820  /  development 248"];
+  tok [label="tokenize with language conditioning\ninput_ids start with the source language id\nlabels start with the target language id"];
+  group [label="length-grouped batching\npadded tokens per example 176.1 → 102.0"];
+  fwd [label="forward pass, batch of 4"];
+  loss [label="cross-entropy, ignore_index = -100"];
+  div [label="divide by the accumulation steps\nTransformers 5.26 does NOT do this\nfor this model family",
+       fillcolor="#f1d9d6", color="#9d3b2f", penwidth=1.3];
+  back [label="backward, accumulate gradients"];
+  cond [label="4 micro-batches\naccumulated?", shape=diamond, style=filled, fillcolor="#ffffff",
+        width=1.5, height=0.8, fontsize=8.3];
+  clip [label="clip gradient norm"];
+  step [label="AdamW step, then schedule step"];
+  ckpt [label="every 20 steps: checkpoint + evaluate"];
+
+  man -> gate -> pair -> split -> tok -> group -> fwd -> loss -> div -> back -> cond;
+  cond -> fwd [label="  no", constraint=false];
+  cond -> clip [label="  yes"];
+  clip -> step -> ckpt;
+}

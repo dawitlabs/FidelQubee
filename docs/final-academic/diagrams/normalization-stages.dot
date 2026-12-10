@@ -1,0 +1,33 @@
+digraph norm {
+  rankdir=TB; bgcolor="transparent"; pad=0.05; nodesep=0.2; ranksep=0.26;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=8.8, penwidth=0.8, margin="0.14,0.08", width=2.5];
+  edge [color="#4a5160", penwidth=0.9, arrowsize=0.6];
+
+  subgraph cluster_am {
+    label="Amharic  amh_Ethi"; fontname="Noto Sans"; fontsize=9.5; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded;
+    a0 [label="raw text, preserved"];
+    a1 [label="NFC composition"];
+    a2 [label="remove invisible characters\nzero width, bidi marks"];
+    a3 [label="Ethiopic wordspace U+1361\nconverted to a space, never deleted"];
+    a4 [label="collapse whitespace runs"];
+    a5 [label="fold homophone families\nh, s, glottal, ts  —  OPTIONAL", fillcolor="#f6e7c8", color="#8a6d1f"];
+    a6 [label="fold velar h  ኸ\nOFF by default", fillcolor="#f6e7c8", color="#8a6d1f"];
+    a7 [label="Ge'ez numerals preserved\nnever converted to digits", fillcolor="#eceef2", color="#4a5160"];
+    a0 -> a1 -> a2 -> a3 -> a4 -> a5 -> a6 -> a7;
+  }
+  subgraph cluster_om {
+    label="Afaan Oromoo  gaz_Latn"; fontname="Noto Sans"; fontsize=9.5; fontcolor="#43484f";
+    color="#c9ced8"; style=rounded;
+    o0 [label="raw text, preserved"];
+    o1 [label="NFC composition"];
+    o2 [label="remove invisible characters"];
+    o3 [label="7 apostrophe variants  →  U+0027\nthe hudhaa is a consonant"];
+    o4 [label="collapse whitespace runs"];
+    o5 [label="lowercase  —  OPTIONAL", fillcolor="#f6e7c8", color="#8a6d1f"];
+    o6 [label="letter doubling PRESERVED\nasserted by property test",
+        fillcolor="#f1d9d6", color="#9d3b2f", penwidth=1.2];
+    o0 -> o1 -> o2 -> o3 -> o4 -> o5 -> o6;
+  }
+}
