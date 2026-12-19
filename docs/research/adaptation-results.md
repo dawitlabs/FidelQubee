@@ -21,13 +21,13 @@ Every number here carries the command that produced it in
 | trainable | 1,179,648 of 616,253,440 parameters, **0.191423%** |
 | adapted modules | 72: 24 encoder self, 24 decoder self, 24 decoder cross |
 | training examples | 1,820 directional, 910 pairs, `tico19` and `opus_wikimedia` training splits only |
-| optimizer steps | **39**, effective batch 16, **0.3516 epochs** |
+| optimizer steps | **40**, effective batch 16, **0.3516 epochs** |
 | wall clock | 3,673 s on 4 CPU cores, no GPU |
 | selected | `checkpoint-40`, by development score only |
 
 The registered experiment is 3 epochs, 113 steps per epoch. **It was not run.**
 This is the 1-epoch-budget pilot reduced further to fit the evening's CPU, and
-it saw 624 of the 1,820 training examples once. Nothing below should be read as
+it saw 640 of the 1,820 training examples once. Nothing below should be read as
 the registered experiment's result.
 
 ## The paired comparison
@@ -83,11 +83,11 @@ the first round where the prohibition had something to prevent.
 Stated so that the negative result is not mistaken for evidence that LoRA
 adaptation cannot work on this pair.
 
-- **0.3516 epochs.** The model saw 624 of 1,820 training examples, once.
+- **0.3516 epochs.** The model saw 640 of 1,820 training examples, once.
 - **1,820 directional examples** is a very small adaptation corpus, from two
   datasets, one of them a single domain (`tico19`, health).
 - **0.19% of parameters trainable**, and `lora_B` starts at zero, so the model
-  begins exactly at the pretrained checkpoint and has 39 steps to move.
+  begins exactly at the pretrained checkpoint and has 40 steps to move.
 - **One seed.** The registration records this limitation; variance across seeds
   was not measured, so a difference of a point or two could not have been
   attributed to adaptation even if one had appeared.
@@ -97,7 +97,7 @@ adaptation cannot work on this pair.
 The loss behaved correctly throughout: 3.0216 at step 5 and 3.208 as the final
 training average, against a measured pretrained teacher-forced cross-entropy of
 3.3434 to 4.1253 on the same corpus. Evaluation loss fell from 3.0248 to 3.0160.
-The model was learning something; 39 steps of it is not visible in chrF++.
+The model was learning something; 40 steps of it is not visible in chrF++.
 
 ## Error analysis
 
@@ -133,7 +133,7 @@ evaluation.
   not run; no GPU was available and none was purchased.
 - That mBART-50 adaptation would do better or worse. Its weights were never
   downloaded; see [`mbart-adaptation-results.md`](mbart-adaptation-results.md).
-- That the adapter is fit for any use. It is a 39-step pilot artifact, not
+- That the adapter is fit for any use. It is a 40-step pilot artifact, not
   published, and its base checkpoint is CC-BY-NC-4.0.
 - Anything about the 972 uninspected devtest examples per direction. They remain
   registered and unevaluated.
