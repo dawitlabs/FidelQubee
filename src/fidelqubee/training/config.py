@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -185,3 +186,32 @@ class ExperimentConfig:
                 f"describes ({config.content_hash()}); the file was edited by hand"
             )
         return config
+
+
+def optimizer_steps(config: ExperimentConfig, train_examples: int) -> int:
+    """How many optimizer steps one run will take, by the trainer's own arithmetic.
+
+    The epoch product is rounded **up**, because the Trainer computes
+    ``max_steps = ceil(num_train_epochs * updates_per_epoch)`` and this function
+    claims to predict it. Truncating instead is short by one step for every
+    fractional epoch budget, and Round 06's pilot is exactly that case: 113
+    updates per epoch at 0.35 epochs is 39.55, so the Trainer ran **40** steps,
+    wrote ``checkpoint-40`` and recorded 0.3516 epochs (160 of 455 micro-batches)
+    while this projection said 39. The number is the base for ``warmup_steps``,
+    so a projection that disagrees with the run moves the schedule as well as
+    the report; it also reached the round report, where 39 was printed for a run
+    whose own checkpoint names said 40.
+
+    It lives here rather than in :mod:`fidelqubee.training.loop`, which consumes
+    it, because it is arithmetic over a configuration and needs nothing from
+    torch. Behind ``loop``'s imports the gate over it could only be skipped on
+    the environment ``make install`` produces, and a gate that skips is the
+    thing ``docs/gotchas.md`` warns about wearing a green tick.
+    """
+    per_epoch = max(
+        1,
+        math.ceil(train_examples / (config.per_device_train_batch_size))
+        // config.gradient_accumulation_steps
+        or 1,
+    )
+    return max(1, math.ceil(per_epoch * config.epochs))
