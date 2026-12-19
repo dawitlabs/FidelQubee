@@ -130,6 +130,18 @@ difference distribution as a 95% confidence interval.
 @@eq bootstrap
 $$\mathrm{CI}_{95} = \left[ \Delta^{(25)}, \; \Delta^{(975)} \right], \qquad \Delta^{(b)} = \mathrm{score}_{B}\!\left(S^{(b)}\right) - \mathrm{score}_{A}\!\left(S^{(b)}\right)$$
 
+### Pairing is by example identifier
+
+Both procedures are positional: they pair the $i$-th output of each system with the $i$-th
+reference, and a sentence paired with the wrong reference is indistinguishable, to the
+arithmetic, from a worse translation. The pairing is therefore done before either runs, by
+example identifier. The comparison uses only identifiers present in both systems' prediction
+files and inside the registered benchmark view; identifiers in one file only are listed and
+mark the run `PARTIAL`; and the run stops if the two alignments produce different references.
+The Round 06 review found that the first of these rules had not held: a pair of files with
+different identifiers ended the run in an error instead of a `PARTIAL` result. It did not
+affect the registered comparison, whose two files held the same 40 identifiers.
+
 ### Approximate randomization
 
 Under the null hypothesis that the two systems are equivalent, swapping one system's output
@@ -150,8 +162,10 @@ $$p \approx \frac{1 + \#\{ |\Delta^{(r)}| \geq |\Delta_{\mathrm{obs}}| \}}{1 + R
 Both limits are properties of the sample, not of the systems, and both are stated next to
 every result.
 
-- With 40 examples per direction, approximate randomization cannot produce a p-value below
-  $2^{-40}$, because there are only that many distinct assignments.
+- Approximate randomization cannot produce a p-value below $1/(1+R)$. With $R = 1{,}000$
+  trials that floor is about 0.001, and it is the one that binds: the $2^{-40}$ limit set by
+  40 examples' distinct assignments applies only to an exact test that enumerates them all,
+  which this one does not. On three examples the sample is the limit instead, $2^{-3}$.
 - The paired bootstrap cannot resolve differences below roughly **half a chrF++ point** at
   this sample size. A measured difference of 0.24 is inside the noise by construction.
 
