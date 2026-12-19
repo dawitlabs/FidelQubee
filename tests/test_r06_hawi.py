@@ -65,6 +65,15 @@ def test_a_pair_outside_the_authorized_manifest_is_refused() -> None:
         assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
 
 
+def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
+    authorized_records = records(2)
+    manifest = manifest_for(authorized_records)
+    examples = build_examples(authorized_records)
+
+    with pytest.raises(UnauthorizedTrainingDataError, match="have no corpus record"):
+        assert_examples_authorized(examples, {}, manifest, purpose="round-06 hawi trace")
+
+
 def test_one_authorized_pair_becomes_two_directional_examples() -> None:
     examples = build_examples(records(1))
 
