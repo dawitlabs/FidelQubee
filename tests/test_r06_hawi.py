@@ -149,6 +149,17 @@ def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
         assert_examples_authorized(examples, {}, manifest, purpose="round-06 hawi trace")
 
 
+def test_reversed_examples_never_cross_the_pair_split_boundary() -> None:
+    examples = build_examples(records(50))
+    train, development = split_by_pair(examples, development_fraction=0.2, seed=7)
+
+    assert reverse_leakage(train, development) == ()
+    for portion in (train, development):
+        for pair in pair_ids(portion):
+            directions = [example.direction.name for example in portion if example.pair_id == pair]
+            assert len(directions) == 2
+
+
 def test_one_authorized_pair_becomes_two_directional_examples() -> None:
     examples = build_examples(records(1))
 
