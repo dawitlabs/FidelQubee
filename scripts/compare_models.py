@@ -132,9 +132,18 @@ def main(  # noqa: PLR0915 - one comparison, written in the order it has to
         print("blocked: the two prediction files share no example identifier")
         return BLOCKED
 
+    # Both files are restricted to the shared ids *before* alignment. align()
+    # rightly rejects a prediction with no example in the benchmark it is given,
+    # so handing it a whole file that holds ids outside the intersection would
+    # end the run before the ids present in only one file could be reported.
     scored = subset(benchmark, {key: baseline_predictions[key] for key in shared})
-    baseline_hypotheses, references = align(scored, baseline_predictions)
-    candidate_hypotheses, candidate_references = align(scored, candidate_predictions)
+    compared = {example.example_id for example in scored.examples}
+    baseline_hypotheses, references = align(
+        scored, {key: baseline_predictions[key] for key in compared}
+    )
+    candidate_hypotheses, candidate_references = align(
+        scored, {key: candidate_predictions[key] for key in compared}
+    )
     if references != candidate_references:
         print("blocked: the two alignments produced different references")
         return BLOCKED
