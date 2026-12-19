@@ -15,8 +15,9 @@ from fidelqubee.governance.training_manifest import (
     UnauthorizedTrainingDataError,
 )
 from fidelqubee.collection.schema import ParallelRecord, Split
+from fidelqubee.inference.session import AMH_TO_GAZ, GAZ_TO_AMH
 from fidelqubee.training.authorization import assert_examples_authorized
-from fidelqubee.training.examples import build_examples
+from fidelqubee.training.examples import build_examples, direction_counts, pair_ids
 from tests.factories import build_record
 
 
@@ -62,3 +63,11 @@ def test_a_pair_outside_the_authorized_manifest_is_refused() -> None:
 
     with pytest.raises(UnauthorizedTrainingDataError, match="outside the authorized"):
         assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
+
+
+def test_one_authorized_pair_becomes_two_directional_examples() -> None:
+    examples = build_examples(records(1))
+
+    assert len(examples) == 2
+    assert len(pair_ids(examples)) == 1
+    assert direction_counts(examples) == {AMH_TO_GAZ.name: 1, GAZ_TO_AMH.name: 1}
