@@ -198,14 +198,6 @@ def _payload(tmp_path: Path) -> dict[str, object]:
     return dict(json.loads(written.read_text(encoding="utf-8")))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=BenchmarkError,
-    reason=(
-        "compare_models aligns each full prediction file against the shared subset, so "
-        "align() rejects the first id outside the intersection before coverage is written"
-    ),
-)
 def test_mismatched_example_ids_are_compared_on_the_intersection_and_reported(
     tmp_path: Path,
 ) -> None:
