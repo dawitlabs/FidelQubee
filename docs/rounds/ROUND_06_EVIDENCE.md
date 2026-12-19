@@ -264,9 +264,15 @@ micro-batch size and accumulation steps changes.
 
 | batch x accumulation | logged `train_loss` | ratio to 1 |
 |---|---|---|
-| 8 x 1 | 3.7421 | 1.00 |
-| 4 x 2 | 7.6645 | 2.05 |
-| 2 x 4 | 16.0362 | 4.29 |
+| 8 x 1 | 3.7421 | 1.0000 |
+| 4 x 2 | 7.6645 | 2.0482 |
+| 2 x 4 | 16.0362 | 4.2853 |
+| 1 x 8 | 31.5891 | 8.4415 |
+
+The fourth row was in `artifacts/round06/loss-accounting.json` and in
+`docs/charts/round-06/statistics.json` from the start and was missing from this
+table, which then said "all four" over three rows. It is the strongest row in
+the grid and the reason the largest deviation from flat is reported as +7.4415.
 
 `model_accepts_loss_kwargs` was `True` in all four. The loss tracks the
 accumulation factor, so the normalization by `num_items_in_batch` is applied
@@ -308,6 +314,42 @@ for most of the run.
 That is the most plausible reading of a loss that rises while the learning rate
 falls, and it is why the pilot was stopped rather than left to finish.
 
+## The corrected pilot
+
+Measured by commands 7c, 7e and 7f. Its values are recorded in
+`docs/research/adaptation-results.md` and in `ROUND_06_REPORT.md`; the tracked
+machine-readable copy of the development scores and the selected step is
+`docs/charts/round-06/statistics.json`. This document does not re-transcribe the
+paired comparison, which lives in `artifacts/round06/comparison.*.json` and is
+reported in full in the results narrative.
+
+| Quantity | Value | Source |
+|---|---|---|
+| optimizer steps | **40** | `checkpoint-40`, the evaluation at step 40, and 0.3516 epochs, which is 160 of 455 micro-batches |
+| epochs | 0.3516 | run record |
+| checkpoints | `checkpoint-20`, `checkpoint-40` | `save_steps` 20 |
+| `eval_loss` | 3.0248 at step 20, 3.0160 at step 40 | run record |
+| selected candidate | `checkpoint-40` | `statistics.json`, `selected_step: 40` |
+| training examples a gradient was computed on | 640 | 40 steps x 16 effective batch |
+
+**Three bullets in the closing section used to deny this run.** Until this
+review it still read "the pilot was stopped before its first checkpoint, so no
+adapted checkpoint exists", "no paired statistical comparison" and "no model
+selection" -- written while run 7 was the only pilot, and not revised when run
+7c completed, was selected from and was compared. The command table above
+records 7c, 7e and 7f at exit 0. An evidence file that contradicts its own table
+is worse than one that is merely incomplete, because each half looks sourced.
+
+**The step count was wrong in the other direction.** Every document in the
+project said 39 optimizer steps, which was
+`fidelqubee.training.config.optimizer_steps` truncating the epoch product where
+the Trainer rounds it up. 113 updates per epoch at 0.35 epochs is 39.55; the
+Trainer ran 40. Nothing measured changes, because the step count was never
+measured: `warmup_steps` is `round(0.06 x steps)` and is 2 under either
+projection. `tests/test_r06_chala.py` pins the projection against the Trainer's
+arithmetic, with the registered configuration -- 342 steps at a whole 3.0
+epochs, where truncation and ceiling agree -- as its control.
+
 ## mBART-50
 
 Measured by command 8, `artifacts/round06/mbart50-assessment.json`. Full
@@ -341,6 +383,12 @@ Measured by command 9, `artifacts/round06/remote-package/`.
 | `remote_train.py` in the package | byte-identical to `scripts/remote_train.py` |
 | uploaded anywhere | **no** |
 | executed on a GPU | **no** |
+
+The gate itself is `fidelqubee.governance.transfer`, and
+`tests/test_r06_chala.py` drives the export script's refusal end to end on a
+corpus of `aau_jw_bible` records: exit 1, the dataset and its permission named,
+and the output directory never created. Round 06 reported this check as held on
+a branch no test had entered.
 
 Registry-wide `dataset_redistribution`, measured: permitted for `tico19`;
 conditional for `flores200` and `opus_wikimedia`; prohibited for
@@ -416,11 +464,6 @@ Unchanged and still blocking.
 
 Stated so that absence is not read as a null result.
 
-- **No adapted-model benchmark score.** The pilot was stopped before its first
-  checkpoint, so no adapted checkpoint exists and
-  `artifacts/round06/comparison.*.json` was not produced.
-- **No paired statistical comparison.** It needs two prediction sets.
-- **No model selection.** It needs at least one adapted checkpoint.
 - **No remote run.** The package was built and not executed.
 - **No mBART-50 training.** By the documented blocker.
 - **No hyperparameter sweep.** One registered point.
