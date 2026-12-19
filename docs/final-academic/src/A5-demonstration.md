@@ -11,7 +11,7 @@ statement of whether it can be demonstrated fully, partially, or not at all.
 |---|---|---|
 | 1. Data collection and preprocessing pipeline | **Full** | The fifteen-stage pipeline, the quality report, the authorization gate refusing |
 | 2. Subword tokenization in action | **Full** | `fq inspect` on real sentences in both scripts |
-| 3. Training logs and visualization | **Partial** | TensorBoard on a real 39-step run; the registered 3-epoch run was never executed |
+| 3. Training logs and visualization | **Partial** | TensorBoard on a real 40-step run; the registered 3-epoch run was never executed |
 | 4. Model architecture explanation | **Full** | `fq metadata`, the parameter counts, the adapter placement |
 | 5. Evaluation metrics and comparison | **Partial** | Real paired comparison with intervals, on 40 of 1,012 rows |
 | 6. Live translation application | **Partial** | The command-line application; the browser interface does not exist |
@@ -104,7 +104,7 @@ on model training. It is a permissions problem, not a crawling problem.
 
 ## Things not to say
 
-- Do not call the 39-step pilot "the trained model". It is a pilot artifact.
+- Do not call the 40-step pilot "the trained model". It is a pilot artifact.
 - Do not present the development-set improvement as a result. The held-out comparison
   reversed its sign in one direction, and that is the honest number.
 - Do not describe the million-scale stages as completed. One stage is acquired.
