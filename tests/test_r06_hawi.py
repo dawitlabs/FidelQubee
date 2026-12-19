@@ -22,8 +22,8 @@ from fidelqubee.training.authorization import (
     assert_disjoint_from_benchmark,
     assert_examples_authorized,
 )
-from fidelqubee.tokenization.pretrained import NLLB_DIR
-from fidelqubee.training.encoding import by_direction
+from fidelqubee.tokenization.pretrained import NLLB_DIR, load_nllb
+from fidelqubee.training.encoding import by_direction, encode
 from fidelqubee.training.examples import (
     build_examples,
     clean_target,
@@ -38,6 +38,11 @@ from tests.factories import build_record
 
 AMHARIC_TEXT = "ይህ የአማርኛ ዓረፍተ ነገር ነው"
 OROMO_TEXT = "Kun hima afaan Oromoo ti"
+
+needs_tokenizer = pytest.mark.skipif(
+    not (NLLB_DIR / "tokenizer.json").exists(),
+    reason=f"{NLLB_DIR}/tokenizer.json not acquired; tokenizer artifacts are never committed",
+)
 
 
 def records(count: int) -> list[ParallelRecord]:
@@ -180,6 +185,24 @@ def test_source_preparation_and_target_cleaning_keep_distinct_roles() -> None:
     assert forward.source != forward.raw_source
     assert forward.target == forward.raw_target
     assert clean_target(f"ba{chr(0x200B)}'uu  nagaa") == "ba'uu nagaa"
+
+
+@needs_tokenizer
+def test_encoding_preserves_source_and_target_language_conditioning() -> None:
+    tokenizer, _ = load_nllb()
+    encoded = encode(
+        build_examples(records(2)),
+        tokenizer,
+        max_source_tokens=64,
+        max_target_tokens=64,
+    )
+
+    forward = [item for item in encoded if item.direction_name == AMH_TO_GAZ.name]
+    backward = [item for item in encoded if item.direction_name == GAZ_TO_AMH.name]
+    assert all(item.input_ids[0] == item.source_language_id for item in forward)
+    assert all(item.labels[0] == item.target_language_id for item in forward)
+    assert all(item.input_ids[0] == item.source_language_id for item in backward)
+    assert all(item.labels[0] == item.target_language_id for item in backward)
 
 
 def test_generation_groups_examples_by_direction() -> None:
