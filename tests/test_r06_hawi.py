@@ -125,6 +125,14 @@ def test_a_held_out_record_is_not_authorized_for_training() -> None:
     assert manifest.refusal_totals()["held_out_split"] == 2
 
 
+def test_a_training_sentence_shared_with_a_reserved_benchmark_is_refused() -> None:
+    examples = build_examples(records(2))
+    reserved = (examples[0].raw_target,)
+
+    with pytest.raises(UnauthorizedTrainingDataError, match="reserved benchmark"):
+        assert_disjoint_from_benchmark(examples, reserved, purpose="round-06 hawi trace")
+
+
 def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
     authorized_records = records(2)
     manifest = manifest_for(authorized_records)
