@@ -87,7 +87,7 @@ the rest of the report expands; it is deliberately placed before the table of co
 | Model selection across four architectures | **Complete** | `docs/research/model-landscape.md`, ADR-002 |
 | Evaluation harness and metric signatures | **Complete** | `docs/methodology/evaluation-protocol.md` |
 | Baseline measurement B0 | **Partial** | 40 of 1,012 devtest rows, 3.95% |
-| Parameter-efficient adaptation, pilot run | **Complete, negative** | 39 optimizer steps, no significant change |
+| Parameter-efficient adaptation, pilot run | **Complete, negative** | 40 optimizer steps, no significant change |
 | Full-scale training at 100K pairs and above | **Not started** | requires GPU, Chapter 13 |
 | Back-translation and synthetic data | **Specified, not executed** | Chapter 8 |
 | Web application | **Specified, not built** | Chapter 18; `app/` is empty |

@@ -103,7 +103,7 @@ train at all.
 ### The schedule
 
 The learning rate warms up and then decays linearly. The executed run's measured values were
-**9.474e-05 at step 5**, decaying to **2.632e-06 at step 39**, read from the training log.
+**9.474e-05 at step 5**, decaying to **2.632e-06 at step 40**, read from the training log.
 Both are reported as measured rather than as configuration, because the project's gotchas
 document records that a hand-edited learning rate cannot be presented as the registered one.
 
@@ -118,14 +118,27 @@ document records that a hand-edited learning rate cannot be presented as the reg
 | Batch x accumulation | 8 x 2 | 4 x 4 |
 | Effective batch | 16 | 16 |
 | Epochs | 3.0 | **0.3516** |
-| Optimizer steps | 339 | **39** |
+| Optimizer steps | 342 | **40** |
 | Evaluation interval | per epoch | every 20 steps |
 | Maximum sequence length | 256 tokens | same; 0 sequences truncated |
 | Seeds | 1 | 1 |
 
 **The registered three-epoch experiment was never run.** No GPU was available and none was
-purchased. What ran is a pilot reduced to fit an evening of CPU time, and it saw 624 of its
+purchased. What ran is a pilot reduced to fit an evening of CPU time, and it saw 640 of its
 1,820 training examples once. Every result in Chapter 16 carries that qualification.
+
+**Both step counts in that table were corrected after Round 06.** They read 339 and 39, and
+both came from the project's own `optimizer_steps`, which truncated the product of the epoch
+budget and the updates per epoch where the Trainer rounds it up. For the pilot's fractional
+budget that is short by one: 113 updates per epoch at 0.35 epochs is 39.55, so the Trainer ran
+40, and the run's own artifacts said so throughout -- `checkpoint-40`, an evaluation at step
+40, and 0.3516 epochs, which is 160 of 455 micro-batches and is not 39 steps at accumulation
+4. The registered figure was computed by hand from the effective batch instead, dropping the
+228th micro-batch of four examples, which still forms a 114th optimizer step. **No measured
+value changed.** The step count was never a measurement, and the warmup length it feeds is 2
+steps under either arithmetic, so nothing that ran would have run differently. The projection
+is now pinned against the Trainer's own formula by a test, with the registered configuration
+-- where truncation and ceiling agree -- as its control.
 
 ## The defect in the training library
 
@@ -254,12 +267,12 @@ training job would be configured with.
 | Quantity | Value |
 |---|---|
 | Status | COMPLETED |
-| Optimizer steps | 39 |
+| Optimizer steps | 40 |
 | Epochs | 0.3516 |
 | Wall clock | 3,673 s on 4 CPU cores |
 | Final `train_loss` | 3.208 |
 | `eval_loss` | 3.0248 at step 20, 3.0160 at step 40 |
-| Learning rate | 9.474e-05 at step 5 to 2.632e-06 at step 39 |
+| Learning rate | 9.474e-05 at step 5 to 2.632e-06 at step 40 |
 | Checkpoints | `checkpoint-20`, `checkpoint-40` |
 | TensorBoard logs | `experiments/round06-nllb-lora-r8-pilot-b/logs`, 2 event files |
 | Adapter tensors receiving a gradient | 144 of 144 |
@@ -273,7 +286,7 @@ similar in a loss curve and would invalidate every claim about parameter efficie
 
 The loss behaved correctly: 3.0216 at step 5 against a measured pretrained cross-entropy of
 3.34 to 4.13 on the same corpus, and evaluation loss fell from 3.0248 to 3.0160. **The model
-was learning something.** Chapter 16 reports that 39 steps of it is not visible in chrF++.
+was learning something.** Chapter 16 reports that 40 steps of it is not visible in chrF++.
 
 ## Checkpointing and selection
 

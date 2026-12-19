@@ -40,7 +40,7 @@ contain zero, and it says so.
 The pretrained model, untouched, gets chrF++ 29.89 and 22.73 in the two directions. After
 adaptation it gets 30.14 and 22.66. The differences are +0.24 and -0.07, and the statistics
 say both are indistinguishable from zero. The adaptation did not help, and the reason is not
-mysterious: it trained for 39 steps on 1,820 examples, which is about a third of one pass
+mysterious: it trained for 40 steps on 1,820 examples, which is about a third of one pass
 over a very small dataset.
 
 ## The three things that went wrong, and what they taught
