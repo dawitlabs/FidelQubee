@@ -136,8 +136,16 @@ def main(  # noqa: PLR0915 - one comparison, written in the order it has to
     # rightly rejects a prediction with no example in the benchmark it is given,
     # so handing it a whole file that holds ids outside the intersection would
     # end the run before the ids present in only one file could be reported.
-    scored = subset(benchmark, {key: baseline_predictions[key] for key in shared})
-    compared = {example.example_id for example in scored.examples}
+    try:
+        scored = subset(benchmark, {key: baseline_predictions[key] for key in shared})
+    except BenchmarkError:
+        print(
+            f"blocked: none of the {len(shared)} shared example ids is in this benchmark view "
+            f"({args.split}, offset {args.offset}, limit {args.limit})"
+        )
+        return BLOCKED
+    # The ids actually compared: shared by both files *and* inside the view.
+    compared = [example.example_id for example in scored.examples]
     baseline_hypotheses, references = align(
         scored, {key: baseline_predictions[key] for key in compared}
     )
@@ -228,21 +236,21 @@ def main(  # noqa: PLR0915 - one comparison, written in the order it has to
         "direction": direction.name,
         "benchmark": scored.describe(),
         "coverage": {
-            "examples_compared": len(shared),
+            "examples_compared": len(compared),
             "examples_in_split": len(
                 load_benchmark(args.benchmark, direction=direction, split=args.split).examples
             ),
             "examples_in_this_benchmark_view": len(benchmark.examples),
             "limit": args.limit,
             "offset": args.offset,
-            "complete": len(shared) == len(benchmark.examples),
-            "status": "complete" if len(shared) == len(benchmark.examples) else "PARTIAL",
+            "complete": len(compared) == len(benchmark.examples),
+            "status": "complete" if len(compared) == len(benchmark.examples) else "PARTIAL",
             "selection_procedure": (
                 "the first N example ids of the official split in sorted order, which is the "
                 "subset Round 05 scored; the two systems are compared on exactly the ids "
-                "present in both prediction files"
+                "present in both prediction files and inside this view"
             ),
-            "example_ids": shared,
+            "example_ids": compared,
             "only_in_baseline": only_baseline,
             "only_in_candidate": only_candidate,
         },
@@ -276,7 +284,7 @@ def main(  # noqa: PLR0915 - one comparison, written in the order it has to
     out = args.out / f"{stem}.json"
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"direction: {direction.name}  examples compared: {len(shared)}")
+    print(f"direction: {direction.name}  examples compared: {len(compared)}")
     for result in tested:
         print(
             f"  {result.metric:7} {args.label_baseline} {result.baseline_score:8.4f} -> "
