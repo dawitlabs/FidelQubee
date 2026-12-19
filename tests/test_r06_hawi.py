@@ -17,13 +17,17 @@ from fidelqubee.governance.training_manifest import (
     UnauthorizedTrainingDataError,
 )
 from fidelqubee.collection.schema import ParallelRecord, Split
-from fidelqubee.inference.session import AMH_TO_GAZ, GAZ_TO_AMH
+from fidelqubee.inference.session import AMH_TO_GAZ, CONSERVATIVE, GAZ_TO_AMH
 from fidelqubee.training.authorization import (
     assert_disjoint_from_benchmark,
     assert_examples_authorized,
 )
+from fidelqubee.tokenization.pretrained import NLLB_DIR
+from fidelqubee.training.encoding import by_direction
 from fidelqubee.training.examples import (
     build_examples,
+    clean_target,
+    content_hash,
     direction_counts,
     pair_ids,
     reverse_leakage,
@@ -155,6 +159,35 @@ def test_pair_split_is_stable_across_example_order() -> None:
     reversed_order = split_by_pair(tuple(reversed(examples)), development_fraction=0.2, seed=11)
 
     assert pair_ids(first[1]) == pair_ids(reversed_order[1])
+
+
+def test_example_content_hash_is_order_invariant() -> None:
+    examples = build_examples(records(4))
+
+    assert content_hash(examples) == content_hash(tuple(reversed(examples)))
+
+
+def test_source_preparation_and_target_cleaning_keep_distinct_roles() -> None:
+    record = build_record(
+        f"\u1240{chr(0x200B)}\u1275  \u1290\u12cd",
+        "ba\u2019uu",
+        dataset="tico19",
+        split=Split.TRAIN,
+    )
+    examples = build_examples([record], preparation=CONSERVATIVE)
+    forward = next(example for example in examples if example.direction.name == AMH_TO_GAZ.name)
+
+    assert forward.source != forward.raw_source
+    assert forward.target == forward.raw_target
+    assert clean_target(f"ba{chr(0x200B)}'uu  nagaa") == "ba'uu nagaa"
+
+
+def test_generation_groups_examples_by_direction() -> None:
+    examples = build_examples(records(3))
+    groups = by_direction(examples)
+
+    assert [direction.name for direction, _ in groups] == [AMH_TO_GAZ.name, GAZ_TO_AMH.name]
+    assert all(len(group) == 3 for _, group in groups)
 
 
 def test_reversed_examples_never_cross_the_pair_split_boundary() -> None:
