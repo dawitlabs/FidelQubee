@@ -448,6 +448,73 @@ A filtered run now also requires an explicit `--out`: two `--only` runs while
 iterating here replaced the round-03 record's 16 results with 2, and the file
 still looked like a campaign.
 
+## The corrected pilot, selection and paired comparison
+
+Commands 7c, 7e and 7f. **Transcribed, not re-measured**: the values below are
+copied from [`ROUND_06_REPORT.md`](ROUND_06_REPORT.md), whose source artifacts
+(`experiments/round06-nllb-lora-r8-pilot-b/`, `artifacts/round06/predictions/`,
+`artifacts/round06/comparison.*.json`) are untracked. Until now this file listed
+the commands and their exit codes but none of their results, and its "not
+measured" list still said none of them had happened.
+
+### Model selection, development only
+
+32 sentences per direction, greedy, balanced on the weaker direction with a 0.5
+regression tolerance. The final test played no part.
+
+| Candidate | amh->gaz | gaz->amh | balanced |
+|---|---|---|---|
+| pretrained | 34.4293 | 23.1504 | 23.1504 |
+| `checkpoint-20` | 34.6633 | 23.2017 | 23.2017 |
+| **`checkpoint-40`** | 34.6633 | 23.2067 | **23.2067** |
+
+The pretrained row equals the measured development reference above and
+`docs/charts/round-06/statistics.json`; the `checkpoint-40` row equals the
+`adapted` block of the same statistics file.
+
+### Paired comparison, devtest
+
+40 FLORES-200 devtest sentences per direction, beam 2, 1,000 bootstrap
+resamples, p by approximate randomization over 1,000 trials, compared on the
+example ids present in both prediction files.
+
+| Direction | Metric | Pretrained | Adapted | Difference | 95% CI | p |
+|---|---|---|---|---|---|---|
+| amh->gaz | **chrF++** | 29.8940 | 30.1369 | **+0.2429** | [-0.3566, +0.9057] | 0.458 |
+| amh->gaz | BLEU | 3.1889 | 3.2082 | +0.0193 | [-0.0237, +0.1092] | 0.584 |
+| amh->gaz | chrF | 35.4170 | 35.7118 | +0.2948 | [-0.4119, +1.0728] | 0.448 |
+| gaz->amh | **chrF++** | 22.7260 | 22.6607 | **-0.0652** | [-0.4564, +0.2635] | 0.786 |
+| gaz->amh | BLEU | 4.4187 | 4.4099 | -0.0088 | [-0.1242, +0.0208] | 0.636 |
+| gaz->amh | chrF | 25.0932 | 25.0381 | -0.0551 | [-0.4629, +0.2739] | 0.826 |
+
+Checked by `tests/test_r06_wubgzer.py`, which cannot see the artifacts but holds
+what can be held without them: this table, the report's, the one in
+`docs/research/adaptation-results.md`, chapter 16's and the figure data in
+`docs/final-academic/make_figures.py` are identical; every difference equals
+adapted minus pretrained to rounding (gaz->amh chrF++ is the one row where the
+two rounded scores subtract to -0.0653, one unit off, as expected when each
+value is rounded on its own); every interval contains its point estimate and
+zero; and the quoted p range is the table's minimum and maximum.
+
+### Open discrepancy: 39 or 40 optimizer steps
+
+**Asserted, from arithmetic over reported values; not resolved, because the
+event files are not on the machine this was reviewed on.** The report gives
+the corrected pilot as **39** optimizer steps and the research note as 624 of
+1,820 examples seen, but also:
+
+| Reported value | Implies |
+|---|---|
+| epochs 0.3516 | 0.3516 x 1,820 / 16 = **40.0** steps; 39 steps would be 0.3429 epochs |
+| a checkpoint named `checkpoint-40` | Transformers names a checkpoint by `global_step`, so step 40 was reached |
+| `eval_loss` at step 40 | the same |
+| configuration: 0.35 epochs, 455 micro-batches of 4, accumulation 4 | 113 updates per epoch, ceil(0.35 x 113) = **40** planned steps |
+
+Every independent value says 40 steps and 640 examples. "39" and "624" should be
+checked against `trainer_state.json` in `checkpoint-40` before the final report
+is printed again; if they are 40 and 640, the correction runs through the
+report, `adaptation-results.md`, chapters 16, 20 and 21 and the defense guides.
+
 ## Human validation
 
 Unchanged and still blocking.
@@ -464,6 +531,17 @@ Unchanged and still blocking.
 
 Stated so that absence is not read as a null result.
 
+This list was first written when run 7 had been stopped and run 7c had not yet
+started. Three items it then carried -- no adapted-model score, no paired
+comparison, no model selection -- stopped being true when 7c, 7e and 7f ran,
+and are removed; their results are in
+[The corrected pilot, selection and paired comparison](#the-corrected-pilot-selection-and-paired-comparison).
+What remains unmeasured:
+
+- **No adapted-model score on the full devtest split.** 40 of 1,012 examples per
+  direction were compared; the other 972 are registered and unevaluated.
+- **No seed variance.** One seed, so no difference can be separated from
+  run-to-run variation.
 - **No remote run.** The package was built and not executed.
 - **No mBART-50 training.** By the documented blocker.
 - **No hyperparameter sweep.** One registered point.

@@ -72,8 +72,8 @@ randomization.
 | BLEU | 4.4187 | 4.4099 | -0.0088 | [-0.1242, +0.0208] | 0.636 |
 | chrF | 25.0932 | 25.0381 | -0.0551 | [-0.4629, +0.2739] | 0.826 |
 
-**Six intervals, six containing zero, p from 0.448 to 0.826.** The largest effect is
-+0.24 chrF++ with an interval almost four times its own width. There is no measurable
+**Six intervals, six containing zero, p from 0.448 to 0.826.** The largest chrF++ effect is
++0.24 with an interval 1.26 points wide, more than five times the effect. There is no measurable
 improvement and no measurable regression. Success criterion C5 from Chapter 2 is **not met**.
 
 ## The reversal, and why it is the useful part
@@ -87,6 +87,24 @@ test set been allowed to influence selection, `checkpoint-20` and `checkpoint-40
 looked separable in one direction and this report would have claimed a direction that does
 not exist. The frozen registration forbade exactly that, and this is the first round in which
 the prohibition had something real to prevent.
+
+## Inconclusive, not negative
+
+Six intervals containing zero is absence of evidence of an effect, not evidence of its absence.
+
+- The `amh_Ethi` to `gaz_Latn` chrF++ interval runs from -0.36 to +0.91: as consistent with an
+  adapter that gains most of a point as with one that loses a third of one.
+- The test resolves nothing below roughly half a chrF++ point, and a pilot this short, starting
+  exactly at the pretrained weights, was never expected to move further than that.
+- The intervals are sentence-level over correlated sentences, so a document-level interval
+  would be wider, not narrower.
+- One seed, so run-to-run variation is unmeasured.
+- Development and devtest disagree on the sign in `gaz_Latn` to `amh_Ethi`.
+
+Settling it needs an interval that leaves zero: the registered 339-step run, more devtest
+sentences and several seeds. A claim that adaptation does *not* help would need more again, an
+interval inside an equivalence margin agreed in advance, and none was registered. The full
+argument is in `docs/research/adaptation-results.md`.
 
 ## Why no improvement is the expected outcome here
 

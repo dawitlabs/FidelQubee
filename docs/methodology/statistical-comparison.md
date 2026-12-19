@@ -57,10 +57,27 @@ Generation cost on this machine, measured in Round 05 and recorded in
 examples per direction; the registered subset is the first 40 by sorted example
 id, which is what Round 05 scored and what its baseline predictions cover.
 
-The honest consequence: **40 examples is a small test set.** A difference under
-roughly two chrF++ points will not be separable from zero, and the round says
-so rather than reporting a point estimate as if it settled anything. The
-uninspected 972-example complements are registered with content hashes
+The honest consequence: **40 examples is a small test set**, and the round says
+so rather than reporting a point estimate as if it settled anything.
+
+How small, measured rather than guessed. This page first put the resolvable
+difference at roughly two chrF++ points, written before any paired interval
+existed. The Round 06 paired intervals are narrower than that, because pairing
+removes the shared sentence-selection noise:
+
+| Direction | chrF++ paired 95% CI | width | half-width |
+|---|---|---|---|
+| `amh_Ethi->gaz_Latn` | [-0.3566, +0.9057] | 1.2623 | 0.63 |
+| `gaz_Latn->amh_Ethi` | [-0.4564, +0.2635] | 0.7199 | 0.36 |
+
+An interval excludes zero only when the difference is larger than about its
+half-width, so on these 40 sentences a chrF++ difference smaller than roughly
+**0.4 to 0.6 points** cannot be told from zero, with one seed. Against the
+5.55-point *marginal* interval of the baseline alone, that is the gain the
+paired design buys. It is still a sentence-level interval and therefore, as
+the next section explains, narrower than the truth.
+
+The uninspected 972-example complements are registered with content hashes
 `ad2e7261…` and `59dea4a6…` for a future round with a GPU.
 
 ## Document-level resampling is unavailable, and the reason is in the data
@@ -95,8 +112,30 @@ adaptation for this comparison: nothing else can have moved.
 
 The payload carries `examples_compared`, `examples_in_split`,
 `examples_in_this_benchmark_view`, the explicit `example_ids`, the ids present in
-only one of the two files, and `status` as `complete` or `PARTIAL`. A partial
-benchmark is never labelled complete: `fq.py benchmark` exits non-zero and says
+only one of the two files, and `status` as `complete` or `PARTIAL`.
+
+### When the two prediction files do not cover the same ids
+
+`comparison.compare()` is positional: it pairs the *i*-th output of each system
+with the *i*-th reference and cannot tell a mispaired sentence from a worse
+one. Pairing is therefore done before it is called, by example identifier, and
+`scripts/compare_models.py` handles a mismatch as follows:
+
+| Case | Behaviour |
+|---|---|
+| an id in only one file | excluded from the test, listed in `only_in_baseline` or `only_in_candidate`, `status` is `PARTIAL` |
+| a shared id outside the `--split` / `--offset` / `--limit` view | excluded and not counted in `examples_compared` or `example_ids` |
+| no shared id at all, or none inside the view | exit 1, `blocked:`, nothing written |
+| the two alignments yield different references | exit 1, `blocked:` |
+
+Until the Round 06 review the first two rows did not hold: the script aligned
+each whole file against the shared subset, `align()` rejected the first id
+outside it, and a mismatched pair of files ended in a traceback; and ids outside
+the view were counted as compared. The registered comparison was unaffected,
+because both of its files held exactly the same 40 ids inside the view. Each
+row of the table is now a test in `tests/test_r06_wubgzer.py`.
+
+A partial benchmark is never labelled complete: `fq.py benchmark` exits non-zero and says
 how many of how many were produced, and `fq.py score` prints a `PARTIAL` warning
 to stderr and records `complete: false` in its payload.
 

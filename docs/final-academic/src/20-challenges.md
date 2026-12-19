@@ -48,9 +48,15 @@ not reach. The registered experiment that would answer it is specified, hashed a
 
 Every quality number is PARTIAL: 40 of 1,012 devtest rows, 3.95%. At that size the paired
 bootstrap cannot resolve differences below roughly half a chrF++ point, and approximate
-randomization cannot produce a p-value below $2^{-40}$. One seed was used, so seed variance
-is unmeasured and a difference of a point or two could not be attributed to adaptation even
-if one appeared.
+randomization over 1,000 trials cannot produce a p-value below about 0.001. One seed was
+used, so seed variance is unmeasured and a difference of a point or two could not be
+attributed to adaptation even if one appeared.
+
+The sentence-level intervals are also narrower than the truth: FLORES-200 sentences come in
+documents, the stored benchmark records no document ids, and correlated sentences resampled
+as if independent understate the variance. Every limit in this section points the same way.
+The pilot's null result is **inconclusive**, not a finding that adaptation does nothing, and
+Chapter 16 sets out why.
 
 ## Domain mismatch between training and test
 

@@ -53,8 +53,9 @@ randomization.
 | BLEU | 4.4187 | 4.4099 | -0.0088 | [-0.1242, +0.0208] | 0.636 |
 | chrF | 25.0932 | 25.0381 | -0.0551 | [-0.4629, +0.2739] | 0.826 |
 
-Six intervals, six containing zero. The largest effect is +0.24 chrF++ with an
-interval almost four times its own width. There is no measurable improvement
+Six intervals, six containing zero. The largest chrF++ effect is +0.24 with an
+interval 1.26 points wide, more than five times the effect, reaching -0.36 on
+one side and +0.91 on the other. There is no measurable improvement
 here, and there is no measurable regression either.
 
 ## The development set said something different
@@ -98,6 +99,54 @@ The loss behaved correctly throughout: 3.0216 at step 5 and 3.208 as the final
 training average, against a measured pretrained teacher-forced cross-entropy of
 3.3434 to 4.1253 on the same corpus. Evaluation loss fell from 3.0248 to 3.0160.
 The model was learning something; 40 steps of it is not visible in chrF++.
+
+## Why the pilot result is inconclusive, not negative
+
+"No measurable difference" is a statement about this measurement, not about
+the adapter. The six intervals including zero is **absence of evidence of an
+effect**, and none of what follows makes it evidence of absence.
+
+1. **The intervals include effects worth having.** `amh_Ethi->gaz_Latn` chrF++
+   runs from -0.36 to +0.91. The data are as consistent with an adapter that
+   gains most of a chrF++ point as with one that loses a third of a point. A
+   result that cannot tell those apart has not shown that adaptation does
+   nothing; it has shown that this test cannot see what it did.
+2. **The test could not have seen a small effect.** On 40 sentences with
+   pairing, a chrF++ difference under roughly 0.4 to 0.6 points does not
+   exclude zero (measured widths in
+   [`statistical-comparison.md`](../methodology/statistical-comparison.md)).
+   A pilot of about 40 optimizer steps at 0.19% trainable parameters, starting
+   exactly at the pretrained weights, was never expected to move further than
+   that. The question asked was smaller than the instrument's resolution.
+3. **The intervals are too narrow, not too wide.** They resample sentences, but
+   FLORES-200 sentences come in documents and the stored benchmark has no
+   document ids. Correlated sentences make a sentence-level interval
+   optimistic. A properly grouped interval would be wider still, which moves
+   the result further from any conclusion, in either direction.
+4. **One seed.** Run-to-run variation from initialisation, dropout and data
+   order was not measured. A difference smaller than that variation cannot be
+   attributed to adaptation even if its interval excluded zero.
+5. **Development and devtest disagree on the sign.** `gaz_Latn->amh_Ethi`
+   chrF++ moved +0.0563 on 32 development sentences and -0.0652 on 40 devtest
+   sentences. Two estimates of the same quantity with opposite signs, both well
+   inside their noise, are what an unresolved measurement looks like.
+6. **Nothing else separates the two systems.** The mechanical error inventory
+   finds the same counts and classes before and after, and no bilingual reader
+   has looked at either output. There is no second instrument that sees what
+   chrF++ cannot.
+
+**What would make it conclusive.** In either direction, an interval that no
+longer straddles zero: the registered three-epoch run, 339 optimizer steps against
+this pilot's 39 or 40; more devtest sentences, since the interval narrows
+with the square root of the sample; and seeds, so a difference can be compared
+with its own variation. A claim that adaptation does **not** help would need
+more than an interval containing zero: it would need an interval that sits
+entirely inside a margin agreed in advance as too small to matter, and no such
+margin was registered for this round.
+
+The step count reported for this pilot, 39, is itself under question (see
+[`ROUND_06_EVIDENCE.md`](../rounds/ROUND_06_EVIDENCE.md), "Open discrepancy");
+39 or 40 changes none of the above.
 
 ## Error analysis
 
