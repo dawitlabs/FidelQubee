@@ -10,19 +10,19 @@ from dataclasses import replace
 
 import pytest
 
+from fidelqubee.collection.schema import ParallelRecord, Split
 from fidelqubee.governance import training_manifest
 from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.governance.training_manifest import (
     TrainingManifest,
     UnauthorizedTrainingDataError,
 )
-from fidelqubee.collection.schema import ParallelRecord, Split
 from fidelqubee.inference.session import AMH_TO_GAZ, CONSERVATIVE, GAZ_TO_AMH
+from fidelqubee.tokenization.pretrained import NLLB_DIR, load_nllb
 from fidelqubee.training.authorization import (
     assert_disjoint_from_benchmark,
     assert_examples_authorized,
 )
-from fidelqubee.tokenization.pretrained import NLLB_DIR, load_nllb
 from fidelqubee.training.encoding import EncodingError, by_direction, encode, verify
 from fidelqubee.training.examples import (
     build_examples,
@@ -34,7 +34,6 @@ from fidelqubee.training.examples import (
     split_by_pair,
 )
 from tests.factories import build_record
-
 
 AMHARIC_TEXT = "ይህ የአማርኛ ዓረፍተ ነገር ነው"
 OROMO_TEXT = "Kun hima afaan Oromoo ti"
@@ -66,6 +65,22 @@ def manifest_for(records_to_authorize: list[ParallelRecord]) -> TrainingManifest
         generated_at="2026-12-08T00:00:00+00:00",
         corpus_path="tests/test_r06_hawi.py",
     )
+
+
+def test_authorization_to_pair_split_trace_keeps_both_directions_together() -> None:
+    authorized_records = records(20)
+    manifest = manifest_for(authorized_records)
+    examples = build_examples(authorized_records)
+    lookup = {record.pair_id: record for record in authorized_records}
+
+    assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
+    train, development = split_by_pair(examples, development_fraction=0.25, seed=19)
+
+    assert reverse_leakage(train, development) == ()
+    assert {example.direction.name for example in train} <= {
+        AMH_TO_GAZ.name,
+        GAZ_TO_AMH.name,
+    }
 
 
 def test_a_pair_outside_the_authorized_manifest_is_refused() -> None:
