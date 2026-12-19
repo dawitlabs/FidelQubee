@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -249,3 +250,88 @@ def test_shared_ids_that_all_fall_outside_the_view_block_instead_of_crashing(
 
     assert _run(tmp_path, outputs, outputs, "--limit", "2") == compare_models.BLOCKED
     assert not (tmp_path / "out").exists()
+
+
+# --- the reported paired tables -------------------------------------------------
+#
+# artifacts/ is untracked, so the comparison JSON these tables were transcribed
+# from is not in the repository. What can be held is that every place the
+# result is printed says the same thing, and that each row is internally
+# consistent: the difference is the two scores subtracted, and the interval
+# contains the difference it is an interval for.
+
+ROW = re.compile(
+    r"^\|\s*(?:(?P<direction>amh->gaz|gaz->amh)\s*\|\s*)?\**(?P<metric>chrF\+\+|BLEU|chrF)\**\s*\|"
+    r"\s*(?P<pretrained>[\d.]+)\s*\|\s*(?P<adapted>[\d.]+)\s*\|\s*\**(?P<difference>[+-][\d.]+)\**\s*\|"
+    r"\s*\[(?P<low>[+-]?[\d.]+),\s*(?P<high>[+-]?[\d.]+)\]\s*\|\s*(?P<p>[\d.]+)\s*\|\s*$",
+    re.MULTILINE,
+)
+FIGURE_ROW = re.compile(
+    r'\("(?P<direction>amh|gaz)\S+\s+(?P<metric>chrF\+\+|BLEU|chrF)",\s*'
+    r"(?P<difference>-?[\d.]+),\s*(?P<low>-?[\d.]+),\s*(?P<high>-?[\d.]+),\s*(?P<p>[\d.]+)\)"
+)
+TABLES = (
+    "docs/rounds/ROUND_06_REPORT.md",
+    "docs/research/adaptation-results.md",
+    "docs/final-academic/src/16-results.md",
+)
+DIRECTIONS = ("amh->gaz", "gaz->amh")
+
+Row = dict[str, float]
+
+
+def _paired_rows(relative: str) -> dict[tuple[str, str], Row]:
+    """The six rows of one document's paired table, keyed by (direction, metric)."""
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    rows: dict[tuple[str, str], Row] = {}
+    for count, match in enumerate(ROW.finditer(text)):
+        # Documents without a direction column print amh->gaz first, three metrics each.
+        direction = match["direction"] or DIRECTIONS[count // 3]
+        rows[(direction, match["metric"])] = {
+            name: float(match[name])
+            for name in ("pretrained", "adapted", "difference", "low", "high", "p")
+        }
+    return rows
+
+
+def _figure_rows() -> dict[tuple[str, str], Row]:
+    text = (ROOT / "docs/final-academic/make_figures.py").read_text(encoding="utf-8")
+    return {
+        (f"{m['direction']}->{'gaz' if m['direction'] == 'amh' else 'amh'}", m["metric"]): {
+            name: float(m[name]) for name in ("difference", "low", "high", "p")
+        }
+        for m in FIGURE_ROW.finditer(text)
+    }
+
+
+@pytest.mark.parametrize("relative", TABLES)
+def test_each_paired_table_has_all_six_rows(relative: str) -> None:
+    assert sorted(_paired_rows(relative)) == sorted(
+        (direction, metric) for direction in DIRECTIONS for metric in ("chrF++", "BLEU", "chrF")
+    )
+
+
+def test_every_document_and_the_figure_print_the_same_paired_result() -> None:
+    reference = _paired_rows(TABLES[0])
+    for relative in TABLES[1:]:
+        assert _paired_rows(relative) == reference, relative
+    figure = _figure_rows()
+    assert sorted(figure) == sorted(reference)
+    for key, row in figure.items():
+        assert row == {name: reference[key][name] for name in row}, key
+
+
+@pytest.mark.parametrize("relative", TABLES)
+def test_each_difference_is_the_adapted_score_minus_the_pretrained_one(relative: str) -> None:
+    # Each value is rounded to four places on its own, so the subtraction of
+    # two rounded scores can differ from the rounded difference by one unit.
+    for key, row in _paired_rows(relative).items():
+        assert row["adapted"] - row["pretrained"] == pytest.approx(row["difference"], abs=1.1e-4), (
+            key
+        )
+
+
+@pytest.mark.parametrize("relative", TABLES)
+def test_each_interval_contains_its_own_point_estimate(relative: str) -> None:
+    for key, row in _paired_rows(relative).items():
+        assert row["low"] <= row["difference"] <= row["high"], key
