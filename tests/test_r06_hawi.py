@@ -6,6 +6,8 @@ encoding, and pair-level dataset splitting.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from fidelqubee.governance import training_manifest
@@ -62,6 +64,22 @@ def test_a_pair_outside_the_authorized_manifest_is_refused() -> None:
     lookup = {record.pair_id: record for record in [*authorized_records, intruder]}
 
     with pytest.raises(UnauthorizedTrainingDataError, match="outside the authorized"):
+        assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
+
+
+def test_an_authorized_id_with_substituted_text_is_refused() -> None:
+    authorized_records = records(3)
+    manifest = manifest_for(authorized_records)
+    swapped = replace(
+        authorized_records[0],
+        raw_am="ጽሑፍ ተቀይሯል",
+        norm_am="ጽሑፍ ተቀይሯል",
+    )
+    lookup = {swapped.pair_id: swapped}
+    lookup.update({record.pair_id: record for record in authorized_records[1:]})
+    examples = build_examples(authorized_records)
+
+    with pytest.raises(UnauthorizedTrainingDataError, match="not in the authorized"):
         assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
 
 
