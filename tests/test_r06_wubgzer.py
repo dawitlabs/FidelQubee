@@ -272,6 +272,7 @@ FIGURE_ROW = re.compile(
 )
 TABLES = (
     "docs/rounds/ROUND_06_REPORT.md",
+    "docs/rounds/ROUND_06_EVIDENCE.md",
     "docs/research/adaptation-results.md",
     "docs/final-academic/src/16-results.md",
 )
