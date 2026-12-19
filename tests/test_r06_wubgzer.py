@@ -335,3 +335,51 @@ def test_each_difference_is_the_adapted_score_minus_the_pretrained_one(relative:
 def test_each_interval_contains_its_own_point_estimate(relative: str) -> None:
     for key, row in _paired_rows(relative).items():
         assert row["low"] <= row["difference"] <= row["high"], key
+
+
+# --- the sentences that summarise the tables ------------------------------------
+
+SUMMARIES = (
+    "docs/rounds/ROUND_06_REPORT.md",
+    "docs/final-academic/src/16-results.md",
+    "docs/final-academic/src/21-conclusion.md",
+)
+
+
+def test_all_six_intervals_include_zero_as_every_summary_says() -> None:
+    rows = _paired_rows(TABLES[0]).values()
+    assert all(row["low"] < 0.0 < row["high"] for row in rows)
+
+
+@pytest.mark.parametrize("relative", SUMMARIES)
+def test_the_quoted_p_range_is_the_smallest_and_largest_p_in_the_table(relative: str) -> None:
+    ps = [row["p"] for row in _paired_rows(TABLES[0]).values()]
+    text = " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+    assert f"p from {min(ps):.3f} to {max(ps):.3f}" in text
+
+
+def test_the_abstract_floor_on_p_is_the_smallest_p_in_the_table() -> None:
+    ps = [row["p"] for row in _paired_rows(TABLES[0]).values()]
+    abstract = (ROOT / "docs/final-academic/src/00-abstract.md").read_text(encoding="utf-8")
+    assert f"no p-value falls below {min(ps):.3f}" in " ".join(abstract.split())
+
+
+def test_the_development_reversal_is_the_difference_in_the_chart_statistics() -> None:
+    """+0.0563 on development became -0.0652 on devtest, for gaz->amh chrF++.
+
+    The development half of that sentence is read from the tracked chart
+    statistics, so the claim is checked against a value a script wrote.
+    """
+    statistics = json.loads(
+        (ROOT / "docs/charts/round-06/statistics.json").read_text(encoding="utf-8")
+    )
+    scores = statistics["statistics"]["development-scores.svg"]
+    direction = "gaz_Latn->amh_Ethi"
+    development = scores["adapted"][direction]["chrF++"] - scores["pretrained"][direction]["chrF++"]
+    devtest = _paired_rows(TABLES[0])[("gaz->amh", "chrF++")]["difference"]
+
+    assert round(development, 4) == 0.0563
+    assert devtest == -0.0652
+    for relative in ("docs/rounds/ROUND_06_REPORT.md", "docs/research/adaptation-results.md"):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "+0.0563" in text and "-0.0652" in text, relative
