@@ -251,6 +251,12 @@ def test_invalid_split_fraction_is_refused() -> None:
         split_by_pair(examples, development_fraction=1.0, seed=1)
 
 
+def test_reverse_leakage_reports_a_pair_shared_by_both_sides() -> None:
+    examples = build_examples(records(4))
+
+    assert reverse_leakage(examples[:2], examples[:2]) == (examples[0].pair_id,)
+
+
 def test_reversed_examples_never_cross_the_pair_split_boundary() -> None:
     examples = build_examples(records(50))
     train, development = split_by_pair(examples, development_fraction=0.2, seed=7)
