@@ -61,7 +61,7 @@ from transformers import (
 from fidelqubee.evaluation.metrics import score
 from fidelqubee.inference.artifacts import ModelArtifacts, resolve
 from fidelqubee.tokenization.pretrained import load_nllb, token_id, verify_language_ids
-from fidelqubee.training.config import ExperimentConfig
+from fidelqubee.training.config import ExperimentConfig, optimizer_steps
 from fidelqubee.training.encoding import (
     LABEL_PAD,
     EncodedExample,
@@ -624,17 +624,6 @@ def _summary_writer(log_dir: Path) -> _ScalarWriter | None:
     log_dir.mkdir(parents=True, exist_ok=True)
     writer: _ScalarWriter = SummaryWriter(log_dir=str(log_dir))
     return writer
-
-
-def optimizer_steps(config: ExperimentConfig, train_examples: int) -> int:
-    """How many optimizer steps one run will take, by the trainer's own arithmetic."""
-    per_epoch = max(
-        1,
-        math.ceil(train_examples / (config.per_device_train_batch_size))
-        // config.gradient_accumulation_steps
-        or 1,
-    )
-    return max(1, int(per_epoch * config.epochs))
 
 
 def training_arguments(

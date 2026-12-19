@@ -116,7 +116,7 @@ purchased.
 | batch x accumulation | 8 x 2 | 4 x 4 |
 | effective batch | 16 | 16 |
 | epochs | 3.0 | **0.35** |
-| optimizer steps | 339 | **39** |
+| optimizer steps | 342 | **40** |
 | evaluation interval | per epoch | every 20 steps |
 
 | Parameters | Value |
@@ -135,12 +135,12 @@ purchased.
 | | |
 |---|---|
 | status | COMPLETED |
-| optimizer steps | 39 |
+| optimizer steps | 40 |
 | epochs | 0.3516 |
 | wall clock | 3,673 s |
 | `train_loss` final | 3.208 |
 | `eval_loss` | 3.0248 at step 20, 3.0160 at step 40 |
-| learning rate | 9.474e-05 at step 5 decaying to 2.632e-06 at step 39 |
+| learning rate | 9.474e-05 at step 5 decaying to 2.632e-06 at step 40 |
 | checkpoints | `checkpoint-20`, `checkpoint-40` |
 | TensorBoard | `experiments/round06-nllb-lora-r8-pilot-b/logs`, 2 event files |
 
@@ -222,12 +222,12 @@ round.
 | No unauthorized training records | held; 11,251 refused on unresolved permission |
 | No evaluation leakage | held; 3,308 held-out refused, 4,018 reserved sentences checked |
 | No fabricated outputs or metrics | held |
-| No weakening of existing gates | held; 4 gates added, 0 relaxed |
+| No weakening of existing gates | held; 4 gates added in the round and 11 in review, 0 relaxed |
 | No final-test-driven selection | held; selection on development only |
 | No AI agent files tracked | held; `CLAUDE.md` untracked |
 | No paid computing resources | held; nothing purchased |
 | No push, merge or public release | held |
-| Remote transfer permission | checked before export: only `permitted` and `conditional` redistribution rights clear, `unknown` refused as firmly as `prohibited` |
+| Remote transfer permission | checked before export: only `permitted` and `conditional` redistribution rights clear, `unknown` refused as firmly as `prohibited`; the refusal itself is now driven by a test rather than reported from a branch nothing entered |
 
 ## Verification
 
@@ -244,6 +244,32 @@ round.
 `mypy` found the Transformers removed-argument defect in
 `scripts/remote_train.py` before any GPU session could, and the
 duplicate-module-name trap that had turned `make check` red.
+
+**Re-verified in review**, on an environment without the training extra, so the
+file counts above now read 174 rather than 172:
+
+| Gate | Command | Result |
+|---|---|---|
+| review suite | `pytest tests/test_r06_chala.py` | **11 passed, 0 skipped** |
+| unit suite | `pytest tests/unit --ignore=tests/unit/test_mbart_adaptation.py` | 714 passed, 2 skipped, 1 pre-existing error |
+| lint | `ruff check src tests scripts` | 2 pre-existing issues, neither in a changed file |
+| format | `ruff format --check src tests scripts` | 174 files already formatted |
+
+Every gate added in review runs on the environment `make install` produces, with
+nothing skipped: that is why `optimizer_steps` moved to
+`fidelqubee.training.config` and why the transfer rule moved out of the export
+script. The ignored unit file and both lint issues are torch and tool versions
+on the review machine, not findings: it has no torch installed and runs ruff
+0.15 against the pinned 0.17, and the one error reproduces on a clean checkout.
+`tests/test_training.py`, the mutation campaign and `mypy` over the whole tree
+were **not** re-run: all three need the training stack. Whoever next has a
+machine with it should run `make check` before this branch is merged.
+
+**`FidelQubee_Final_Project_Report.pdf` at the repository root is now one build
+behind its sources.** Nine of the chapters corrected above feed it, so it still
+prints 39 and 339. `docs/final-academic/build_pdf.py report` regenerates it and
+needs Graphviz `dot`, which the review machine does not have; the study guide
+and defense guide are not tracked and are a build behind for the same reason.
 
 ## What the gates caught about themselves
 
@@ -264,13 +290,38 @@ A fourth gate was missing entirely: `--resume` accepted an edited
 configuration, which the test file's own docstring already listed among the
 silent failures it guarded.
 
+A fifth and a sixth were found reviewing this round rather than by a tool, and
+both are now gates in `tests/test_r06_chala.py`.
+
+5. **The remote transfer permission was reported as checked and never made to
+   fire.** The only test over it pinned the contents of
+   `TRANSFERABLE_TO_REMOTE`; nothing drove the refusal, because the branch that
+   prints `BLOCKED` sat in `scripts/export_remote_package.py` and that script
+   cannot be imported without torch. The rule is now
+   `fidelqubee.governance.transfer`, the script's refusal path runs on a clean
+   environment, and a dataset absent from the registry is refused rather than
+   raising `KeyError`.
+6. **This report printed 39 optimizer steps for a run that took 40.**
+   `optimizer_steps` truncated the epoch product where the Trainer rounds it up,
+   so the projection it returned for a fractional epoch budget was short by one:
+   113 updates per epoch at 0.35 epochs is 39.55, and the run's own artifacts
+   said 40 throughout -- `checkpoint-40`, an evaluation at step 40, and 0.3516
+   epochs, which is 160 of 455 micro-batches and cannot be 39 steps at
+   accumulation 4. The figures above and in
+   [`../research/adaptation-results.md`](../research/adaptation-results.md) are
+   corrected to 40 steps and 640 examples seen; the registered projection is
+   corrected from 339 to 342, which is what the same function returns for the
+   registered configuration. No measured value moves: the step count was never
+   measured, and `warmup_steps` is 2 under either projection, so nothing that
+   ran would have run differently.
+
 ## Skipped, and why
 
 - **The registered three-epoch experiment.** No GPU; none purchased. The
   package is built and unexecuted.
 - **mBART-50 training.** Documented blocker; weights not downloaded.
 - **Hyperparameter matrix.** One registered configuration; the CPU budget bought
-  39 optimizer steps.
+  40 optimizer steps.
 - **Human validation.** 0 of 2 reviewers recruited. Blocking and unchanged.
 - **972 uninspected devtest examples per direction.** Registered, unevaluated.
 - **Seed variance.** One seed; no variance estimate, so an effect of a point or
@@ -279,7 +330,7 @@ silent failures it guarded.
 ## Limitations
 
 The honest reading of this round is that the adaptation machinery is verified
-and the science is inconclusive by construction: 39 optimizer steps over 0.3516
+and the science is inconclusive by construction: 40 optimizer steps over 0.3516
 epochs, 0.19% of parameters trainable, 1,820 directional training examples from
 two datasets one of which is single-domain, one seed, and 40 evaluation
 sentences per direction whose paired bootstrap cannot resolve less than roughly

@@ -164,9 +164,12 @@ generation happens in the callback where it can be done per direction.
 Two trainer arguments are computed rather than passed through, because
 Transformers 5.26 removed the fields this project's configuration states.
 `warmup_ratio` no longer exists, so the ratio is multiplied out against the run's
-own step count by `optimizer_steps`. `logging_dir` no longer exists either, so
-the TensorBoard directory is set through the `TENSORBOARD_LOGGING_DIR`
-environment variable that `TensorBoardCallback` documents. `overwrite_output_dir`
+own step count by `optimizer_steps`, which lives in `training.config` because it
+is arithmetic over a configuration and a gate over it must run without torch; it
+rounds the epoch product up, as the Trainer's own `max_steps` does.
+`logging_dir` no longer exists either, so the TensorBoard directory is set
+through the `TENSORBOARD_LOGGING_DIR` environment variable that
+`TensorBoardCallback` documents. `overwrite_output_dir`
 was removed and is simply not passed. `gradient_checkpointing` was renamed
 `activation_checkpointing`; the old name still works and emits a `FutureWarning`,
 which this project's pytest turns into an error.
@@ -244,7 +247,9 @@ content hashes against the manifest, selects bf16 or fp16 by what the device
 supports, resumes from its own checkpoints, and writes the same adapter card.
 `scripts/export_remote_package.py` builds the upload, and gates on
 `UsageRight.DATASET_REDISTRIBUTION` before writing a single example out of the
-repository.
+repository. The gate is `fidelqubee.governance.transfer`, so the refusal can be
+driven by a test and needs no training stack to say no; the script keeps the
+printing and the exit code.
 
 See `docs/architecture/checkpoint-management.md` for resume, artifact layout and
 the adapter card's contents.

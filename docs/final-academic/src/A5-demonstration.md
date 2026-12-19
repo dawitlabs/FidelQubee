@@ -63,7 +63,7 @@ Point at {{fig:transformer-stack}} on the slide while the numbers are on screen.
 tensorboard --logdir experiments/round06-nllb-lora-r8-pilot-b/logs
 ```
 
-Show the loss curve of the real 39-step run. **Say the number out loud: 39 steps, 0.3516
+Show the loss curve of the real 40-step run. **Say the number out loud: 40 steps, 0.3516
 epochs.** Then show the accumulation-scaling chart and explain the library defect in two
 sentences, because that is the most interesting technical thing the project found.
 
@@ -93,7 +93,7 @@ is not measurably better than the baseline so there is nothing worth deploying, 
 **"Why only 40 test sentences?"** A full devtest pass in both directions is 26.08 hours on
 four CPU cores. The 40 rows are content-hashed so the same rows are used in every comparison.
 
-**"Why did the adaptation not work?"** It trained for 39 optimizer steps on 1,820 directional
+**"Why did the adaptation not work?"** It trained for 40 optimizer steps on 1,820 directional
 examples, 0.35 of one epoch, with 0.19% of parameters trainable, and the measurement was made
 on 40 sentences where the test cannot resolve anything under half a chrF++ point. The result
 is that no difference was detected, not that no difference exists.

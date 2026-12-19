@@ -370,10 +370,18 @@ permission.
 `scripts/export_remote_package.py` checks it before writing a single example out
 of the repository. Measured: `permitted` for `tico19` (CC0-1.0),
 `conditional` for `opus_wikimedia` (CC-BY-SA-4.0, and GFDL upstream),
-`unknown` or `prohibited` for everything else. The script's transferable set is
+`unknown` or `prohibited` for everything else. The transferable set is
 `{permitted, conditional}` and a test asserts that `unknown` and `prohibited`
 are both outside it, using the registry's real cases so the gate has something
 to refuse.
+
+The rule itself is `fidelqubee.governance.transfer` rather than a branch inside
+that script, because for one round it was the latter and nothing could reach it:
+the script cannot be imported without the training stack, so the only test over
+the rule pinned a constant and never produced a refusal.
+`tests/test_r06_chala.py` now drives the export's refusal end to end against a
+corpus of records whose redistribution is prohibited, and a dataset missing from
+the registry resolves `unknown` and is refused rather than raising `KeyError`.
 
 ### The remote GPU question, answered rather than assumed
 

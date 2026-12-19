@@ -18,7 +18,7 @@ gates.
 The frozen pretrained model translates this pair at chrF++ 29.89 into Afaan Oromoo and 22.73
 into Amharic on held-out FLORES-200 devtest, against random-pairing floors of 16.39 and 5.67,
 on 40 of 1,012 rows. A LoRA adaptation of 1,179,648 parameters, 0.19% of the model, trained
-for 39 optimizer steps on 1,820 directional examples, changed those scores by +0.2429 and
+for 40 optimizer steps on 1,820 directional examples, changed those scores by +0.2429 and
 -0.0652 chrF++. All six paired confidence intervals contain zero, with p from 0.448 to 0.826.
 
 **The result is negative and the project reports it as the result it is.**

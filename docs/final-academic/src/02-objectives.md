@@ -91,7 +91,7 @@ and, where a demonstration is incomplete, what is missing.
 |---|---|---|---|
 | D1 | Data collection and preparation pipeline | `src/fidelqubee/collection/`, `corpus/`, Chapters 5 and 6 | Runnable end to end on the acquired corpus |
 | D2 | Subword tokenization | `src/fidelqubee/tokenization/`, `fq.py inspect`, Chapter 10 | Runnable live on any sentence |
-| D3 | Training logs and visualization | TensorBoard event files from the pilot run, Chapter 13 | Runnable; the run shown is 39 steps, not a full training |
+| D3 | Training logs and visualization | TensorBoard event files from the pilot run, Chapter 13 | Runnable; the run shown is 40 steps, not a full training |
 | D4 | Model architecture | Chapter 12, `fq.py metadata` | Runnable; prints real parameter counts from the checkpoint |
 | D5 | Evaluation | `fq.py score`, `fq.py benchmark`, Chapters 15 and 16 | Runnable on cached predictions; a live full-devtest run is 26 hours |
 | D6 | Live translation application | `fq.py amharic`, `fq.py oromo`, Chapter 17 | Runnable in the terminal; the browser interface does not exist |
@@ -119,7 +119,7 @@ anything.
 | C7 Honest reporting | Every number carries its provenance; estimates are labelled | Met |
 
 C5 is the project's substantive goal and it is not met. The report's position on this is
-stated once, here, and not softened later: at 1,034 authorized pairs and 39 optimizer steps,
+stated once, here, and not softened later: at 1,034 authorized pairs and 40 optimizer steps,
 C5 was not reachable, and the value of the round that attempted it lies in the defect it
 found and the gates it left behind rather than in the model it produced.
 
