@@ -220,6 +220,22 @@ def test_a_wrong_source_language_token_is_caught() -> None:
         verify((broken,), tokenizer)
 
 
+@needs_tokenizer
+def test_a_wrong_target_language_token_is_caught() -> None:
+    tokenizer, _ = load_nllb()
+    encoded = encode(
+        build_examples(records(1)),
+        tokenizer,
+        max_source_tokens=64,
+        max_target_tokens=64,
+    )
+    forward = next(item for item in encoded if item.direction_name == AMH_TO_GAZ.name)
+    broken = replace(forward, labels=(256_136, *forward.labels[1:]))
+
+    with pytest.raises(EncodingError, match="expected target language id"):
+        verify((broken,), tokenizer)
+
+
 def test_generation_groups_examples_by_direction() -> None:
     examples = build_examples(records(3))
     groups = by_direction(examples)
