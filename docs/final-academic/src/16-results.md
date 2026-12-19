@@ -101,7 +101,7 @@ Six intervals containing zero is absence of evidence of an effect, not evidence 
 - One seed, so run-to-run variation is unmeasured.
 - Development and devtest disagree on the sign in `gaz_Latn` to `amh_Ethi`.
 
-Settling it needs an interval that leaves zero: the registered 339-step run, more devtest
+Settling it needs an interval that leaves zero: the registered 342-step run, more devtest
 sentences and several seeds. A claim that adaptation does *not* help would need more again, an
 interval inside an equivalence margin agreed in advance, and none was registered. The full
 argument is in `docs/research/adaptation-results.md`.
@@ -154,7 +154,7 @@ for a bilingual reviewer, not as a finding.
 
 - That the registered three-epoch experiment would also show no improvement. It was not run.
 - That mBART-50 adaptation would do better or worse. Its weights were never downloaded.
-- That the adapter is fit for any use. It is a 39-step pilot artifact, unpublished, on a
+- That the adapter is fit for any use. It is a 40-step pilot artifact, unpublished, on a
   CC-BY-NC-4.0 base.
 - Anything about the 972 uninspected devtest examples per direction. They remain registered
   and unevaluated.

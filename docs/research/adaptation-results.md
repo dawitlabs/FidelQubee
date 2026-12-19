@@ -136,17 +136,13 @@ effect**, and none of what follows makes it evidence of absence.
    chrF++ cannot.
 
 **What would make it conclusive.** In either direction, an interval that no
-longer straddles zero: the registered three-epoch run, 339 optimizer steps against
-this pilot's 39 or 40; more devtest sentences, since the interval narrows
+longer straddles zero: the registered three-epoch run, 342 optimizer steps against
+this pilot's 40; more devtest sentences, since the interval narrows
 with the square root of the sample; and seeds, so a difference can be compared
 with its own variation. A claim that adaptation does **not** help would need
 more than an interval containing zero: it would need an interval that sits
 entirely inside a margin agreed in advance as too small to matter, and no such
 margin was registered for this round.
-
-The step count reported for this pilot, 39, is itself under question (see
-[`ROUND_06_EVIDENCE.md`](../rounds/ROUND_06_EVIDENCE.md), "Open discrepancy");
-39 or 40 changes none of the above.
 
 ## Error analysis
 

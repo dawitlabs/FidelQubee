@@ -496,12 +496,13 @@ two rounded scores subtract to -0.0653, one unit off, as expected when each
 value is rounded on its own); every interval contains its point estimate and
 zero; and the quoted p range is the table's minimum and maximum.
 
-### Open discrepancy: 39 or 40 optimizer steps
+### Resolved: 40 optimizer steps, not 39
 
-**Asserted, from arithmetic over reported values; not resolved, because the
-event files are not on the machine this was reviewed on.** The report gives
-the corrected pilot as **39** optimizer steps and the research note as 624 of
-1,820 examples seen, but also:
+**Resolved by the Chala review; see [The corrected pilot](#the-corrected-pilot).**
+The pilot ran 40 optimizer steps on 640 examples, and the registered three-epoch
+projection is 342 steps, not 339. This review reached the same 40 independently
+from the reported values, without the run's artifacts, and recorded it here as
+open before the two reviews were merged:
 
 | Reported value | Implies |
 |---|---|
@@ -510,10 +511,8 @@ the corrected pilot as **39** optimizer steps and the research note as 624 of
 | `eval_loss` at step 40 | the same |
 | configuration: 0.35 epochs, 455 micro-batches of 4, accumulation 4 | 113 updates per epoch, ceil(0.35 x 113) = **40** planned steps |
 
-Every independent value says 40 steps and 640 examples. "39" and "624" should be
-checked against `trainer_state.json` in `checkpoint-40` before the final report
-is printed again; if they are 40 and 640, the correction runs through the
-report, `adaptation-results.md`, chapters 16, 20 and 21 and the defense guides.
+Every independent value said 40 steps and 640 examples, and the cause was a
+truncation in `optimizer_steps`, which `tests/test_r06_chala.py` now pins.
 
 ## Human validation
 
