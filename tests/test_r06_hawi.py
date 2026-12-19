@@ -133,6 +133,13 @@ def test_a_training_sentence_shared_with_a_reserved_benchmark_is_refused() -> No
         assert_disjoint_from_benchmark(examples, reserved, purpose="round-06 hawi trace")
 
 
+def test_an_empty_training_set_is_refused() -> None:
+    manifest = manifest_for(records(2))
+
+    with pytest.raises(UnauthorizedTrainingDataError, match="no examples"):
+        assert_examples_authorized((), {}, manifest, purpose="round-06 hawi trace")
+
+
 def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
     authorized_records = records(2)
     manifest = manifest_for(authorized_records)
