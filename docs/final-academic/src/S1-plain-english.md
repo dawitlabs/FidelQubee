@@ -103,7 +103,7 @@ build fails, which is how the project knows the check works.
 
 ## 7. What was trained
 
-One pilot run. 1,820 directional training examples, batch 4 with 4-step accumulation, 39
+One pilot run. 1,820 directional training examples, batch 4 with 4-step accumulation, 40
 optimizer steps, **0.3516 of one epoch**, 3,673 seconds on four CPU cores. The registered
 three-epoch experiment was never run because there is no GPU.
 
@@ -145,7 +145,7 @@ p between 0.448 and 0.826.
 
 **No improvement was detected.** The project reports this as its result.
 
-That is the expected outcome at this scale: 39 steps, 1,820 examples, one seed, and a test on
+That is the expected outcome at this scale: 40 steps, 1,820 examples, one seed, and a test on
 40 sentences that cannot resolve anything smaller than about half a chrF++ point. The model
 was learning, visibly, in the loss. Thirty-nine steps of learning is not visible in chrF++.
 
@@ -156,7 +156,7 @@ property tests, the governance gate, the tokenizer study, the model comparison, 
 harness with floors and intervals, the command-line application, 894 test functions with
 mutation-verified gates.
 
-**Done once, small:** one training run, 39 steps; one paired comparison, 40 rows per
+**Done once, small:** one training run, 40 steps; one paired comparison, 40 rows per
 direction.
 
 **Not done:** GPU training, the registered three-epoch experiment, the full 1,012-row

@@ -36,7 +36,7 @@ reports only one of these numbers, without saying which, is uninterpretable.
 | **Aligned** | Sentence pairs with a correspondence asserted between the two sides | 223,434 as supplied by their sources; this project has aligned none itself yet |
 | **Cleaned** | Pairs surviving all fifteen pipeline stages with disposition `clean` | **14,236** at Round 03, **14,455** after Round 05 |
 | **Authorized** | Cleaned pairs whose source permits model training and which are not held out | **1,034** |
-| **Utilized** | Examples a gradient was actually computed on | **624** of 1,820 directional training examples, once, in 0.3516 epochs |
+| **Utilized** | Examples a gradient was actually computed on | **640** of 1,820 directional training examples, once, in 0.3516 epochs |
 
 Four rules follow from this table and are applied throughout the report.
 

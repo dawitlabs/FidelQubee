@@ -5,7 +5,7 @@ Each answer is short, factual and leads with the number.
 ## On the result
 
 **"Your model did not improve anything. Is this a failure?"**
-The experiment produced a measurable answer: at 39 optimizer steps on 1,820 directional
+The experiment produced a measurable answer: at 40 optimizer steps on 1,820 directional
 examples, no difference is detectable at 40 test sentences per direction. That is the
 expected outcome at this scale, and reporting it with its confidence intervals is the result.
 The project also found and fixed a real defect in the training library along the way.

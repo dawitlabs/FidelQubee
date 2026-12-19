@@ -35,7 +35,7 @@ token.
 
 **11. LoRA.** Freeze 616M, train 1,179,648, 0.19%, 72 modules, $B$ starts at zero.
 
-**12. Training.** Registered 339 steps against executed 39. Say the gap out loud.
+**12. Training.** Registered 342 steps against executed 40. Say the gap out loud.
 
 **13. The library defect.** The accumulation chart, before and after. This is the slide to
 spend time on.
@@ -49,7 +49,7 @@ and +17.06.
 **16. The result.** +0.2429 and -0.0652 chrF++. Six intervals, six containing zero. No
 improvement detected.
 
-**17. Why that is the expected outcome.** 39 steps, 0.3516 epochs, 1,820 examples, one seed,
+**17. Why that is the expected outcome.** 40 steps, 0.3516 epochs, 1,820 examples, one seed,
 40 sentences.
 
 **18. What is next.** Resolve the licensing question, recruit two reviewers, run the mining,

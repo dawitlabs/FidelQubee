@@ -61,7 +61,7 @@ architecture slide while those numbers are on screen.
 tensorboard --logdir experiments/round06-nllb-lora-r8-pilot-b/logs
 ```
 
-Show the loss curve. **Say "39 optimizer steps, 0.3516 epochs" out loud.** Then show the
+Show the loss curve. **Say "40 optimizer steps, 0.3516 epochs" out loud.** Then show the
 accumulation chart and explain the library defect in two sentences.
 
 Say: "Logged loss scaled 1, 2.05, 4.29, 8.44 with the accumulation factor. After the fix,

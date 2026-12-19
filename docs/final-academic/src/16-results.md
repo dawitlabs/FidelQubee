@@ -93,11 +93,11 @@ the prohibition had something real to prevent.
 Stated so the negative result is not mistaken for evidence that LoRA adaptation cannot work
 on this language pair.
 
-- **0.3516 epochs.** The model saw 624 of 1,820 training examples, once.
+- **0.3516 epochs.** The model saw 640 of 1,820 training examples, once.
 - **1,820 directional examples** from 910 pairs, from two datasets, one of them a single
   domain.
 - **0.19% of parameters trainable**, with `lora_B` starting at zero, so the model begins
-  exactly at the pretrained checkpoint and has 39 optimizer steps to move away from it.
+  exactly at the pretrained checkpoint and has 40 optimizer steps to move away from it.
 - **One seed.** Variance across seeds was never measured, so a difference of a point or two
   could not have been attributed to adaptation even if one had appeared.
 - **40 sentences per direction**, where the paired bootstrap cannot resolve anything below

@@ -549,7 +549,12 @@ def main() -> int:  # noqa: PLR0915 - the remote trainer is one linear procedure
         // int(config["gradient_accumulation_steps"])
         or 1,
     )
-    total_steps = max(1, int(steps_per_epoch * float(config["epochs"])))
+    # ceil, not int: the Trainer computes max_steps = ceil(epochs * updates per
+    # epoch), so truncation is short by one step for any fractional epoch budget
+    # and would set warmup_steps from a step count the run does not have. Kept
+    # identical to fidelqubee.training.config.optimizer_steps, which this file
+    # duplicates by design.
+    total_steps = max(1, math.ceil(steps_per_epoch * float(config["epochs"])))
     arguments = Seq2SeqTrainingArguments(
         output_dir=str(out / "checkpoints"),
         num_train_epochs=config["epochs"],
