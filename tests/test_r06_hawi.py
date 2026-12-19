@@ -18,7 +18,10 @@ from fidelqubee.governance.training_manifest import (
 )
 from fidelqubee.collection.schema import ParallelRecord, Split
 from fidelqubee.inference.session import AMH_TO_GAZ, GAZ_TO_AMH
-from fidelqubee.training.authorization import assert_examples_authorized
+from fidelqubee.training.authorization import (
+    assert_disjoint_from_benchmark,
+    assert_examples_authorized,
+)
 from fidelqubee.training.examples import build_examples, direction_counts, pair_ids
 from tests.factories import build_record
 
@@ -81,6 +84,23 @@ def test_an_authorized_id_with_substituted_text_is_refused() -> None:
 
     with pytest.raises(UnauthorizedTrainingDataError, match="not in the authorized"):
         assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
+
+
+def test_an_unresolved_dataset_license_keeps_records_out_of_the_manifest() -> None:
+    source_records = records(2)
+    unresolved = [
+        build_record(
+            f"{AMHARIC_TEXT} unresolved {index}",
+            f"{OROMO_TEXT} unresolved {index}",
+            dataset="aau_jw_bible",
+            split=Split.TRAIN,
+        )
+        for index in range(2)
+    ]
+    manifest = manifest_for([*source_records[:2], *unresolved])
+
+    assert manifest.authorized_pairs == 2
+    assert manifest.refusal_totals()["training_permission_unresolved"] == 2
 
 
 def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
