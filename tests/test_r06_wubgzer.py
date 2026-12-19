@@ -170,7 +170,7 @@ def _write_predictions(path: Path, outputs: dict[str, str]) -> Path:
     return path
 
 
-def _run(tmp_path: Path, baseline: dict[str, str], candidate: dict[str, str]) -> int:
+def _run(tmp_path: Path, baseline: dict[str, str], candidate: dict[str, str], *extra: str) -> int:
     return int(
         compare_models.main(
             [
@@ -188,6 +188,7 @@ def _run(tmp_path: Path, baseline: dict[str, str], candidate: dict[str, str]) ->
                 "10",
                 "--out",
                 str(tmp_path / "out"),
+                *extra,
             ]
         )
     )
@@ -220,3 +221,31 @@ def test_mismatched_example_ids_are_compared_on_the_intersection_and_reported(
     assert coverage["only_in_baseline"] == [ids[0]]
     assert coverage["only_in_candidate"] == [ids[3]]
     assert coverage["status"] == "PARTIAL"
+
+
+def test_ids_outside_the_benchmark_view_are_not_counted_as_compared(tmp_path: Path) -> None:
+    """Predictions for four sentences, a ``--limit 2`` view: two are compared.
+
+    The coverage block must describe the comparison that ran, so the two ids
+    the view excludes are neither counted nor listed as compared.
+    """
+    ids = _write_benchmark(tmp_path / "benchmark.jsonl")
+    outputs = {key: REFERENCES[i] for i, key in enumerate(ids)}
+
+    assert _run(tmp_path, outputs, outputs, "--limit", "2") == 0
+
+    coverage = _payload(tmp_path)["coverage"]
+    assert isinstance(coverage, dict)
+    assert coverage["examples_compared"] == 2
+    assert coverage["example_ids"] == ids[:2]
+    assert coverage["status"] == "complete"
+
+
+def test_shared_ids_that_all_fall_outside_the_view_block_instead_of_crashing(
+    tmp_path: Path,
+) -> None:
+    ids = _write_benchmark(tmp_path / "benchmark.jsonl")
+    outputs = {key: REFERENCES[i] for i, key in enumerate(ids) if i >= 2}
+
+    assert _run(tmp_path, outputs, outputs, "--limit", "2") == compare_models.BLOCKED
+    assert not (tmp_path / "out").exists()
