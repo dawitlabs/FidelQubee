@@ -10,11 +10,36 @@ wrong when identifiers do not line up, and what the code does about it.
 
 from __future__ import annotations
 
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+
 import pytest
 
 from fidelqubee.evaluation import comparison
 from fidelqubee.evaluation.runner import Benchmark, BenchmarkError, Example, align
 from fidelqubee.inference.session import AMH_TO_GAZ
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_script(name: str) -> ModuleType:
+    # compare_models imports error_inventory by bare name, as it does when run
+    # from scripts/, so that directory has to be importable first.
+    scripts = str(ROOT / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+compare_models = _load_script("compare_models")
 
 REFERENCES = (
     "Nagaa jirtaa? Baayee gaarii dha.",
@@ -108,3 +133,98 @@ def test_align_refuses_a_prediction_that_belongs_to_no_benchmark_example() -> No
     with pytest.raises(BenchmarkError, match="do not belong to this benchmark") as error:
         align(benchmark, predictions)
     assert stray in str(error.value)
+
+
+# --- compare_models.py: two prediction files that do not cover the same ids ----
+
+
+def _write_benchmark(path: Path, references: tuple[str, ...] = REFERENCES) -> list[str]:
+    """A FLORES-shaped file in the stored schema; returns the amh->gaz example ids."""
+    lines = []
+    ids = []
+    for index, reference in enumerate(references):
+        pair_id = f"flores200:devtest:{index:04d}"
+        lines.append(
+            json.dumps(
+                {
+                    "pair_id": pair_id,
+                    "doc_id": "flores200:devtest",
+                    "raw_am": f"source {index}",
+                    "raw_om": reference,
+                }
+            )
+        )
+        ids.append(f"{pair_id}:{AMH_TO_GAZ.name}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return ids
+
+
+def _write_predictions(path: Path, outputs: dict[str, str]) -> Path:
+    path.write_text(
+        "".join(
+            json.dumps({"example_id": key, "output": value}) + "\n"
+            for key, value in outputs.items()
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _run(tmp_path: Path, baseline: dict[str, str], candidate: dict[str, str]) -> int:
+    return int(
+        compare_models.main(
+            [
+                "--benchmark",
+                str(tmp_path / "benchmark.jsonl"),
+                "--baseline",
+                str(_write_predictions(tmp_path / "baseline.jsonl", baseline)),
+                "--candidate",
+                str(_write_predictions(tmp_path / "candidate.jsonl", candidate)),
+                "--direction",
+                AMH_TO_GAZ.name,
+                "--resamples",
+                "10",
+                "--trials",
+                "10",
+                "--out",
+                str(tmp_path / "out"),
+            ]
+        )
+    )
+
+
+def _payload(tmp_path: Path) -> dict[str, object]:
+    written = tmp_path / "out" / "comparison.amh_Ethi-gaz_Latn.devtest.json"
+    return dict(json.loads(written.read_text(encoding="utf-8")))
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=BenchmarkError,
+    reason=(
+        "compare_models aligns each full prediction file against the shared subset, so "
+        "align() rejects the first id outside the intersection before coverage is written"
+    ),
+)
+def test_mismatched_example_ids_are_compared_on_the_intersection_and_reported(
+    tmp_path: Path,
+) -> None:
+    """One id only in the baseline, one only in the candidate, two shared.
+
+    The payload already has fields for exactly this case; they must be reached,
+    with the comparison run on the two shared sentences and the run marked
+    PARTIAL rather than complete.
+    """
+    ids = _write_benchmark(tmp_path / "benchmark.jsonl")
+    baseline = {key: REFERENCES[i] for i, key in enumerate(ids) if i != 3}
+    candidate = {key: REFERENCES[i] for i, key in enumerate(ids) if i != 0}
+
+    assert _run(tmp_path, baseline, candidate) == 0
+
+    coverage = _payload(tmp_path)["coverage"]
+    assert isinstance(coverage, dict)
+    assert coverage["examples_compared"] == 2
+    assert coverage["example_ids"] == [ids[1], ids[2]]
+    assert coverage["only_in_baseline"] == [ids[0]]
+    assert coverage["only_in_candidate"] == [ids[3]]
+    assert coverage["status"] == "PARTIAL"
