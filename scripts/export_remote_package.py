@@ -30,21 +30,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fidelqubee.collection.schema import read_jsonl
-from fidelqubee.governance.licensing import (
-    TRANSFERABLE_TO_REMOTE,
-    UsageRight,
-    resolve,
-)
+from fidelqubee.governance import transfer
 from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.inference.artifacts import LICENSE, REPO_ID, REVISION
-from fidelqubee.inference.session import PREPARATIONS
 from fidelqubee.training.config import ExperimentConfig
-from fidelqubee.training.examples import build_examples, content_hash, dataset_counts
 
 BLOCKED = 1
-TRANSFERABLE = TRANSFERABLE_TO_REMOTE
-"""Imported from the governance package rather than restated here, so the test
-that pins which permissions allow transfer does not have to import a script."""
+"""Exit code for every refusal here. One code, because every refusal has the
+same consequence: nothing was written and nothing may be uploaded."""
 
 CORPUS_FILES = (
     Path("data/processed/corpus.jsonl"),
@@ -147,7 +140,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     config = ExperimentConfig.read(args.config)
     dataset = json.loads(args.dataset.read_text(encoding="utf-8"))
-    preparation = next(p for p in PREPARATIONS if p.name == config.preparation)
 
     wanted = {
         pair_id: name
@@ -165,23 +157,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"BLOCKED: {len(missing)} manifest pair id(s) have no corpus record")
         return BLOCKED
 
+    # The gate itself is fidelqubee.governance.transfer, not a branch written
+    # out here. Round 06 reported this check as held while no test had ever
+    # entered the refusing branch, because a script cannot be imported without
+    # the training stack; tests/test_r06_chala.py now makes it fire.
     datasets_present = sorted({record.dataset for record in records.values()})
-    licensing_rows: list[str] = []
-    refused: list[str] = []
-    for name in datasets_present:
-        rights = resolve(REGISTRY[name].stack)
-        permission = rights[UsageRight.DATASET_REDISTRIBUTION]
-        attribution = rights[UsageRight.ATTRIBUTION_REQUIRED]
-        if permission not in TRANSFERABLE:
-            refused.append(f"{name}: dataset_redistribution={permission.value}")
-        labels = " / ".join(dict.fromkeys(record.licence_label for record in REGISTRY[name].stack))
-        licensing_rows.append(f"| `{name}` | {labels} | {permission.value} | {attribution.value} |")
-    if refused:
+    answers = transfer.verdicts(datasets_present, REGISTRY)
+    if blocked := transfer.refused(answers):
         print("BLOCKED: these datasets may not be transferred to a remote service:")
-        for row in refused:
-            print(f"  {row}")
+        for answer in blocked:
+            print(f"  {answer.reason}")
         return BLOCKED
+    licensing_rows = [
+        f"| `{answer.dataset_id}` | {' / '.join(answer.licence_labels)} | "
+        f"{answer.redistribution.value} | {answer.attribution_required.value} |"
+        for answer in answers
+    ]
 
+    # Imported here rather than at module scope because both reach
+    # fidelqubee.inference.session, which imports torch: a refused export must
+    # not need the training stack to say no, and the refusal path above is what
+    # a test can then drive on a clean environment. The deferred-import rule is
+    # broken deliberately and only below the gate.
+    from fidelqubee.inference.session import PREPARATIONS  # noqa: PLC0415
+    from fidelqubee.training.examples import (  # noqa: PLC0415
+        build_examples,
+        content_hash,
+        dataset_counts,
+    )
+
+    preparation = next(p for p in PREPARATIONS if p.name == config.preparation)
     examples = build_examples(
         [records[pair_id] for pair_id in sorted(records)], preparation=preparation
     )
