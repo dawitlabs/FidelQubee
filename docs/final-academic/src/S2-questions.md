@@ -340,9 +340,9 @@ padding differs between batch sizes. The project does not claim exact invariance
 separate commits.
 
 **Q117. What is the registered configuration?** Batch 8 with accumulation 2, effective batch
-16, three epochs, 339 optimizer steps, config hash `14b8db6f46af404e...`.
+16, three epochs, 342 optimizer steps, config hash `14b8db6f46af404e...`.
 
-**Q118. What actually ran?** Batch 4 with accumulation 4, 39 optimizer steps, 0.3516 epochs,
+**Q118. What actually ran?** Batch 4 with accumulation 4, 40 optimizer steps, 0.3516 epochs,
 config hash `78dcb572109b66a6...`.
 
 **Q119. Why the difference?** No GPU. The pilot was reduced to fit available CPU time.
@@ -450,7 +450,7 @@ because that is what noise does.
 forbids the test set from influencing selection, prevented a claim about a direction that
 does not exist.
 
-**Q154. Why is no improvement expected here?** 39 steps, 0.3516 epochs, 1,820 examples from
+**Q154. Why is no improvement expected here?** 40 steps, 0.3516 epochs, 1,820 examples from
 two datasets, 0.19% of parameters trainable, one seed, 40 test sentences.
 
 **Q155. What did the error analysis find?** Four findings per system in one direction and
