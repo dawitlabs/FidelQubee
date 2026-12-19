@@ -178,6 +178,22 @@ Coverage: 40 of 40 in the registered comparison view, status `complete`, out of
 registered and were **not** evaluated; this is a 40-sentence comparison and is
 labelled as one, never as a devtest benchmark.
 
+**Read as inconclusive, not negative.** The intervals include gains of most of a
+chrF++ point as readily as small losses, and the test cannot resolve anything
+under roughly half a point; why that is absence of evidence and not evidence of
+absence is set out in
+[`adaptation-results.md`](../research/adaptation-results.md#why-the-pilot-result-is-inconclusive-not-negative).
+
+**Review of the paired evaluation.** `scripts/compare_models.py` failed with an
+error, instead of reporting `PARTIAL`, when the two prediction files did not
+hold the same example ids, and counted ids outside the benchmark view as
+compared. Both are fixed. Neither affected this table, whose two files held the
+same 40 ids. `tests/test_r06_wubgzer.py` now holds the id-mismatch cases and
+checks that this table, the evidence file, the research note, chapter 16 and the
+figure data agree. One discrepancy is open: this report gives the pilot 39
+optimizer steps, while its epochs, `checkpoint-40` and the configuration all
+imply 40 ([evidence](ROUND_06_EVIDENCE.md#open-discrepancy-39-or-40-optimizer-steps)).
+
 `gaz_Latn->amh_Ethi` **reversed sign** between development (+0.0563) and
 held-out devtest (-0.0652). Both are noise, and noise disagrees. This is what
 final-test-driven selection would have converted into a reported effect, and the
