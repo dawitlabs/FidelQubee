@@ -88,6 +88,24 @@ looked separable in one direction and this report would have claimed a direction
 not exist. The frozen registration forbade exactly that, and this is the first round in which
 the prohibition had something real to prevent.
 
+## Inconclusive, not negative
+
+Six intervals containing zero is absence of evidence of an effect, not evidence of its absence.
+
+- The `amh_Ethi` to `gaz_Latn` chrF++ interval runs from -0.36 to +0.91: as consistent with an
+  adapter that gains most of a point as with one that loses a third of one.
+- The test resolves nothing below roughly half a chrF++ point, and a pilot this short, starting
+  exactly at the pretrained weights, was never expected to move further than that.
+- The intervals are sentence-level over correlated sentences, so a document-level interval
+  would be wider, not narrower.
+- One seed, so run-to-run variation is unmeasured.
+- Development and devtest disagree on the sign in `gaz_Latn` to `amh_Ethi`.
+
+Settling it needs an interval that leaves zero: the registered 339-step run, more devtest
+sentences and several seeds. A claim that adaptation does *not* help would need more again, an
+interval inside an equivalence margin agreed in advance, and none was registered. The full
+argument is in `docs/research/adaptation-results.md`.
+
 ## Why no improvement is the expected outcome here
 
 Stated so the negative result is not mistaken for evidence that LoRA adaptation cannot work
