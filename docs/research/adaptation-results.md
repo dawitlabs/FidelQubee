@@ -53,8 +53,9 @@ randomization.
 | BLEU | 4.4187 | 4.4099 | -0.0088 | [-0.1242, +0.0208] | 0.636 |
 | chrF | 25.0932 | 25.0381 | -0.0551 | [-0.4629, +0.2739] | 0.826 |
 
-Six intervals, six containing zero. The largest effect is +0.24 chrF++ with an
-interval almost four times its own width. There is no measurable improvement
+Six intervals, six containing zero. The largest chrF++ effect is +0.24 with an
+interval 1.26 points wide, more than five times the effect, reaching -0.36 on
+one side and +0.91 on the other. There is no measurable improvement
 here, and there is no measurable regression either.
 
 ## The development set said something different

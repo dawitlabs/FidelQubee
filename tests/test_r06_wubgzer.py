@@ -384,3 +384,21 @@ def test_the_development_reversal_is_the_difference_in_the_chart_statistics() ->
     for relative in ("docs/rounds/ROUND_06_REPORT.md", "docs/research/adaptation-results.md"):
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "+0.0563" in text and "-0.0652" in text, relative
+
+
+def test_the_stated_width_of_the_largest_chrf_plus_plus_interval() -> None:
+    """'1.26 points wide, more than five times the effect'.
+
+    The earlier wording, 'almost four times its own width', matched the upper
+    bound over the effect (3.7) and not the width over the effect (5.2).
+    """
+    row = _paired_rows(TABLES[0])[("amh->gaz", "chrF++")]
+    width = row["high"] - row["low"]
+    assert round(width, 2) == 1.26
+    assert 5.0 < width / row["difference"] < 6.0
+    for relative in (
+        "docs/research/adaptation-results.md",
+        "docs/final-academic/src/16-results.md",
+    ):
+        text = " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+        assert "1.26 points wide, more than five times the effect" in text, relative
