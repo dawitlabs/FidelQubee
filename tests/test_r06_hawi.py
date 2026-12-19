@@ -22,7 +22,13 @@ from fidelqubee.training.authorization import (
     assert_disjoint_from_benchmark,
     assert_examples_authorized,
 )
-from fidelqubee.training.examples import build_examples, direction_counts, pair_ids
+from fidelqubee.training.examples import (
+    build_examples,
+    direction_counts,
+    pair_ids,
+    reverse_leakage,
+    split_by_pair,
+)
 from tests.factories import build_record
 
 
@@ -101,6 +107,22 @@ def test_an_unresolved_dataset_license_keeps_records_out_of_the_manifest() -> No
 
     assert manifest.authorized_pairs == 2
     assert manifest.refusal_totals()["training_permission_unresolved"] == 2
+
+
+def test_a_held_out_record_is_not_authorized_for_training() -> None:
+    held_out = [
+        build_record(
+            f"{AMHARIC_TEXT} held {index}",
+            f"{OROMO_TEXT} held {index}",
+            dataset="tico19",
+            split=Split.TEST,
+        )
+        for index in range(2)
+    ]
+    manifest = manifest_for(held_out)
+
+    assert manifest.authorized_pairs == 0
+    assert manifest.refusal_totals()["held_out_split"] == 2
 
 
 def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
