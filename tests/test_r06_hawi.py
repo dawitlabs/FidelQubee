@@ -149,6 +149,14 @@ def test_an_authorized_example_without_a_corpus_record_is_refused() -> None:
         assert_examples_authorized(examples, {}, manifest, purpose="round-06 hawi trace")
 
 
+def test_pair_split_is_stable_across_example_order() -> None:
+    examples = build_examples(records(30))
+    first = split_by_pair(examples, development_fraction=0.2, seed=11)
+    reversed_order = split_by_pair(tuple(reversed(examples)), development_fraction=0.2, seed=11)
+
+    assert pair_ids(first[1]) == pair_ids(reversed_order[1])
+
+
 def test_reversed_examples_never_cross_the_pair_split_boundary() -> None:
     examples = build_examples(records(50))
     train, development = split_by_pair(examples, development_fraction=0.2, seed=7)
