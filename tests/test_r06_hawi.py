@@ -1,0 +1,64 @@
+"""Round 06 trace and split regressions for Hawi's assigned workflow.
+
+These tests connect corpus authorization, bidirectional example construction,
+encoding, and pair-level dataset splitting.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from fidelqubee.governance import training_manifest
+from fidelqubee.governance.registry import REGISTRY
+from fidelqubee.governance.training_manifest import (
+    TrainingManifest,
+    UnauthorizedTrainingDataError,
+)
+from fidelqubee.collection.schema import ParallelRecord, Split
+from fidelqubee.training.authorization import assert_examples_authorized
+from fidelqubee.training.examples import build_examples
+from tests.factories import build_record
+
+
+AMHARIC_TEXT = "ይህ የአማርኛ ዓረፍተ ነገር ነው"
+OROMO_TEXT = "Kun hima afaan Oromoo ti"
+
+
+def records(count: int) -> list[ParallelRecord]:
+    """Create deterministic, authorized-source records for the trace tests."""
+    return [
+        build_record(
+            f"{AMHARIC_TEXT} {index}",
+            f"{OROMO_TEXT} {index}",
+            dataset="tico19",
+            split=Split.TRAIN,
+        )
+        for index in range(count)
+    ]
+
+
+def manifest_for(records_to_authorize: list[ParallelRecord]) -> TrainingManifest:
+    return training_manifest.build(
+        records_to_authorize,
+        REGISTRY,
+        (),
+        generated_at="2026-12-08T00:00:00+00:00",
+        corpus_path="tests/test_r06_hawi.py",
+    )
+
+
+def test_a_pair_outside_the_authorized_manifest_is_refused() -> None:
+    authorized_records = records(3)
+    manifest = manifest_for(authorized_records)
+
+    intruder = build_record(
+        "ሌላ ዓረፍተ ነገር",
+        "Hima biraa",
+        dataset="tico19",
+        split=Split.TRAIN,
+    )
+    examples = build_examples([*authorized_records, intruder])
+    lookup = {record.pair_id: record for record in [*authorized_records, intruder]}
+
+    with pytest.raises(UnauthorizedTrainingDataError, match="outside the authorized"):
+        assert_examples_authorized(examples, lookup, manifest, purpose="round-06 hawi trace")
