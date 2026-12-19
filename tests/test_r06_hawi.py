@@ -244,6 +244,13 @@ def test_generation_groups_examples_by_direction() -> None:
     assert all(len(group) == 3 for _, group in groups)
 
 
+def test_invalid_split_fraction_is_refused() -> None:
+    examples = build_examples(records(4))
+
+    with pytest.raises(ValueError, match="must lie in"):
+        split_by_pair(examples, development_fraction=1.0, seed=1)
+
+
 def test_reversed_examples_never_cross_the_pair_split_boundary() -> None:
     examples = build_examples(records(50))
     train, development = split_by_pair(examples, development_fraction=0.2, seed=7)
