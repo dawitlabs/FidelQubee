@@ -142,6 +142,14 @@ def test_a_training_sentence_shared_with_a_reserved_benchmark_is_refused() -> No
         assert_disjoint_from_benchmark(examples, reserved, purpose="round-06 hawi trace")
 
 
+def test_benchmark_disjointness_is_case_and_whitespace_insensitive() -> None:
+    examples = build_examples(records(1))
+    reserved = ("  " + examples[0].raw_target.upper() + "  ",)
+
+    with pytest.raises(UnauthorizedTrainingDataError):
+        assert_disjoint_from_benchmark(examples, reserved, purpose="round-06 hawi trace")
+
+
 def test_an_empty_training_set_is_refused() -> None:
     manifest = manifest_for(records(2))
 
