@@ -23,7 +23,7 @@ from fidelqubee.training.authorization import (
     assert_examples_authorized,
 )
 from fidelqubee.tokenization.pretrained import NLLB_DIR, load_nllb
-from fidelqubee.training.encoding import by_direction, encode
+from fidelqubee.training.encoding import EncodingError, by_direction, encode, verify
 from fidelqubee.training.examples import (
     build_examples,
     clean_target,
@@ -203,6 +203,21 @@ def test_encoding_preserves_source_and_target_language_conditioning() -> None:
     assert all(item.labels[0] == item.target_language_id for item in forward)
     assert all(item.input_ids[0] == item.source_language_id for item in backward)
     assert all(item.labels[0] == item.target_language_id for item in backward)
+
+
+@needs_tokenizer
+def test_a_wrong_source_language_token_is_caught() -> None:
+    tokenizer, _ = load_nllb()
+    encoded = encode(
+        build_examples(records(1)),
+        tokenizer,
+        max_source_tokens=64,
+        max_target_tokens=64,
+    )
+    broken = replace(encoded[0], input_ids=(256_010, *encoded[0].input_ids[1:]))
+
+    with pytest.raises(EncodingError, match="expected source language id"):
+        verify((broken,), tokenizer)
 
 
 def test_generation_groups_examples_by_direction() -> None:
