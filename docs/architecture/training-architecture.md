@@ -193,6 +193,19 @@ its fields. A hand-edited learning rate therefore cannot be presented as the
 registered configuration. `variant()` and `differences()` make the pilot's
 divergence from the registered run a recorded diff rather than a claim.
 
+### `training.checkpoints`
+
+The resume guard and the checkpoint ordering, in one module that imports no part
+of the training stack, for the same reason `optimizer_steps` sits in
+`training.config`: a gate behind `training.loop`'s `import torch` cannot run on
+the environment `make install` produces, so in CI it wears a green tick without
+executing. `assert_resumable` compares the configuration a resume is given
+against the one recorded in `configuration.json` when the run started, and
+`latest_checkpoint` resolves "latest" by `global_step` rather than by directory
+name, because `checkpoint-113` sorts before `checkpoint-40` as a string. `loop`
+re-exports `record_configuration` and `assert_resumable`, so the training path is
+still assembled in one place.
+
 ### `training.selection`
 
 Direction-balanced, development-only. A checkpoint is admissible only if

@@ -61,6 +61,11 @@ from transformers import (
 from fidelqubee.evaluation.metrics import score
 from fidelqubee.inference.artifacts import ModelArtifacts, resolve
 from fidelqubee.tokenization.pretrained import load_nllb, token_id, verify_language_ids
+from fidelqubee.training.checkpoints import (
+    CONFIGURATION_RECORD,
+    assert_resumable,
+    record_configuration,
+)
 from fidelqubee.training.config import ExperimentConfig, optimizer_steps
 from fidelqubee.training.dataset import TranslationDataset
 from fidelqubee.training.encoding import (
@@ -70,7 +75,26 @@ from fidelqubee.training.encoding import (
     encode,
     frozen_parameter_fingerprint,
 )
+from fidelqubee.training.errors import TrainingError
 from fidelqubee.training.examples import DirectionalExample
+
+__all__ = [
+    "CONFIGURATION_RECORD",
+    "TrainingError",
+    "assert_resumable",
+    "record_configuration",
+]
+"""The names this module re-exports rather than defines.
+
+The resume guard and the error type moved to
+:mod:`fidelqubee.training.checkpoints` and :mod:`fidelqubee.training.errors`,
+neither of which imports torch, transformers or peft, so a gate over them runs
+on the environment ``make install`` produces instead of erroring on collection.
+Callers and ``tests/test_training.py`` still reach them through this module,
+which stays the one place the training path is assembled. ``__all__`` is mypy's
+explicit re-export marker, required under ``strict``; everything else this
+module offers is defined here and needs no entry.
+"""
 
 ROLE_BY_PARENT = {
     "encoder.layers": "encoder_self_attention",
@@ -82,10 +106,6 @@ ROLE_BY_PARENT = {
 Written as path fragments because the names are version-specific and the whole
 point of :func:`inventory` is to read them rather than predict them.
 """
-
-
-class TrainingError(RuntimeError):
-    """A training run cannot proceed, or has produced an unusable state."""
 
 
 def write_atomically(path: Path, payload: object) -> None:
@@ -722,44 +742,6 @@ def collator(tokenizer: NllbTokenizer, model: torch.nn.Module) -> DataCollatorFo
         label_pad_token_id=LABEL_PAD,
         padding=True,
         return_tensors="pt",
-    )
-
-
-CONFIGURATION_RECORD = "configuration.json"
-"""Where a run stores the configuration it started under.
-
-Resume is the one place a configuration change is invisible. ``trainer.train``
-restores the optimizer, the scheduler and the step counter from the checkpoint
-and then runs under whatever arguments it was just given, so a resumed run with
-a different learning rate, batch size or epoch budget produces a single adapter
-whose provenance is two configurations and whose record names one. Nothing
-raises, and the loss curve looks ordinary.
-"""
-
-
-def record_configuration(run_dir: Path, config: ExperimentConfig) -> None:
-    """Store the configuration this run is executing, for a later resume."""
-    run_dir.mkdir(parents=True, exist_ok=True)
-    config.write(run_dir / CONFIGURATION_RECORD)
-
-
-def assert_resumable(run_dir: Path, config: ExperimentConfig) -> None:
-    """Raise unless the configuration matches the one the run started under."""
-    recorded_path = run_dir / CONFIGURATION_RECORD
-    if not recorded_path.exists():
-        raise TrainingError(
-            f"--resume was given but {recorded_path} is absent, so the configuration "
-            "the checkpoints were produced under cannot be verified. A run started "
-            "before this check existed has to be restarted rather than resumed."
-        )
-    recorded = ExperimentConfig.read(recorded_path)
-    if recorded.content_hash() == config.content_hash():
-        return
-    raise TrainingError(
-        "--resume was given under a different configuration: the checkpoints were "
-        f"produced under {recorded.content_hash()[:12]} and this run is "
-        f"{config.content_hash()[:12]}. Differences: {recorded.differences(config)}. "
-        "Resuming would produce one adapter from two configurations and record one."
     )
 
 
