@@ -1,0 +1,25 @@
+digraph infer {
+  rankdir=LR;
+  bgcolor="transparent"; pad=0.06; nodesep=0.22; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.12,0.07"];
+  edge [color="#4a5160", penwidth=1.0, arrowsize=0.6, fontname="Noto Sans", fontsize=7.5];
+
+  inp [label="User input\nsentence"];
+  lang [label="Language selection\nexplicit verb:\namharic | oromo"];
+  norm [label="Normalization\nsame profile\nas training"];
+  tok [label="Tokenization\nrefuse above\n512 tokens", style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  enc [label="Encoder\n12 layers\ncontextual states"];
+  dec [label="Decoder\n12 layers, first token\nforced to target id"];
+  beam [label="Beam search\nbeam = 2"];
+  detok [label="Detokenization\nstrip language\ntoken"];
+  outp [label="Translation\noutput"];
+  inp -> lang -> norm -> tok;
+  tok -> enc [constraint=false];
+  enc -> dec -> beam -> detok -> outp;
+  {rank=same; inp; enc;}
+  {rank=same; lang; dec;}
+  {rank=same; norm; beam;}
+  {rank=same; tok; detok;}
+
+}

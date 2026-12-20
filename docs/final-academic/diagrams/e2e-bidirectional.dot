@@ -1,0 +1,17 @@
+digraph bidir {
+  rankdir=LR;
+  bgcolor="transparent"; pad=0.06; nodesep=0.22; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.12,0.07"];
+  edge [color="#4a5160", penwidth=1.0, arrowsize=0.6, fontname="Noto Sans", fontsize=7.5];
+
+  am [label="Amharic sentence\n(Ethiopic Fidel)"];
+  om [label="Afaan Oromoo sentence\n(Latin Qubee)"];
+  model [label="One NLLB-200 model\none set of weights\n(+ one LoRA adapter)", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+  am2om [label="forced BOS = gaz_Latn\n(id 256135)", style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  om2am [label="forced BOS = amh_Ethi\n(id 256009)", style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  outom [label="Afaan Oromoo\ntranslation"];
+  outam [label="Amharic\ntranslation"];
+  am -> model [label=" src amh_Ethi"]; om -> model [label=" src gaz_Latn"];
+  model -> am2om -> outom; model -> om2am -> outam;
+}
