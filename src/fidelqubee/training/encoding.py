@@ -25,16 +25,24 @@ them.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
-
-import torch
-from torch.utils.data import Dataset
-from transformers import NllbTokenizer
+from typing import TYPE_CHECKING
 
 from fidelqubee.inference.session import Direction
 from fidelqubee.tokenization.pretrained import token_id
 from fidelqubee.training.examples import DirectionalExample
+
+if TYPE_CHECKING:
+    # Both are annotations only -- `torch.nn.Module` on
+    # :func:`frozen_parameter_fingerprint`, whose body is duck-typed, and
+    # `NllbTokenizer` on :func:`encode` and :func:`verify`. The one piece of this
+    # module that needed torch at runtime was TranslationDataset, which
+    # subclasses torch's Dataset and now lives in
+    # :mod:`fidelqubee.training.dataset`. Keeping the import here put torch
+    # behind every importer of this module, including Round 06's own gates.
+    import torch
+    from transformers import NllbTokenizer
 
 LABEL_PAD = -100
 """The id cross-entropy ignores. Padding labels with the tokenizer's pad id
@@ -230,32 +238,6 @@ def _distribution(lengths: Sequence[int]) -> dict[str, int | float]:
         "p99": lengths[min(count - 1, int(count * 0.99))],
         "max": lengths[-1],
     }
-
-
-class TranslationDataset(Dataset[dict[str, list[int]]]):
-    """Pre-encoded examples, indexable by the trainer.
-
-    Encoding happens once in the constructor rather than per epoch: the corpus
-    is small enough that the whole tokenized set costs little memory, and
-    encoding lazily would put the tokenizer's mutable language state inside the
-    data loader, where the direction set by one worker would be read by another.
-    """
-
-    def __init__(self, encoded: Sequence[EncodedExample]) -> None:
-        self.encoded = tuple(encoded)
-
-    def __iter__(self) -> Iterator[dict[str, list[int]]]:
-        # Yields the feature dicts, not the EncodedExample objects: Transformers'
-        # LengthGroupedSampler infers lengths by iterating the dataset and doing
-        # len(feature["input_ids"]) on each item, so iteration that yielded the
-        # dataclasses would break length grouping inside the sampler.
-        return (example.features() for example in self.encoded)
-
-    def __len__(self) -> int:
-        return len(self.encoded)
-
-    def __getitem__(self, index: int) -> dict[str, list[int]]:
-        return self.encoded[index].features()
 
 
 def frozen_parameter_fingerprint(model: torch.nn.Module) -> str:

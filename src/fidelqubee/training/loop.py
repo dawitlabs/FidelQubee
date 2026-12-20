@@ -62,10 +62,10 @@ from fidelqubee.evaluation.metrics import score
 from fidelqubee.inference.artifacts import ModelArtifacts, resolve
 from fidelqubee.tokenization.pretrained import load_nllb, token_id, verify_language_ids
 from fidelqubee.training.config import ExperimentConfig, optimizer_steps
+from fidelqubee.training.dataset import TranslationDataset
 from fidelqubee.training.encoding import (
     LABEL_PAD,
     EncodedExample,
-    TranslationDataset,
     by_direction,
     encode,
     frozen_parameter_fingerprint,
