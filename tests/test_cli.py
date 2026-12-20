@@ -16,6 +16,8 @@ from types import ModuleType
 
 import pytest
 
+from fidelqubee.inference.session import Direction
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fq.py"
 
 
@@ -112,3 +114,53 @@ def test_a_missing_benchmark_file_is_blocked_not_a_crash(
 def test_blocked_and_usage_codes_are_distinct() -> None:
     assert fq.BLOCKED == 1
     assert fq.USAGE == 2
+
+
+def _chat(lines: list[str]) -> tuple[list[tuple[str, str]], list[str], list[str]]:
+    feed = iter(lines)
+    prompts: list[str] = []
+    translated: list[tuple[str, str]] = []
+    written: list[str] = []
+
+    def read(prompt: str) -> str | None:
+        prompts.append(prompt)
+        return next(feed, None)
+
+    def translate_one(text: str, direction: Direction) -> str:
+        translated.append((text, direction.name))
+        return "out"
+
+    fq.chat_loop(translate_one, read, written.append)
+    return translated, prompts, written
+
+
+def test_chat_starts_amharic_to_oromo_and_switches_only_on_command() -> None:
+    translated, prompts, _ = _chat(["ሰላም", "/om", "Akkam jirtu?", "/am", "ሰላም"])
+    assert translated == [
+        ("ሰላም", "amh_Ethi->gaz_Latn"),
+        ("Akkam jirtu?", "gaz_Latn->amh_Ethi"),
+        ("ሰላም", "amh_Ethi->gaz_Latn"),
+    ]
+    assert prompts[:3] == ["amh_Ethi> ", "amh_Ethi> ", "gaz_Latn> "]
+
+
+def test_chat_never_detects_the_direction_from_the_script() -> None:
+    translated, _, _ = _chat(["Akkam jirtu?"])
+    assert translated == [("Akkam jirtu?", "amh_Ethi->gaz_Latn")]
+
+
+def test_chat_ends_on_quit_or_end_of_input_and_skips_blank_lines() -> None:
+    translated, _, _ = _chat(["", "   ", "/quit", "never translated"])
+    assert translated == []
+    translated, _, _ = _chat([])
+    assert translated == []
+
+
+def test_an_unknown_chat_command_prints_help_instead_of_translating() -> None:
+    translated, _, written = _chat(["/help"])
+    assert translated == []
+    assert written.count(fq.CHAT_HELP) == 2
+
+
+def test_chat_is_a_cli_command() -> None:
+    assert fq.build_parser().parse_args(["chat", "--beams", "2"]).command == "chat"

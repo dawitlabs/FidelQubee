@@ -14,6 +14,7 @@ number it did not compute.
     fq.py benchmark --adapter <dir> ...         the same, through a LoRA adapter
     fq.py score --split dev                     metrics over existing predictions
     fq.py metadata                              session configuration, no weights
+    fq.py chat                                  load once, translate line by line
 
 `--adapter` attaches a PEFT adapter whose `fidelqubee-adapter.json` card is
 verified against the loaded checkpoint's revision and weight digest first. The
@@ -74,6 +75,11 @@ def _settings(args: argparse.Namespace) -> GenerationSettings:
 
 
 def _session(args: argparse.Namespace) -> TranslationSession:
+    print(
+        "loading model (first run after a model change re-verifies 2.46 GB)...",
+        file=sys.stderr,
+        flush=True,
+    )
     return TranslationSession.load(
         preparation=_preparation(args.preparation),
         settings=_settings(args),
@@ -104,9 +110,13 @@ def _predictions_path(args: argparse.Namespace, direction: Direction) -> Path:
 
 
 def inspect(_: argparse.Namespace) -> int:
-    """Print the artifact inventory without loading a single weight."""
+    """Print the artifact inventory without loading a single weight.
+
+    Re-reads every byte: this is the explicit integrity check, so it never
+    trusts digests remembered from an earlier run.
+    """
     try:
-        inventory = resolve(require_weights=False)
+        inventory = resolve(require_weights=False, verification_cache=None)
     except ArtifactError as error:
         print(f"blocked: {error}", file=sys.stderr)
         return BLOCKED
@@ -140,6 +150,54 @@ def translate(args: argparse.Namespace, target: Direction) -> int:
             )
             if translation.truncated:
                 print("  WARNING: input was truncated; this translates part of the sentence")
+    return 0
+
+
+CHAT_HELP = "/am  Amharic -> Afaan Oromoo   /om  Afaan Oromoo -> Amharic   /quit  exit"
+
+
+def chat_loop(
+    translate_one: Callable[[str, Direction], str],
+    read: Callable[[str], str | None],
+    write: Callable[[str], None],
+    direction: Direction = AMH_TO_GAZ,
+) -> None:
+    """Translate each line in the current direction; /am and /om switch it.
+
+    The direction is always the user's explicit choice and never detected from
+    the text, the same contract as the `amharic` and `oromo` commands.
+    ``read`` takes the prompt and returns a line, or ``None`` at end of input.
+    """
+    write(CHAT_HELP)
+    while (raw := read(f"{direction.source}> ")) is not None:
+        line = raw.strip()
+        if not line:
+            continue
+        if line in ("/quit", "/exit", "/q"):
+            return
+        if line in ("/am", "/om"):
+            direction = AMH_TO_GAZ if line == "/am" else GAZ_TO_AMH
+        elif line.startswith("/"):
+            write(CHAT_HELP)
+        else:
+            write(f"{direction.target}: {translate_one(line, direction)}")
+
+
+def _read_line(prompt: str) -> str | None:
+    try:
+        return input(prompt)
+    except EOFError:
+        return None
+
+
+def chat(args: argparse.Namespace) -> int:
+    session = _session(args)
+
+    def translate_one(text: str, direction: Direction) -> str:
+        result = session.translate([text], direction)[0]
+        return f"{result.text}   [{result.seconds:.1f}s]"
+
+    chat_loop(translate_one, _read_line, print)
     return 0
 
 
@@ -324,6 +382,8 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--json", action="store_true")
         _common(command)
 
+    _common(sub.add_parser("chat", help="load the model once, then translate line by line"))
+
     bench = sub.add_parser("benchmark", help="translate a benchmark split")
     _benchmark_args(bench)
     _common(bench)
@@ -358,6 +418,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "metadata": metadata,
         "amharic": lambda a: translate(a, AMH_TO_GAZ),
         "oromo": lambda a: translate(a, GAZ_TO_AMH),
+        "chat": chat,
         "benchmark": benchmark,
         "score": score,
         "train": train,
