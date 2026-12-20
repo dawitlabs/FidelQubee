@@ -113,7 +113,19 @@ pretty = true
 untyped_calls_exclude = ["transformers"]
 
 [[tool.mypy.overrides]]
-module = ["torch.*", "sacrebleu.*", "transformers.*", "datasets.*", "peft.*", "gradio.*"]
+module = [
+  "torch.*",
+  "sacrebleu.*",
+  "transformers.*",
+  "datasets.*",
+  "peft.*",
+  "gradio.*",
+  # Pulled in by the `train` extra, which CI does not install: tokenizers is a
+  # direct dependency and huggingface_hub arrives through transformers. Neither
+  # has a light extra to install instead, the way sentencepiece has `tokenizer`.
+  "tokenizers.*",
+  "huggingface_hub.*",
+]
 ignore_missing_imports = true
 
 # sentencepiece ships py.typed, so mypy checks its generated protobuf module,
