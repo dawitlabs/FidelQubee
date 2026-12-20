@@ -62,10 +62,17 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-
-from transformers import MBart50Tokenizer, NllbTokenizer, PreTrainedTokenizerBase
+from typing import TYPE_CHECKING
 
 from fidelqubee.tokenization.requirements import ETHIOPIC_BLOCKS
+
+if TYPE_CHECKING:
+    # Transformers is needed to *construct* a tokenizer, which only the three
+    # loaders below do, each importing it where it is used. At module scope it
+    # pulls the training stack into every importer of this module, including six
+    # test modules that only want the published language ids and the artifact
+    # paths. `from __future__ import annotations` keeps these annotations strings.
+    from transformers import MBart50Tokenizer, NllbTokenizer, PreTrainedTokenizerBase
 
 AMHARIC = "amh_Ethi"
 GAZ = "gaz_Latn"
@@ -288,6 +295,8 @@ def load_nllb(
             f"artifact configuration, read {len(codes)}. The audit cannot run "
             "against a tokenizer whose language set is unknown."
         )
+    from transformers import NllbTokenizer  # noqa: PLC0415
+
     tokenizer = NllbTokenizer.from_pretrained(
         str(directory),
         local_files_only=True,
@@ -337,6 +346,8 @@ def reconstruct_without_tokenizer_json(
             f"{directory} carries tokenizer.json, so there is nothing to "
             "reconstruct and this function would measure the correct path."
         )
+    from transformers import NllbTokenizer  # noqa: PLC0415
+
     codes = _declared_codes(directory)
     tokenizer = NllbTokenizer.from_pretrained(
         str(directory),
@@ -354,6 +365,8 @@ def load_mbart(directory: Path = MBART_DIR) -> tuple[MBart50Tokenizer, LoadDiagn
     finding, and :mod:`fidelqubee.tokenization.extension` measures what adding
     them costs.
     """
+    from transformers import MBart50Tokenizer  # noqa: PLC0415
+
     tokenizer = MBart50Tokenizer.from_pretrained(str(directory), local_files_only=True)
     codes = tuple(sorted(getattr(tokenizer, "lang_code_to_id", {})))
     if len(codes) != EXPECTED_MBART_CODES:

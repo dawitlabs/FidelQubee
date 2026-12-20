@@ -50,10 +50,10 @@ from fidelqubee.training.authorization import (
     assert_examples_authorized,
 )
 from fidelqubee.training.config import ConfigError, ExperimentConfig
+from fidelqubee.training.dataset import TranslationDataset
 from fidelqubee.training.encoding import (
     LABEL_PAD,
     EncodingError,
-    TranslationDataset,
     by_direction,
     encode,
     frozen_parameter_fingerprint,
