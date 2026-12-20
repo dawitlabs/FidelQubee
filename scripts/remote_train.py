@@ -126,6 +126,27 @@ def write_atomically(path: Path, payload: Mapping[str, object]) -> None:
     scratch.replace(path)
 
 
+def checkpoints_by_step(checkpoints: Path) -> list[Path]:
+    """Checkpoint directories in step order, not in name order.
+
+    ``checkpoint-<global step>`` is a name, and ``sorted()`` over names compares
+    them as text, so ``checkpoint-113`` files before ``checkpoint-40``. A run
+    that saves every 40 steps over 113 writes all three and a name sort reports
+    the last one in the middle.
+
+    This file is standalone by design, so it carries its own copy of the rule
+    ``fidelqubee.training.checkpoints`` enforces, the way it carries its own copy
+    of the accumulation fix. The library version refuses a name whose step will
+    not parse; here the sort is the whole point, and a directory this script did
+    not write is not expected beside the ones it did.
+
+    Directories only: ``glob`` matches a stray ``checkpoint-40.json`` too, and a
+    file has no step to sort on.
+    """
+    found = (path for path in checkpoints.glob("checkpoint-*") if path.is_dir())
+    return sorted(found, key=lambda path: int(path.name.split("-")[1]))
+
+
 def inspect_environment() -> dict[str, object]:
     """Everything a later reader needs in order to say what this run ran on."""
     import torch  # noqa: PLC0415
@@ -619,10 +640,7 @@ def main() -> int:  # noqa: PLR0915 - the remote trainer is one linear procedure
     trainer.loss_is_scaled_for_ga = False
     resume = None
     if args.resume:
-        found = sorted(
-            (out / "checkpoints").glob("checkpoint-*"),
-            key=lambda path: int(path.name.split("-")[1]),
-        )
+        found = checkpoints_by_step(out / "checkpoints")
         if not found:
             raise SystemExit("--resume given but no checkpoint exists")
         resume = str(found[-1])
@@ -671,7 +689,7 @@ def main() -> int:  # noqa: PLR0915 - the remote trainer is one linear procedure
             "metrics": result.metrics,
             "runtime_seconds": round(elapsed, 1),
             "log_history": trainer.state.log_history,
-            "checkpoints": sorted(p.name for p in (out / "checkpoints").glob("checkpoint-*")),
+            "checkpoints": [p.name for p in checkpoints_by_step(out / "checkpoints")],
             "tensorboard_event_files": sorted(
                 p.name for p in (out / "logs").glob("events.out.tfevents*")
             ),
