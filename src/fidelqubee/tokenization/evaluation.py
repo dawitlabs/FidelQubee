@@ -44,10 +44,17 @@ import statistics
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import sentencepiece as spm
-from transformers import PreTrainedTokenizerBase
+
+if TYPE_CHECKING:
+    # Annotation only, on HuggingFaceCandidate.tokenizer. Importing it at module
+    # scope pulls transformers, and with it the whole training stack, into every
+    # module that touches tokenizer evaluation -- including six test modules that
+    # never use it. `from __future__ import annotations` keeps the annotation a
+    # string at runtime.
+    from transformers import PreTrainedTokenizerBase
 
 LONG_WORD_CHARACTERS = 12
 """Where a word counts as long, for the fragmentation measurement.

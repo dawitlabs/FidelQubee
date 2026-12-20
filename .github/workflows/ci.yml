@@ -38,7 +38,12 @@ jobs:
         run: uv python install
 
       - name: Sync dependencies (no PyTorch, no model downloads)
-        run: uv sync --extra eval --group dev --frozen
+        # `tokenizer` and `scrape` are the two extras that carry no training
+        # stack: sentencepiece, protobuf and beautifulsoup4, a few MB in all.
+        # Without them mypy cannot see sentencepiece or bs4 and reports the
+        # tokenization and scraping modules as missing imports. `train` stays
+        # out -- it pulls PyTorch.
+        run: uv sync --extra eval --extra tokenizer --extra scrape --group dev --frozen
 
       - name: Lint
         run: uv run ruff check src tests scripts
@@ -47,7 +52,19 @@ jobs:
         run: uv run ruff format --check src tests scripts
 
       - name: Type check
-        run: uv run mypy
+        # Three strict checks cannot be evaluated where the training stack is
+        # absent, because torch, transformers and peft resolve to Any:
+        # a `type: ignore` these modules need when the stack is installed reads
+        # as unused without it, a Trainer callback subclasses Any rather than
+        # TrainerCallback, and a torch decorator is untyped. Relaxing them here
+        # keeps every other strict check switched on. A machine with the stack
+        # runs plain `uv run mypy`, which is `make check`, and must stay clean
+        # under all three.
+        run: >-
+          uv run mypy
+          --no-warn-unused-ignores
+          --allow-subclassing-any
+          --allow-untyped-decorators
 
       - name: Unit tests
         run: uv run pytest -m "not integration" --cov --cov-report=term-missing
