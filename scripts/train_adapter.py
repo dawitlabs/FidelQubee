@@ -43,8 +43,15 @@ from fidelqubee.governance.registry import REGISTRY
 from fidelqubee.inference.session import PREPARATIONS
 from fidelqubee.training.adapter import build_card
 from fidelqubee.training.authorization import assert_examples_authorized
+from fidelqubee.training.checkpoints import (
+    assert_resumable,
+    checkpoint_names,
+    latest_checkpoint,
+    record_configuration,
+)
 from fidelqubee.training.config import ExperimentConfig
 from fidelqubee.training.encoding import frozen_parameter_fingerprint
+from fidelqubee.training.errors import TrainingError
 from fidelqubee.training.examples import (
     DirectionalExample,
     build_examples,
@@ -54,12 +61,9 @@ from fidelqubee.training.examples import (
 )
 from fidelqubee.training.loop import (
     DevelopmentEvaluation,
-    TrainingError,
-    assert_resumable,
     build,
     build_trainer,
     encode_for,
-    record_configuration,
     translate_for_development,
     write_atomically,
 )
@@ -140,7 +144,7 @@ def _score_development(
     )
 
 
-def main(  # noqa: PLR0912, PLR0915 - the run is one ordered procedure: each
+def main(  # noqa: PLR0915 - the run is one ordered procedure: each
     # gate has to pass before the next step, and naming the steps as helpers
     # would hide the order they run in, which is the thing under audit.
     argv: Sequence[str] | None = None,
@@ -270,14 +274,12 @@ def main(  # noqa: PLR0912, PLR0915 - the run is one ordered procedure: each
     )
     resume: bool | str | None = None
     if args.resume:
-        existing = sorted(
-            (run_dir / "checkpoints").glob("checkpoint-*"),
-            key=lambda path: int(path.name.split("-")[1]),
-        )
-        if not existing:
-            raise TrainingError(f"--resume was given but {run_dir / 'checkpoints'} has none")
+        # Existence first, then the configuration, which is the order this
+        # script has always refused in: a mistyped run directory should say so
+        # rather than report a missing configuration record.
+        candidate = latest_checkpoint(run_dir / "checkpoints")
         assert_resumable(run_dir, config)
-        resume = str(existing[-1])
+        resume = str(candidate)
         print(f"resuming from {resume}")
     record_configuration(run_dir, config)
 
@@ -343,7 +345,7 @@ def main(  # noqa: PLR0912, PLR0915 - the run is one ordered procedure: each
         card_payload = card.describe()
         print(f"adapter and card written: {adapter_dir}")
 
-    checkpoints = sorted(path.name for path in (run_dir / "checkpoints").glob("checkpoint-*"))
+    checkpoints = checkpoint_names(run_dir / "checkpoints")
     metadata: dict[str, object] = {
         "run_id": config.run_id,
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),

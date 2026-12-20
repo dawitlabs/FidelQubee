@@ -164,6 +164,7 @@ def stage_three(threads: int) -> dict[str, object]:
     from peft import PeftModel  # noqa: PLC0415
 
     from fidelqubee.training.adapter import AdapterError, assert_compatible, build_card  # noqa: PLC0415
+    from fidelqubee.training.checkpoints import checkpoint_names  # noqa: PLC0415
     from fidelqubee.training.config import ExperimentConfig  # noqa: PLC0415
     from fidelqubee.training.examples import content_hash  # noqa: PLC0415
     from fidelqubee.training.loop import (  # noqa: PLC0415
@@ -206,7 +207,7 @@ def stage_three(threads: int) -> dict[str, object]:
         )
         result = trainer.train()
         callback.close()
-        checkpoints = sorted(p.name for p in (root / "checkpoints").glob("checkpoint-*"))
+        checkpoints = checkpoint_names(root / "checkpoints")
 
         before = translate_for_development(
             model,
