@@ -74,6 +74,54 @@ and never measured still reaches a report, and it reaches it with the authority
 of the ones that were measured. The run's artifacts were saying 40 in three
 places the whole time.
 
+## A checkpoint list sorted by name puts step 113 before step 40
+
+`checkpoint-<global step>` is a name, and `sorted()` over names compares them as
+text. Three places recorded a run's checkpoints with
+`sorted(p.name for p in (out / "checkpoints").glob("checkpoint-*"))`:
+`scripts/train_adapter.py`, `scripts/train_smoke.py` and
+`scripts/remote_train.py`.
+
+```python
+>>> sorted(["checkpoint-40", "checkpoint-80", "checkpoint-113"])
+['checkpoint-113', 'checkpoint-40', 'checkpoint-80']
+```
+
+**How it looks:** nothing, and for Round 06 it looked like nothing twice over.
+The run is fine; the *record* of it is wrong. Both paths that pick a checkpoint
+to resume from already parsed the integer step and sorted on that, so no run
+ever resumed from the wrong weights -- the defect reaches the metadata a run
+writes about itself and stops there. It also never fired: the pilot saved every
+20 steps over 40, so `checkpoint-20` and `checkpoint-40` are both two digits and
+sort the same either way. A name sort and a step sort disagree only once the
+digit count changes.
+
+**Proof:** `uv run python -m pytest tests/test_r06_tomas.py -k "checkpoint or step or latest"`.
+`configs/round06/nllb-lora-r8-pilot.json` is the case that breaks it: one epoch
+at batch 4 and accumulation 4 is 113 optimizer steps, saving every 40, so the
+run writes 40, 80 and 113 and a name sort files the last one in the middle. The
+committed pilot-b configuration is the control that agrees under both orders: 40
+steps saving every 20 writes `checkpoint-20` and `checkpoint-40`, and two
+two-digit names sort the same either way.
+
+**Fix:** `fidelqubee.training.checkpoints.checkpoint_names`, which sorts on the
+parsed step, and `latest_checkpoint`, which is defined as the highest step
+rather than the last name. Both refuse a name they cannot parse rather than
+raising a bare `ValueError`, and the parse tests `isascii()` alongside
+`isdigit()`, because `"\u00b2".isdigit()` is `True` while `int("\u00b2")` raises --
+the very error the guard exists to replace. Elsewhere this project needs
+non-ASCII text; a global step does not.
+
+`scripts/train_adapter.py` and `scripts/train_smoke.py` call `checkpoint_names`.
+`scripts/remote_train.py` carried the same copy, the way it carries the step-count
+copy in the section above, and was fixed after them.
+
+The general form is the one in the section above, arriving by a different route:
+a value that was never measured still reaches a report. Here it is worse than a
+wrong number, because the list *looks* sorted. Ordered output invites the reader
+to trust the order, and a reader skimming `checkpoints` for the last one takes
+whichever name is printed last.
+
 ## A gate whose refusal lives in a script is a gate no test can enter
 
 `scripts/export_remote_package.py` refuses to export a dataset without a
