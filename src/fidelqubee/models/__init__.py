@@ -1,5 +1,8 @@
-"""Planned for Round 02; no implementation yet.
+"""Whether a pretrained checkpoint can be adapted to this language pair, and how.
 
-See docs/architecture/system-architecture.md for the specified interface and
-docs/rounds/ROUND_01_REPORT.md for what Round 01 did and did not build.
+:mod:`~fidelqubee.models.mbart_adaptation` measures the mechanical feasibility of
+adding ``amh_Ethi`` and ``gaz_Latn`` to mBART-50;
+:mod:`~fidelqubee.models.parameter_efficient` answers whether newly added language
+embeddings can actually be trained, and holds the LoRA configuration the
+adaptation uses. Both report what they measured rather than what was hoped for.
 """

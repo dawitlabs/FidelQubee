@@ -7,26 +7,40 @@ English is never used as an intermediate pivot at translation time. The system
 adapts multilingual pretrained translation models to the Amharic–Afaan Oromoo
 pair directly, in both directions.
 
-> **Status: Round 01 (foundations).** Infrastructure, research and methodology
-> only. No model has been trained and no translation quality has been measured.
+> **Status: Round 06 (model fine-tuning), classified PARTIAL.** A model has been
+> trained and translation quality has been measured. The adapted model is **not
+> measurably different** from the frozen pretrained baseline: six paired
+> differences on held-out FLORES-200 devtest, three metrics in each direction,
+> and **all six confidence intervals include zero**, with p from 0.448 to 0.826.
+> The round's objective was measurable improvement; that was not achieved, and
+> the negative result is reported as one. The registered three-epoch experiment
+> has never been run, because no GPU was available.
+>
 > Every number in this repository is either measured and labelled as such, or
 > marked as an estimate. See
-> [`docs/rounds/ROUND_01_REPORT.md`](docs/rounds/ROUND_01_REPORT.md).
+> [`docs/rounds/ROUND_06_REPORT.md`](docs/rounds/ROUND_06_REPORT.md), and
+> [`docs/rounds/`](docs/rounds/) for every round from 01.
 
 ## What works today
 
-| Component | Status |
-|---|---|
-| `fidelqubee.normalization` | Implemented and tested: Amharic Fidel homophone folding, Afaan Oromoo Qubee normalization, per-rule audit trail |
-| `fidelqubee.collection` | Planned (Round 02) |
-| `fidelqubee.tokenization` | Planned (Round 02) |
-| `fidelqubee.models` | Planned (Round 02) |
-| `fidelqubee.training` | Planned (Round 03) |
-| `fidelqubee.evaluation` | Planned (Round 03) |
-| `fidelqubee.inference` | Planned (Round 04) |
+Every package below is implemented and tested. The table says what each one does,
+not how well the model it serves performs -- that is the status note above.
 
-Directories that exist but hold no implementation yet are empty on purpose. They
-are not stubs pretending to work.
+| Component | What it does |
+|---|---|
+| `fidelqubee.normalization` | Amharic Fidel homophone folding, Afaan Oromoo Qubee normalization, per-rule audit trail |
+| `fidelqubee.governance` | What each source actually permits, and what it does not |
+| `fidelqubee.collection` | Corpus acquisition, the parallel-sentence schema, and quality control |
+| `fidelqubee.quality` | Alignment-quality diagnostics for an assembled parallel corpus |
+| `fidelqubee.corpus` | Dataset construction over the accepted corpus: variants and versioned releases |
+| `fidelqubee.tokenization` | Loading and auditing the pinned tokenizer artifacts, comparing candidates, extending a vocabulary |
+| `fidelqubee.models` | Whether a pretrained checkpoint can be adapted to this pair, and how |
+| `fidelqubee.training` | LoRA adaptation of the pinned NLLB checkpoint, and the gates around it |
+| `fidelqubee.inference` | Direct Amharic ↔ Afaan Oromoo translation against a loaded checkpoint |
+| `fidelqubee.evaluation` | Benchmark execution and corpus-level scoring |
+| `fidelqubee.audit` | Independent audits of artifacts a previous round produced |
+
+No package pivots through English at translation time.
 
 ## Quickstart
 

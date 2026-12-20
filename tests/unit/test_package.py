@@ -12,13 +12,25 @@ import fidelqubee.normalization as norm
 IMPLEMENTED = [
     "fidelqubee",
     "fidelqubee.normalization",
+    "fidelqubee.governance",
+    "fidelqubee.collection",
+    "fidelqubee.quality",
     "fidelqubee.corpus",
     "fidelqubee.models",
     "fidelqubee.tokenization",
     "fidelqubee.inference",
     "fidelqubee.evaluation",
     "fidelqubee.training",
+    "fidelqubee.audit",
 ]
+"""Every package under ``src/fidelqubee/``, in roughly the order a corpus moves
+through them.
+
+``governance``, ``collection``, ``quality`` and ``audit`` were missing from this
+list: each left ``PLANNED`` when it was implemented but was never added here, so
+four packages went untested for the one thing this file exists to check. All
+four import with torch, transformers, peft and accelerate absent.
+"""
 PLANNED: list[str] = []
 """Packages that exist as namespaces and must expose nothing yet.
 
@@ -31,6 +43,27 @@ deleted, so the next planned package restores it by being added here.
 @pytest.mark.parametrize("module", IMPLEMENTED + PLANNED)
 def test_every_subpackage_imports_without_heavy_dependencies(module: str) -> None:
     importlib.import_module(module)
+
+
+@pytest.mark.parametrize("module", IMPLEMENTED)
+def test_an_implemented_package_does_not_describe_itself_as_planned(module: str) -> None:
+    """The docstring a package ships must not contradict the code beside it.
+
+    ``fidelqubee.models``, ``fidelqubee.tokenization`` and
+    ``fidelqubee.training`` each opened with "Planned for Round 02; no
+    implementation yet" while holding 982, 5006 and 2303 lines of implementation.
+    Unlike a stale README, that claim ships inside the package and is what
+    ``help()`` prints.
+
+    Asserted on every implemented package rather than on the three that were
+    wrong, because the next one to go stale will be a different one.
+    """
+    docstring = importlib.import_module(module).__doc__ or ""
+
+    assert docstring.strip(), f"{module} has no docstring"
+    lowered = docstring.lower()
+    for claim in ("planned for round", "no implementation yet"):
+        assert claim not in lowered, f"{module} still describes itself as unimplemented"
 
 
 def test_version_is_exposed() -> None:
