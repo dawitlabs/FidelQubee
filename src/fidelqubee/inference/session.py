@@ -24,14 +24,12 @@ magnitude, and reporting an average over both would describe neither.
 
 from __future__ import annotations
 
+import functools
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-
-import torch
-from transformers import AutoModelForSeq2SeqLM, NllbTokenizer
-from transformers.modeling_utils import PreTrainedModel
+from typing import TYPE_CHECKING
 
 from fidelqubee.inference.artifacts import ModelArtifacts, resolve
 from fidelqubee.normalization.amharic import AmharicNormalizer
@@ -43,6 +41,56 @@ from fidelqubee.tokenization.pretrained import (
     token_id,
     verify_language_ids,
 )
+
+if TYPE_CHECKING:
+    # The training stack is needed to *load* and *run* a session, never to
+    # describe one. Every name here is an annotation: the two dataclass fields,
+    # the tensor parameters of the padding helpers, and the tokenizer passed to
+    # the vocabulary check. The three methods that genuinely touch torch or
+    # transformers at run time import them where they do, which is what this
+    # module already does for peft.
+    #
+    # Keeping them at module scope put torch behind `import session`, and this
+    # module holds the direction, preparation and generation value types that
+    # the rest of the tree reads -- so a module-scope import here meant six test
+    # modules could not even be collected without the training stack, and
+    # `tests/test_r06_chala.py` already treats torch reachable from this
+    # module's import side as the defect it is.
+    import torch
+    from transformers import NllbTokenizer
+    from transformers.modeling_utils import PreTrainedModel
+
+
+def _inference_mode[**P, R](method: Callable[P, R]) -> Callable[P, R]:
+    """``torch.inference_mode()`` as a decorator that resolves torch when called.
+
+    ``@torch.inference_mode()`` reads the attribute while the class body is being
+    executed, which is to say at import, and that is the one torch reference in
+    this module that no amount of deferring inside a method would remove. This
+    wrapper is the same context manager around the same call, entered on each
+    invocation rather than once at decoration.
+    """
+
+    @functools.wraps(method)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        import torch  # noqa: PLC0415
+
+        with torch.inference_mode():
+            return method(*args, **kwargs)
+
+    return wrapper
+
+
+def _torch_threads() -> int:
+    """The intra-op thread count, read where it is reported.
+
+    Only :meth:`TranslationSession.describe` wants it, and a session that exists
+    has already imported torch, so this never pays an import it would not pay.
+    """
+    import torch  # noqa: PLC0415
+
+    return int(torch.get_num_threads())
+
 
 MAX_INPUT_TOKENS = 512
 """Input length ceiling, in content tokens.
@@ -308,6 +356,9 @@ class TranslationSession:
             and is rejected here before any weight is read.
         :raises AdapterError: if the adapter's card names a different base.
         """
+        import torch  # noqa: PLC0415
+        from transformers import AutoModelForSeq2SeqLM  # noqa: PLC0415
+
         if threads is not None:
             torch.set_num_threads(threads)
         inventory = artifacts or resolve()
@@ -361,7 +412,7 @@ class TranslationSession:
     def language_id(self, language: str) -> int:
         return token_id(self.tokenizer, language)
 
-    @torch.inference_mode()
+    @_inference_mode
     def translate(
         self,
         texts: Sequence[str],
@@ -466,7 +517,7 @@ class TranslationSession:
             "adapter": self.adapter,
             "fine_tuned": self.adapter is not None,
             "max_input_tokens": MAX_INPUT_TOKENS,
-            "torch_threads": torch.get_num_threads(),
+            "torch_threads": _torch_threads(),
             "language_ids": {language: self.language_id(language) for language in (AMHARIC, GAZ)},
         }
 
