@@ -71,6 +71,18 @@ A resume under an edited configuration is therefore not possible without the
 edit being detected. That matters more than the convenience: a run resumed at a
 different learning rate is two experiments reported as one.
 
+"Latest" means the highest `global_step`, not the last directory name.
+`checkpoint-113` sorts before `checkpoint-40` as a string, so an ordering taken
+from the names is wrong as soon as the step count crosses a digit boundary. The
+rule is `fidelqubee.training.checkpoints.latest_checkpoint`, with
+`checkpoint_names` for the ordered list a run records, and it lives under
+`src/fidelqubee/` rather than in the script so a test can reach it without the
+training stack installed. Round 06's pilot wrote `checkpoint-20` and
+`checkpoint-40`, both two digits, so the ordering it recorded was right by
+accident; `configs/round06/nllb-lora-r8-pilot.json` writes 40, 80 and 113 and is
+the case that is not. A resume with no checkpoint at all is refused rather than
+starting from scratch under a run reported as resumed.
+
 The development history in `<run_id>-development.json` is appended to, never
 replaced, and each entry carries its own step and epoch. A resumed run's
 evaluations continue the same series, so a reader can see the interruption in
