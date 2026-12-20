@@ -282,6 +282,38 @@ on the review machine, not findings: it has no torch installed and runs ruff
 were **not** re-run: all three need the training stack. Whoever next has a
 machine with it should run `make check` before this branch is merged.
 
+**Addendum, 2026-12-20: the three gates above have now been run on a machine
+with the training stack.** All three pass. The paragraph above stands as written
+-- it records what review could reach at the time -- and this addendum records
+what was still owed.
+
+| Gate | Command | Result |
+|---|---|---|
+| whole-tree type check | `uv run mypy` | **no issues in 180 source files** |
+| full suite, training stack installed | `uv run pytest -m "not integration"` | **1060 passed, 11 skipped** |
+| mutation campaign | `uv run python scripts/mutation_campaign.py` | **20 of 20 caught, 0 survived** |
+
+The campaign's `accumulation-loss-unscaled` mutation is among the 20 caught, so
+the gate over this round's central defect is live.
+
+Two of the review notes above are now settled. The "2 pre-existing lint issues"
+were ruff 0.15 against the pinned 0.17 and do not exist under the pinned
+version: `ruff check src tests scripts` is clean. The "1 pre-existing error" in
+the unit suite was `tests/unit/test_mbart_adaptation.py` failing to import
+without torch; it is one of four modules that genuinely need the stack, and
+`tests/conftest.py` now names them and collects them only where torch is
+present.
+
+**CI had never passed on this branch, or on any other in this repository**, which
+is why a red tick on the four merged pull requests was not the signal it looked
+like. It failed at `uv run mypy` in about twenty seconds -- 31 errors in 22
+files, every one of them from the environment rather than the code -- and so
+never reached the tests. Behind it the test step would have aborted during
+collection on eleven modules, running nothing at all. Both are fixed, and CI on
+this branch now passes every step of both jobs: **917 passed, 21 skipped**, with
+mypy clean over 180 files. The 21 skips are the existing guards for artifacts
+and corpora that are never committed.
+
 **`FidelQubee_Final_Project_Report.pdf` at the repository root is now one build
 behind its sources.** Nine of the chapters corrected above feed it, so it still
 prints 39 and 339. `docs/final-academic/build_pdf.py report` regenerates it and
