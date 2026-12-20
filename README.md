@@ -79,12 +79,14 @@ After `make install-train` and `make download-model` (about 2.5 GB, once):
 make am T="ሰላም ለሁላችሁ"        # Amharic -> Afaan Oromoo
 make om T="Akkam jirtu?"        # Afaan Oromoo -> Amharic
 make om-lora T="Akkam jirtu?"   # the same, through the trained LoRA adapter
+make chat                       # load once, then type sentences (/am, /om, /quit)
 make demo                       # sample sentences in both directions
 make eval                       # scores of the saved 40-sentence devtest run
 make help                       # every command
 ```
 
-Each command loads the model first (about 30 s and 5 GB of RAM on a 4-core CPU).
+Each command loads the model first: about 9 s and 5 GB of RAM on a 4-core CPU, plus a
+one-time 16 s integrity check of the weights. `make chat` loads it once for many sentences.
 
 ## Heavier dependency groups
 

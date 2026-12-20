@@ -1,11 +1,13 @@
 .PHONY: help install install-train check lint format typecheck test test-cov clean env-report \
-	am om am-lora om-lora demo model-check model-info eval logs download-model
+	am om am-lora om-lora chat chat-lora demo model-check model-info eval logs download-model
 
 UV ?= uv
 # --no-sync: the CPU torch stack is installed by install-train, outside the lock
 PY ?= $(UV) run --no-sync python
 FQ = $(PY) scripts/fq.py
 BEAMS ?= 2
+THREADS ?= $(shell nproc)
+OPTS = --beams $(BEAMS) --threads $(THREADS)
 ADAPTER ?= experiments/round06-nllb-lora-r8-pilot-b/adapter
 MODEL_REVISION = f8d333a098d19b4fd9a8b18f94170487ad3f821d
 PORT ?= 6006
@@ -56,33 +58,39 @@ install-train: ## Install the CPU training stack (never `uv sync --extra train`)
 
 am: ## Translate Amharic to Afaan Oromoo: make am T="ሰላም ለሁላችሁ"
 	$(need-text)
-	$(FQ) amharic "$(T)" --beams $(BEAMS)
+	$(FQ) amharic "$(T)" $(OPTS)
 
 om: ## Translate Afaan Oromoo to Amharic: make om T="Akkam jirtu?"
 	$(need-text)
-	$(FQ) oromo "$(T)" --beams $(BEAMS)
+	$(FQ) oromo "$(T)" $(OPTS)
 
 am-lora: ## Same as am, through the trained LoRA adapter
 	$(need-text)
-	$(FQ) amharic "$(T)" --beams $(BEAMS) --adapter $(ADAPTER)
+	$(FQ) amharic "$(T)" $(OPTS) --adapter $(ADAPTER)
 
 om-lora: ## Same as om, through the trained LoRA adapter
 	$(need-text)
-	$(FQ) oromo "$(T)" --beams $(BEAMS) --adapter $(ADAPTER)
+	$(FQ) oromo "$(T)" $(OPTS) --adapter $(ADAPTER)
+
+chat: ## Load the model once, then type sentences; /am /om switch direction, /quit
+	$(FQ) chat $(OPTS)
+
+chat-lora: ## Same as chat, through the trained LoRA adapter
+	$(FQ) chat $(OPTS) --adapter $(ADAPTER)
 
 demo: ## Translate a greeting and a FLORES-200 dev sentence (dev:115) both ways
-	$(FQ) amharic "ሰላም ለሁላችሁ" "በኢቤይ ታሪክ ትልቁ ንብረት ነው።" --beams $(BEAMS)
-	$(FQ) oromo "Akkam jirtu?" "Seenaa eBay keessatti argannoo guddaadha." --beams $(BEAMS)
+	$(FQ) amharic "ሰላም ለሁላችሁ" "በኢቤይ ታሪክ ትልቁ ንብረት ነው።" $(OPTS)
+	$(FQ) oromo "Akkam jirtu?" "Seenaa eBay keessatti argannoo guddaadha." $(OPTS)
 
 model-check: ## Verify the downloaded model files against their published digests
 	$(FQ) inspect
 
 model-info: ## Print the model, revision, parameter counts and library versions
-	$(FQ) metadata --beams $(BEAMS)
+	$(FQ) metadata $(OPTS)
 
 eval: ## Score the saved 40-sentence devtest predictions, with 95% intervals
-	$(FQ) score --split devtest --limit 40 --direction "amh_Ethi->gaz_Latn" --beams $(BEAMS) --bootstrap
-	$(FQ) score --split devtest --limit 40 --direction "gaz_Latn->amh_Ethi" --beams $(BEAMS) --bootstrap
+	$(FQ) score --split devtest --limit 40 --direction "amh_Ethi->gaz_Latn" $(OPTS) --bootstrap
+	$(FQ) score --split devtest --limit 40 --direction "gaz_Latn->amh_Ethi" $(OPTS) --bootstrap
 
 logs: ## TensorBoard loss curves of the pilot run, http://localhost:6006 (PORT=...)
 	$(UV) run --no-sync tensorboard --logdir experiments/round06-nllb-lora-r8-pilot-b/logs --port $(PORT)
