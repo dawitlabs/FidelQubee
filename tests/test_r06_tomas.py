@@ -9,9 +9,10 @@ errors on collection and none of them runs. ``docs/gotchas.md`` records the
 rule: anything a test needs lives under ``src/fidelqubee/``, not behind the
 training stack and not in a script.
 
-**The checkpoint ordering was lexicographic.** ``scripts/train_adapter.py`` and
-``scripts/train_smoke.py`` recorded a run's checkpoints as ``sorted(path.name
-for path in ...)``, which puts ``checkpoint-113`` before ``checkpoint-40``.
+**The checkpoint ordering was lexicographic.** ``scripts/train_adapter.py``,
+``scripts/train_smoke.py`` and ``scripts/remote_train.py`` recorded a run's
+checkpoints as ``sorted(path.name for path in ...)``, which puts
+``checkpoint-113`` before ``checkpoint-40``.
 Round 06's pilot wrote ``checkpoint-20`` and ``checkpoint-40``, both two digits,
 so the ordering was never exercised and the recorded list happened to be right.
 The committed ``configs/round06/nllb-lora-r8-pilot.json`` is the case that
@@ -267,3 +268,46 @@ def test_the_first_pilot_configuration_is_the_case_that_crosses_a_digit_boundary
     assert sorted(f"checkpoint-{step}" for step in [*written, steps]) != [
         f"checkpoint-{step}" for step in [*written, steps]
     ]
+
+
+# --- the standalone remote trainer carries its own copy ----------------------
+
+REMOTE_TRAINER = Path("scripts/remote_train.py")
+
+
+def test_the_remote_trainer_records_its_checkpoints_in_step_order() -> None:
+    """The third copy of the defect, gated the way its sibling already is.
+
+    ``scripts/remote_train.py`` is standalone on purpose -- it runs on a Kaggle
+    or Colab box where this package is not installed -- so it cannot import
+    ``fidelqubee.training.checkpoints`` and carries its own copy of the rule,
+    exactly as it carries its own copy of the accumulation fix that
+    ``tests/test_training.py`` gates the same way.
+
+    The assertion is on the source text because importing the module would need
+    torch, transformers and peft, and a gate that cannot run on the environment
+    CI builds is the thing ``docs/gotchas.md`` warns about.
+    """
+    source = REMOTE_TRAINER.read_text(encoding="utf-8")
+
+    assert "def checkpoints_by_step(" in source
+    assert '"checkpoints": [p.name for p in checkpoints_by_step(' in source
+    # The defect itself: a bare name sort over the glob. Absent in any form.
+    assert 'sorted(p.name for p in (out / "checkpoints")' not in source
+
+
+def test_the_remote_trainer_has_one_checkpoint_ordering_and_not_two() -> None:
+    """Resume and the metadata record must not drift apart again.
+
+    They disagreed before: the resume path parsed the integer step and was
+    right, while the record beside it sorted names and was wrong, which is why
+    no run ever resumed from the wrong weights and the defect still reached the
+    report. One helper now serves both, so there is no second ordering left to
+    be wrong on its own.
+    """
+    source = REMOTE_TRAINER.read_text(encoding="utf-8")
+
+    assert source.count("def checkpoints_by_step(") == 1
+    assert source.count('checkpoints_by_step(out / "checkpoints")') == 2
+    assert 'key=lambda path: int(path.name.split("-")[1])' in source
+    assert source.count('key=lambda path: int(path.name.split("-")[1])') == 1
