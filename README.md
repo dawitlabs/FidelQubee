@@ -71,6 +71,23 @@ The Afaan Oromoo normalizer refuses to change letter doubling, because vowel
 length and gemination are phonemic in Qubee: `lafa` and `laafaa` are different
 words. See [`docs/research/linguistic-analysis.md`](docs/research/linguistic-analysis.md).
 
+## Run it
+
+After `make install-train` and `make download-model` (about 2.5 GB, once):
+
+```bash
+make am T="ሰላም ለሁላችሁ"        # Amharic -> Afaan Oromoo
+make om T="Akkam jirtu?"        # Afaan Oromoo -> Amharic
+make om-lora T="Akkam jirtu?"   # the same, through the trained LoRA adapter
+make chat                       # load once, then type sentences (/am, /om, /quit)
+make demo                       # sample sentences in both directions
+make eval                       # scores of the saved 40-sentence devtest run
+make help                       # every command
+```
+
+Each command loads the model first: about 9 s and 5 GB of RAM on a 4-core CPU, plus a
+one-time 16 s integrity check of the weights. `make chat` loads it once for many sentences.
+
 ## Heavier dependency groups
 
 ```bash

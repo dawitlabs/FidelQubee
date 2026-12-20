@@ -91,6 +91,15 @@ PUBLISHED_DIGESTS: dict[str, Digest] = {
 
 LIBRARIES = ("torch", "transformers", "tokenizers", "huggingface-hub", "sentencepiece")
 
+VERIFICATION_CACHE = Path.home() / ".cache" / "fidelqubee" / "verified-files.json"
+"""Digests already measured, keyed by path and the file's stat identity.
+
+Hashing the 2.46 GB weight file twice costs about 16 s, half of every CLI run.
+A file whose size, modification time, inode and device are unchanged since it
+was hashed is not hashed again: the stored digests are reused and still compared
+against :data:`PUBLISHED_DIGESTS`. Passing ``verification_cache=None`` to
+:func:`resolve` always re-reads every byte, which ``fq.py inspect`` does."""
+
 
 class ArtifactError(RuntimeError):
     """A checkpoint file is absent, or does not match its published digest."""
@@ -207,8 +216,12 @@ def resolve(
     repo_id: str = REPO_ID,
     revision: str = REVISION,
     require_weights: bool = True,
+    verification_cache: Path | None = VERIFICATION_CACHE,
 ) -> ModelArtifacts:
     """Inventory and verify the local checkpoint files.
+
+    :param verification_cache: where measured digests are remembered between
+        runs; ``None`` hashes every file in full. See :data:`VERIFICATION_CACHE`.
 
     :param require_weights: raise if the weight file is absent. Set ``False`` to
         inventory a partially acquired checkpoint, which is what the acquisition
@@ -237,7 +250,10 @@ def resolve(
     if missing:
         raise ArtifactError(f"{snapshot}: missing {', '.join(missing)}")
 
-    files = tuple(_inspect(snapshot / name) for name in present)
+    known = _read_cache(verification_cache)
+    files = tuple(_inspect(snapshot / name, known) for name in present)
+    if verification_cache is not None:
+        _write_cache(verification_cache, known)
     config = json.loads((snapshot / "config.json").read_text())
     return ModelArtifacts(
         repo_id=repo_id,
@@ -252,21 +268,55 @@ def resolve(
     )
 
 
-def _inspect(path: Path) -> ArtifactFile:
-    """Hash one file and compare against whichever digest the publisher serves."""
-    sha256 = _sha256(path)
-    blob = _git_blob_sha1(path)
+def _identity(path: Path) -> list[int]:
+    stat = path.stat()
+    return [stat.st_size, stat.st_mtime_ns, stat.st_ino, stat.st_dev]
+
+
+def _read_cache(cache: Path | None) -> dict[str, dict[str, object]]:
+    if cache is None:
+        return {}
+    try:
+        loaded = json.loads(cache.read_text())
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
+def _write_cache(cache: Path, known: dict[str, dict[str, object]]) -> None:
+    # An unwritable cache only costs the next run a full hash; it never blocks this one.
+    try:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        partial = cache.with_suffix(".tmp")
+        partial.write_text(json.dumps(known, indent=1, sort_keys=True))
+        partial.replace(cache)
+    except OSError:
+        pass
+
+
+def _inspect(path: Path, known: dict[str, dict[str, object]]) -> ArtifactFile:
+    """Hash one file, or reuse its digests if it is unchanged since last hashed,
+    and compare against whichever digest the publisher serves."""
+    key = str(path.resolve())
+    identity = _identity(path)
+    entry = known.get(key)
+    if isinstance(entry, dict) and entry.get("identity") == identity:
+        sha256, blob = str(entry["sha256"]), str(entry["git_blob_sha1"])
+    else:
+        sha256, blob = _sha256(path), _git_blob_sha1(path)
     published = PUBLISHED_DIGESTS.get(path.name)
     if published is None:
         return ArtifactFile(path.name, path.stat().st_size, sha256, blob, None)
 
     actual = sha256 if published.kind == "sha256" else blob
     if actual != published.value:
+        known.pop(key, None)
         raise ArtifactError(
             f"{path}: published {published.kind} is {published.value}, measured "
             f"{actual}. The file is corrupt, truncated, or from another revision; "
             "it is not loaded."
         )
+    known[key] = {"identity": identity, "sha256": sha256, "git_blob_sha1": blob}
     return ArtifactFile(path.name, path.stat().st_size, sha256, blob, published.kind)
 
 
