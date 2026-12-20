@@ -69,9 +69,47 @@ class DocSpec:
     front: list[str]
     body: list[str]
     appendix: list[str] = field(default_factory=list)
+    compiled: str = BUILD_DATE
+    repo_state: str = (
+        "branch <code>round-06-model-fine-tuning</code>, 79 commits, "
+        "nothing pushed or published"
+    )
+    word: bool = False
 
 
 DOCS = [
+    DocSpec(
+        key="documentation",
+        out="FidelQubee_Project_Documentation.pdf",
+        subtitle=(
+            "Large-Scale Direct Bidirectional Neural Machine Translation "
+            "Between Amharic and Afaan Oromoo"
+        ),
+        kind="Project Documentation",
+        front=["R00-abstract.md"],
+        body=[
+            "R01-problem.md",
+            "R02-objectives.md",
+            "R03-methodology.md",
+            "R04-data.md",
+            "R05-preprocessing.md",
+            "R06-tokenization.md",
+            "R07-algorithms.md",
+            "R08-approaches.md",
+            "R09-model-selection.md",
+            "R10-transformer.md",
+            "R11-training.md",
+            "R12-evaluation.md",
+            "R13-results.md",
+            "R14-architecture.md",
+            "R15-justification.md",
+            "R16-limitations.md",
+        ],
+        appendix=["RA-references.md"],
+        compiled="2026-12-20",
+        repo_state="branch <code>round-06-model-fine-tuning</code>, Round 06 closed",
+        word=True,
+    ),
     DocSpec(
         key="report",
         out="FidelQubee_Final_Project_Report.pdf",
@@ -262,6 +300,62 @@ a { color: #16181d; text-decoration: none; }
                 display: block; margin-bottom: 3pt; }
 .eth { font-family: "Noto Serif Ethiopic", serif; }
 """
+
+WORD_CSS = """
+@page { size: A4; margin: 20mm 20mm 22mm 24mm; }
+h1#list-of-tbl { page-break-before: auto; margin-top: 22pt; }
+h1 { page-break-before: auto; margin-top: 26pt; page-break-after: avoid; }
+h1#contents, h1#list-of-fig, div.lof + h1, h1[id^="references"] { page-break-before: always; margin-top: 0; }
+h1 + h2, h1 + p { page-break-before: avoid; }
+body, h1, h2, h3, h4, .sans, table, figcaption, .tcap, .toc, .lof, .cover * {
+  font-family: "Liberation Serif", "Times New Roman", "Noto Serif Ethiopic", serif;
+}
+body { font-size: 10.5pt; line-height: 1.28; color: #000; }
+p { margin-bottom: 6pt; }
+code, pre { font-family: "Liberation Mono", "Courier New", monospace; }
+code { background: none; padding: 0; font-size: 9.6pt; }
+h1 { text-align: center; text-transform: uppercase; font-size: 14pt; border: none;
+     padding: 0; margin: 0 0 16pt 0; letter-spacing: 0; }
+h1 .num { font-size: 14pt; letter-spacing: 0; color: #000; font-weight: 700;
+          margin-bottom: 6pt; }
+h2 { font-size: 12pt; margin: 14pt 0 5pt 0; }
+h3 { font-size: 11pt; margin: 10pt 0 4pt 0; }
+h2 .num, h3 .num, h4 .num { color: #000; margin-right: 8pt; }
+table { font-size: 9.4pt; margin: 0 0 11pt 0; text-align: left; line-height: 1.22;
+        table-layout: auto; }
+th, td { overflow-wrap: break-word; }
+th, td { border: 0.75pt solid #000; padding: 2.6pt 4.5pt; }
+th { background: #fff; border-bottom: 0.75pt solid #000; font-weight: 700; }
+tr.alt td { background: #fff; }
+.tcap { font-size: 10.5pt; color: #000; margin: 8pt 0 4pt 0; text-align: left;
+        page-break-after: avoid; }
+figcaption { font-size: 10.5pt; color: #000; text-align: center; }
+.tcap b, figcaption b { font-weight: 700; }
+blockquote { background: none; border: 0.75pt solid #000; }
+.toc, .lof { font-size: 11pt; }
+.toc .l0 { font-weight: 700; }
+.toc .l2, .toc .p, .lof .p { color: #000; }
+.cover { text-align: center; align-items: center; height: 250mm; }
+.cover .uni, .cover .dept, .cover .wordmark, .cover .subtitle, .cover .kind, .cover .meta,
+.cover .meta table, .cover .note { font-family: "Liberation Serif", "Times New Roman", serif; }
+.cover .uni { font-size: 16pt; font-weight: 700; text-transform: uppercase; }
+.cover .dept { font-size: 12pt; color: #000; margin-top: 6pt; }
+.cover .rule { display: none; }
+.cover .wordmark { font-size: 30pt; font-weight: 700; letter-spacing: 0; }
+.cover .script { font-size: 16pt; color: #000; }
+.cover .subtitle { font-size: 16pt; font-weight: 700; max-width: 150mm; margin: 18pt auto 0; }
+.cover .kind { font-size: 12pt; letter-spacing: 1pt; color: #000; }
+.cover .meta { font-size: 11.5pt; }
+.cover .meta table { font-size: 11.5pt; margin: 0 auto; }
+.cover .meta th { color: #000; font-weight: 700; text-align: right; }
+.cover .meta td { text-align: left; }
+.cover .meta th, .cover .meta td { border: none; }
+.cover .note { font-size: 10pt; color: #000; margin: 14pt auto 0; text-align: center; }
+"""
+
+CHAPTER_WORDS = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE",
+                 "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN",
+                 "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY"]
 
 HTML_SHELL = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{title}</title>
@@ -532,6 +626,7 @@ class Document:
         self.sub = [0, 0]
         self.marker_n = 0
         self.anchors: set[str] = set()
+        self.cap_sep = ":" if spec.word else ""
 
     # -- sequencing -------------------------------------------------------- #
 
@@ -724,7 +819,10 @@ class Document:
             label = ""
             if number:
                 word = "Chapter" if number.isdigit() else "Appendix"
-                label = f'<span class="num">{word} {number}</span>'
+                shown = number
+                if self.spec.word and number.isdigit():
+                    word, shown = "CHAPTER", CHAPTER_WORDS[int(number) - 1]
+                label = f'<span class="num">{word} {shown}</span>'
             cls = ' class="nobreak"' if first else ""
             return f'<h1 id="{anchor}"{cls}>{mark}{label}{self.spans(text)}</h1>'
         num = f'<span class="num">{number}</span>' if number else ""
@@ -741,7 +839,7 @@ class Document:
         mark = f'<span class="{{pm}}">{ref.marker}</span>'
         return (
             f'<figure id="{ref.anchor}">{svg}'
-            f"<figcaption>{mark}<b>Figure {ref.number}</b>&nbsp;&nbsp;"
+            f"<figcaption>{mark}<b>Figure {ref.number}{self.cap_sep}</b>&nbsp;"
             f"{self.spans(caption)}</figcaption></figure>"
         )
 
@@ -763,6 +861,14 @@ class Document:
             c = cell.strip()
             aligns.append("c" if c.startswith(":") and c.endswith(":") else
                           "r" if c.endswith(":") else "")
+        caption = ""
+        if ref is not None:
+            ref.marker = self.marker()
+            mark = f'<span class="{{pm}}">{ref.marker}</span>'
+            caption = (
+                f'<div class="tcap" id="{ref.anchor}">{mark}<b>Table {ref.number}'
+                f"{self.cap_sep}</b>&nbsp;{self.spans(ref.caption)}</div>"
+            )
         out = ["<table><thead><tr>"]
         for j, cell in enumerate(rows[0]):
             cls = f' class="{aligns[j]}"' if j < len(aligns) and aligns[j] else ""
@@ -776,14 +882,10 @@ class Document:
                 out.append(f"<td{cls}>{self.spans(cell.strip())}</td>")
             out.append("</tr>")
         out.append("</tbody></table>")
-        if ref is not None:
-            ref.marker = self.marker()
-            mark = f'<span class="{{pm}}">{ref.marker}</span>'
-            out.append(
-                f'<div class="tcap" id="{ref.anchor}">{mark}<b>Table {ref.number}</b>'
-                f"&nbsp;&nbsp;{self.spans(ref.caption)}</div>"
-            )
-        return "".join(out)
+        # report convention: table captions above the table, figure captions below
+        if self.spec.word:
+            return caption + "".join(out)
+        return "".join(out) + caption
 
     ITEM = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
 
@@ -829,10 +931,9 @@ class Document:
             ("Document", escape(self.spec.kind)),
             (
                 "Repository state",
-                "branch <code>round-06-model-fine-tuning</code>, 79 commits, "
-                "nothing pushed or published",
+                self.spec.repo_state,
             ),
-            ("Compiled", BUILD_DATE),
+            ("Compiled", self.spec.compiled),
         ]
         meta = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows)
         return f"""
@@ -897,9 +998,10 @@ class Document:
             self.render_file(path, chapter, numbered=True, first=False)
             for chapter, path in self.numbered_files()
         ]
+        css = CSS + WORD_CSS if self.spec.word else CSS
         return HTML_SHELL.format(
             title=escape(f"FidelQubee — {self.spec.kind}"),
-            css=CSS,
+            css=css,
             body="\n".join([self.cover(), *front, self.contents(), *body]),
         )
 
