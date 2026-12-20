@@ -123,7 +123,7 @@ def corpus_funnel() -> None:
         ("after Round 05 acquisition", 14_455, C1),
         ("authorized for training", 1_034, C2),
         ("directional training examples", 2_068, C3),
-        ("the trainer actually saw once", 624, C4),
+        ("the trainer actually saw once", 640, C4),
     ]
     fig, ax = plt.subplots(figsize=(6.0, 2.55))
     for i, (label, value, colour) in enumerate(stages):

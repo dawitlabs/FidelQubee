@@ -1,0 +1,15 @@
+digraph train {
+  rankdir=LR;
+  bgcolor="transparent"; pad=0.06; nodesep=0.22; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.12,0.07"];
+  edge [color="#4a5160", penwidth=1.0, arrowsize=0.6, fontname="Noto Sans", fontsize=7.5];
+
+  data [label="Authorized parallel data\n1,034 pairs ->\n2,068 directional examples"];
+  tok [label="Tokenization\nNLLB SentencePiece\n[src_lang] x </s>\nlabels [tgt_lang] y </s>"];
+  base [label="NLLB-200-distilled-600M\n616,253,440 parameters\nfrozen"];
+  lora [label="LoRA adapters\nr=8, alpha=16, q_proj + v_proj\n1,179,648 trainable", style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  loop [label="Training loop\ncross-entropy, AdamW,\nwarmup + linear decay"];
+  out [label="Adapted model\nbase + adapter\ncheckpoint-40"];
+  data -> tok -> loop; base -> lora -> loop -> out;
+}

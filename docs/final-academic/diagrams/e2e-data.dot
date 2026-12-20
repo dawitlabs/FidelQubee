@@ -1,0 +1,26 @@
+digraph data {
+  rankdir=LR;
+  bgcolor="transparent"; pad=0.06; nodesep=0.22; ranksep=0.32;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#9aa0ad",
+        fontname="Noto Sans", fontsize=9, penwidth=0.8, margin="0.12,0.07"];
+  edge [color="#4a5160", penwidth=1.0, arrowsize=0.6, fontname="Noto Sans", fontsize=7.5];
+
+  src [label="Data sources\nOPUS (AAU JW Bible,\nAAU JW Daily, TICO-19,\nWikimedia, NLLB mined)"];
+  acq [label="Acquisition\nraw bytes, SHA-256\nchecksummed"];
+  val [label="Validation\nschema: both sides,\nsource id, document id"];
+  norm [label="Normalization\nFidel homophones,\nQubee hudhaa fold"];
+  lid [label="Language ID +\nquality filters\n14 flags"];
+  dedup [label="Deduplication\nexact (raw + norm),\nnear (Jaccard), reverse"];
+  split [label="Split\nSHA-256 of document id\n+ leakage gate"];
+  gov [label="Governance gate\n1,034 authorized pairs", style="rounded,filled", fillcolor="#f6e7c8", color="#8a6d1f", penwidth=1.2];
+  bench [label="FLORES-200\nreserved at stage 0", fillcolor="#eceef2", color="#4a5160", penwidth=1.2];
+  src -> acq -> val -> norm;
+  norm -> lid [constraint=false];
+  lid -> dedup -> split -> gov;
+  {rank=same; src; lid;}
+  {rank=same; acq; dedup;}
+  {rank=same; val; split;}
+  {rank=same; norm; gov;}
+
+  bench -> dedup [label=" decontamination", style=dashed];
+}
