@@ -19,7 +19,7 @@ blocker with numbers in it, plus the Round 07 plan that would discharge it.
 
 Usage::
 
-    uv run python scripts/mbart_adaptation_assessment.py
+    uv run python scripts/research/mbart_adaptation_assessment.py
 """
 
 from __future__ import annotations

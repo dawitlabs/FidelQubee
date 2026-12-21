@@ -3,7 +3,7 @@
 Every number here comes from a command named beside it. Nothing is estimated.
 
 ```bash
-uv run python scripts/verify_round02.py      # artifacts/round03/round02-verification.json
+uv run python scripts/research/verify_round02.py      # artifacts/round03/round02-verification.json
 uv run python scripts/build_variants.py      # artifacts/round03/variants/summary.json
 ```
 

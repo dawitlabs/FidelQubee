@@ -16,7 +16,7 @@ a four-core laptop under load is not a measurement.
 
 Usage::
 
-    uv run python scripts/evaluate_tokenizers.py
+    uv run python scripts/research/evaluate_tokenizers.py
 """
 
 from __future__ import annotations

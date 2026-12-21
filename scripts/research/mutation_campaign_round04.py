@@ -11,7 +11,7 @@ failure mode worse than the defect it is testing for.
 
 Usage::
 
-    uv run python scripts/mutation_campaign_round04.py
+    uv run python scripts/research/mutation_campaign_round04.py
 """
 
 from __future__ import annotations

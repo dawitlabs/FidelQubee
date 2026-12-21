@@ -200,7 +200,7 @@ AM-01 passed mBART-50 for exactly that reason, and `XX-06` now exists to catch
 the piece/id disagreement itself.
 
 The requirement results are regenerated with each run of
-`scripts/evaluate_tokenizers.py` and recorded under `linguistic_requirements` in
+`scripts/research/evaluate_tokenizers.py` and recorded under `linguistic_requirements` in
 `artifacts/round04/tokenizer-comparison.json`:
 
 | candidate | blocking | cost | passed | undecidable |

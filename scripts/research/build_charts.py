@@ -12,7 +12,7 @@ alone. A reader who cannot separate the fills still has the labels.
 
 Usage::
 
-    uv run python scripts/build_charts.py
+    uv run python scripts/research/build_charts.py
 """
 
 from __future__ import annotations

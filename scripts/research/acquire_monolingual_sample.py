@@ -24,8 +24,8 @@ not to mirror a news site.
 
 Usage::
 
-    uv run python scripts/acquire_monolingual_sample.py --site voa_afaanoromoo
-    uv run python scripts/acquire_monolingual_sample.py --site voa_afaanoromoo --sample 10
+    uv run python scripts/research/acquire_monolingual_sample.py --site voa_afaanoromoo
+    uv run python scripts/research/acquire_monolingual_sample.py --site voa_afaanoromoo --sample 10
 """
 
 from __future__ import annotations

@@ -21,8 +21,8 @@ which is the fix's own negative control: the same grid must come out flat.
 
 Usage::
 
-    nice -n 19 uv run python scripts/diagnose_loss_scaling.py
-    nice -n 19 uv run python scripts/diagnose_loss_scaling.py --scaled
+    nice -n 19 uv run python scripts/research/diagnose_loss_scaling.py
+    nice -n 19 uv run python scripts/research/diagnose_loss_scaling.py --scaled
 """
 
 from __future__ import annotations

@@ -31,7 +31,8 @@ pair directly, in both directions.
 | [results](results) | BLEU, chrF++, tokenizer comparisons and local predictions |
 | [src](src) | Seven pipeline stages and the shared Python package |
 | [tokenizer](tokenizer) | Custom SentencePiece outputs |
-| [scripts](scripts), [tests](tests) | Research commands and automated checks |
+| [scripts](scripts) | Commands behind the stages; one-time studies are in [scripts/research](scripts/research) |
+| [tests](tests) | Automated checks |
 
 For a lightweight Python 3.13 install, run `python -m pip install -r requirements.txt`.
 See Quickstart for development and the training dependencies below for model runs.

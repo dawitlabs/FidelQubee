@@ -6,7 +6,7 @@ discharge it, so that an instructor can judge the decision rather than take it
 on trust.
 
 Every figure here comes from `artifacts/round06/mbart50-assessment.json`,
-written by `scripts/mbart_adaptation_assessment.py`. **No mBART weights were
+written by `scripts/research/mbart_adaptation_assessment.py`. **No mBART weights were
 downloaded.**
 
 ## Verdict

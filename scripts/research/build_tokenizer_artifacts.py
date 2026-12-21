@@ -10,8 +10,8 @@ training corpus even if invoked with a different corpus path.
 
 Usage::
 
-    uv run python scripts/build_tokenizer_artifacts.py
-    uv run python scripts/build_tokenizer_artifacts.py --skip model-compatibility
+    uv run python scripts/research/build_tokenizer_artifacts.py
+    uv run python scripts/research/build_tokenizer_artifacts.py --skip model-compatibility
 """
 
 from __future__ import annotations
@@ -25,15 +25,15 @@ from pathlib import Path
 
 STEPS: tuple[tuple[str, str], ...] = (
     ("training-manifest", "scripts/build_training_manifest.py"),
-    ("round03-verification", "scripts/verify_round03.py"),
-    ("pretrained-audit", "scripts/audit_pretrained_tokenizers.py"),
-    ("algorithms", "scripts/demonstrate_algorithms.py"),
+    ("round03-verification", "scripts/research/verify_round03.py"),
+    ("pretrained-audit", "scripts/research/audit_pretrained_tokenizers.py"),
+    ("algorithms", "scripts/research/demonstrate_algorithms.py"),
     ("train-tokenizers", "scripts/train_tokenizers.py"),
-    ("comparison", "scripts/evaluate_tokenizers.py"),
-    ("normalization", "scripts/normalization_tokenization_study.py"),
-    ("model-compatibility", "scripts/verify_model_compatibility.py"),
-    ("performance", "scripts/measure_tokenizer_performance.py"),
-    ("visualization", "scripts/visualize_tokenization.py"),
+    ("comparison", "scripts/research/evaluate_tokenizers.py"),
+    ("normalization", "scripts/research/normalization_tokenization_study.py"),
+    ("model-compatibility", "scripts/research/verify_model_compatibility.py"),
+    ("performance", "scripts/research/measure_tokenizer_performance.py"),
+    ("visualization", "scripts/research/visualize_tokenization.py"),
 )
 """Ordered because later steps read earlier artifacts.
 

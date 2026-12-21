@@ -13,7 +13,7 @@ bar is a result here, not a gap.
 
 Usage::
 
-    uv run python scripts/build_charts_round04.py
+    uv run python scripts/research/build_charts_round04.py
 """
 
 from __future__ import annotations

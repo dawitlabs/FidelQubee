@@ -20,7 +20,7 @@ result here involves native-speaker judgement; see
 
 Usage::
 
-    uv run python scripts/evaluate_langid.py \
+    uv run python scripts/research/evaluate_langid.py \
         --tico data/interim/tico19/tico19-testset \
         --out artifacts/langid
 """

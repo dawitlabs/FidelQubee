@@ -12,8 +12,8 @@ left behind is worse than a mutation never tried.
 
 Usage::
 
-    uv run python scripts/mutation_campaign.py
-    uv run python scripts/mutation_campaign.py --only numeral-mismatch-blind
+    uv run python scripts/research/mutation_campaign.py
+    uv run python scripts/research/mutation_campaign.py --only numeral-mismatch-blind
 """
 
 from __future__ import annotations

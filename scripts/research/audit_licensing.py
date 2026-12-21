@@ -10,7 +10,7 @@ OPUS grants no rights of its own, so the underlying corpus's terms decide.
 
 Usage::
 
-    uv run python scripts/audit_licensing.py
+    uv run python scripts/research/audit_licensing.py
 """
 
 from __future__ import annotations

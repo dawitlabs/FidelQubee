@@ -1,4 +1,4 @@
-"""Prepare a remote training package after checking redistribution rights using scripts/export_remote_package.py."""
+"""Package training data after checking rights, using scripts/export_remote_package.py."""
 
 from pathlib import Path
 from runpy import run_path

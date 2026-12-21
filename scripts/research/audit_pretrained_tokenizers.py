@@ -17,7 +17,7 @@ states the difference and attributes it.
 
 Usage::
 
-    uv run python scripts/audit_pretrained_tokenizers.py
+    uv run python scripts/research/audit_pretrained_tokenizers.py
 """
 
 from __future__ import annotations

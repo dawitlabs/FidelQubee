@@ -1,7 +1,7 @@
 # Normalization study
 
 ```bash
-uv run python scripts/normalization_study.py   # artifacts/round03/normalization-study.json
+uv run python scripts/research/normalization_study.py   # artifacts/round03/normalization-study.json
 ```
 
 A normalization pipeline is a set of claims about which distinctions do not
@@ -89,7 +89,7 @@ an encoding fix rather than a linguistic claim.
 ## 6. Two gates that were not gates
 
 Both found by this study, both fixed, both now held in place by mutation tests
-(`scripts/mutation_campaign.py`).
+(`scripts/research/mutation_campaign.py`).
 
 ### 6.1 The vowel-length invariant had a hole at word-initial position
 

@@ -1,7 +1,7 @@
 # Semantic alignment validation
 
 ```bash
-uv run python scripts/validate_alignment.py   # artifacts/round03/alignment-validation.json
+uv run python scripts/research/validate_alignment.py   # artifacts/round03/alignment-validation.json
 ```
 
 **No result here is evidence of semantic equivalence.** Everything below is a

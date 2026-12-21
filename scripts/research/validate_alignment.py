@@ -16,8 +16,8 @@ fitted data is the number most likely to flatter the method.
 
 Usage::
 
-    uv run python scripts/validate_alignment.py
-    uv run python scripts/validate_alignment.py --control-sample 400 --iterations 3
+    uv run python scripts/research/validate_alignment.py
+    uv run python scripts/research/validate_alignment.py --control-sample 400 --iterations 3
 """
 
 from __future__ import annotations

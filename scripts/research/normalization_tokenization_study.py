@@ -32,7 +32,7 @@ of measuring both separately.
 
 Usage::
 
-    uv run python scripts/normalization_tokenization_study.py
+    uv run python scripts/research/normalization_tokenization_study.py
 """
 
 from __future__ import annotations
