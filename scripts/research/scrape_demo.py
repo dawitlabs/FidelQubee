@@ -15,8 +15,8 @@ Guarantees enforced in code:
 
 Usage::
 
-    uv run python scripts/scrape_demo.py --max-pages 6
-    uv run python scripts/scrape_demo.py --dry-run
+    uv run python scripts/research/scrape_demo.py --max-pages 6
+    uv run python scripts/research/scrape_demo.py --dry-run
 """
 
 from __future__ import annotations

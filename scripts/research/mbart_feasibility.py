@@ -9,7 +9,7 @@ No model weights are downloaded and no translation model is trained.
 
 Usage::
 
-    uv run python scripts/mbart_feasibility.py
+    uv run python scripts/research/mbart_feasibility.py
 """
 
 from __future__ import annotations

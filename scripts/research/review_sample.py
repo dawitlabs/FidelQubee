@@ -6,8 +6,8 @@ bilingual reviewer fills one in. See ``docs/methodology/human-evaluation.md``.
 
 Usage::
 
-    uv run python scripts/review_sample.py --size 120
-    uv run python scripts/review_sample.py --size 60 --include-quarantine
+    uv run python scripts/research/review_sample.py --size 120
+    uv run python scripts/research/review_sample.py --size 60 --include-quarantine
 """
 
 from __future__ import annotations

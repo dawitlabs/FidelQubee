@@ -12,7 +12,7 @@ and is printed rather than asserted.
 
 Usage::
 
-    uv run python scripts/demonstrate_algorithms.py
+    uv run python scripts/research/demonstrate_algorithms.py
 """
 
 from __future__ import annotations

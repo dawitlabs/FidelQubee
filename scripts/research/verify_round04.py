@@ -27,7 +27,7 @@ Exits non-zero if any reproducible value is contradicted.
 
 Usage::
 
-    uv run python scripts/verify_round04.py
+    uv run python scripts/research/verify_round04.py
 """
 
 from __future__ import annotations

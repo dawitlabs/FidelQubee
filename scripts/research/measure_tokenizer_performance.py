@@ -11,7 +11,7 @@ batching is worth doing at this corpus size, and the answer is allowed to be no.
 
 Usage::
 
-    uv run python scripts/measure_tokenizer_performance.py
+    uv run python scripts/research/measure_tokenizer_performance.py
 """
 
 from __future__ import annotations

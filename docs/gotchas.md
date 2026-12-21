@@ -17,7 +17,7 @@ the learning-rate schedule decays. Generation stays healthy, every artifact
 looks ordinary, and `max_grad_norm=1.0` does not mask it because the inflated
 norm starts well below 1.
 
-**Proof:** `uv run python scripts/diagnose_loss_scaling.py` -- at a fixed
+**Proof:** `uv run python scripts/research/diagnose_loss_scaling.py` -- at a fixed
 effective batch of 8, the logged loss was 3.7421 at accumulation 1, 7.6645 at 2,
 16.0362 at 4 and 31.5891 at 8.
 
@@ -143,7 +143,7 @@ trap above, for a different reason: what a test needs lives in
 
 ## pytest's "no tests collected" is not a failing test
 
-`scripts/mutation_campaign.py` read any non-zero pytest exit code as "the tests
+`scripts/research/mutation_campaign.py` read any non-zero pytest exit code as "the tests
 failed", so a mutation naming a test file that does not exist reported CAUGHT on
 `no tests ran in 0.01s`. Exit codes 4 and 5 now report `NOT APPLIED`.
 
@@ -155,7 +155,7 @@ test written to prove a fix must be mutation-tested against removing the fix
 
 ## `python -I` hides a script's own directory
 
-`scripts/build_charts_round06.py` imports `build_charts`, its sibling. `-I`
+`scripts/research/build_charts_round06.py` imports `build_charts`, its sibling. `-I`
 implies `-P`, which removes the script's directory from `sys.path`, so the
 import fails with `ModuleNotFoundError`. Run the project's own scripts without
 `-I`.

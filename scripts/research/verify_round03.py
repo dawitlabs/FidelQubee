@@ -13,7 +13,7 @@ that round's evidence rather than a defect in this one.
 
 Usage::
 
-    uv run python scripts/verify_round03.py
+    uv run python scripts/research/verify_round03.py
 """
 
 from __future__ import annotations

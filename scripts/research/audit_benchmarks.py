@@ -14,7 +14,7 @@ Four questions, in the order that makes the answers mean something:
 
 Usage::
 
-    uv run python scripts/audit_benchmarks.py
+    uv run python scripts/research/audit_benchmarks.py
 """
 
 from __future__ import annotations

@@ -12,9 +12,9 @@ untracked; and ``--text`` shows only what the caller typed.
 
 Usage::
 
-    uv run python scripts/visualize_tokenization.py
-    uv run python scripts/visualize_tokenization.py --text "ja'a mana" --language gaz_Latn
-    uv run python scripts/visualize_tokenization.py --html
+    uv run python scripts/research/visualize_tokenization.py
+    uv run python scripts/research/visualize_tokenization.py --text "ja'a mana" --language gaz_Latn
+    uv run python scripts/research/visualize_tokenization.py --html
 """
 
 from __future__ import annotations

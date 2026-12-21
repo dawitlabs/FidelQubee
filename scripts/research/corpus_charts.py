@@ -10,7 +10,7 @@ tell the difference between "zero" and "not measured".
 
 Usage::
 
-    uv run python scripts/corpus_charts.py
+    uv run python scripts/research/corpus_charts.py
 """
 
 from __future__ import annotations

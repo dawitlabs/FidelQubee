@@ -48,7 +48,7 @@ import torch
 from tokenizers import AddedToken
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from fidelqubee.tokenization.pretrained import token_id
+from fidelqubee.tokenization.pretrained import special_ids, token_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,16 +150,6 @@ def _probe_tokens(tokenizer: PreTrainedTokenizerBase, count: int = 64) -> tuple[
     return tuple(str(t) for t in tokens)
 
 
-def _special_ids(tokenizer: PreTrainedTokenizerBase) -> dict[str, int | None]:
-    return {
-        "bos": tokenizer.bos_token_id,
-        "eos": tokenizer.eos_token_id,
-        "pad": tokenizer.pad_token_id,
-        "unk": tokenizer.unk_token_id,
-        "mask": tokenizer.mask_token_id,
-    }
-
-
 ROUND_TRIP_PROBES: tuple[str, ...] = (
     "lafa laafaa",
     "badaa baddaa",
@@ -204,7 +194,7 @@ def extend_tokenizer(
     before_length = len(tokenizer)
     probes = _probe_tokens(tokenizer)
     before_probe_ids = [token_id(tokenizer, t) for t in probes]
-    before_specials = _special_ids(tokenizer)
+    before_specials = special_ids(tokenizer)
 
     def wrap(token: str) -> str | AddedToken:
         return AddedToken(token, single_word=True, normalized=False) if whole_word else token
@@ -257,7 +247,7 @@ def extend_tokenizer(
         probe_tokens_checked=len(probes),
         probe_ids_unchanged=not changed,
         first_changed_probe=changed[0] if changed else "",
-        special_token_ids_unchanged=_special_ids(tokenizer) == before_specials,
+        special_token_ids_unchanged=special_ids(tokenizer) == before_specials,
         new_ids_are_contiguous_and_appended=appended,
         reported_added=int(added),
         length_delta=length_after - before_length,

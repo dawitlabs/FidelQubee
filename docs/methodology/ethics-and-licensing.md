@@ -49,7 +49,7 @@ of corpora.
 ### Round 03: resolved per source, and the gate fails
 
 ```bash
-uv run python scripts/audit_licensing.py   # artifacts/round03/licensing-inventory.json
+uv run python scripts/research/audit_licensing.py   # artifacts/round03/licensing-inventory.json
 ```
 
 Each source was resolved against its **underlying rights holder**, not its

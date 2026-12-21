@@ -57,14 +57,13 @@ downloaded by anything in this module.
 
 from __future__ import annotations
 
-import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from fidelqubee.tokenization.requirements import ETHIOPIC_BLOCKS
+from fidelqubee.hashing import sha256_file
 
 if TYPE_CHECKING:
     # Transformers is needed to *construct* a tokenizer, which only the three
@@ -177,14 +176,6 @@ class LoadDiagnostic:
         }
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _declared_codes(directory: Path) -> tuple[str, ...]:
     """The language codes the artifact set lists, from either config file.
 
@@ -204,7 +195,7 @@ def _declared_codes(directory: Path) -> tuple[str, ...]:
     return ()
 
 
-def _special_ids(tokenizer: PreTrainedTokenizerBase) -> dict[str, int | None]:
+def special_ids(tokenizer: PreTrainedTokenizerBase) -> dict[str, int | None]:
     return {
         "bos": tokenizer.bos_token_id,
         "eos": tokenizer.eos_token_id,
@@ -321,8 +312,8 @@ def load_nllb(
         default_source_language=str(tokenizer.src_lang),
         amharic_token_id=_id_or_none(tokenizer, AMHARIC),
         oromo_token_id=_id_or_none(tokenizer, GAZ),
-        model_file_sha256=_sha256(directory / "sentencepiece.bpe.model"),
-        special_token_ids=_special_ids(tokenizer),
+        model_file_sha256=sha256_file(directory / "sentencepiece.bpe.model"),
+        special_token_ids=special_ids(tokenizer),
     )
     return tokenizer, diagnostic
 
@@ -386,8 +377,8 @@ def load_mbart(directory: Path = MBART_DIR) -> tuple[MBart50Tokenizer, LoadDiagn
         default_source_language=str(tokenizer.src_lang),
         amharic_token_id=_id_or_none(tokenizer, AMHARIC),
         oromo_token_id=_id_or_none(tokenizer, GAZ),
-        model_file_sha256=_sha256(directory / "sentencepiece.bpe.model"),
-        special_token_ids=_special_ids(tokenizer),
+        model_file_sha256=sha256_file(directory / "sentencepiece.bpe.model"),
+        special_token_ids=special_ids(tokenizer),
     )
     return tokenizer, diagnostic
 
@@ -468,62 +459,3 @@ def has_language(tokenizer: PreTrainedTokenizerBase, code: str) -> bool:
 
 def _available_project_codes(tokenizer: PreTrainedTokenizerBase) -> list[str]:
     return [code for code in (AMHARIC, GAZ) if _id_or_none(tokenizer, code) is not None]
-
-
-@dataclass(frozen=True, slots=True)
-class VocabularyProfile:
-    """How much of a vocabulary carries each script, and how much is reachable.
-
-    :param utilization: the fraction of the vocabulary that any piece of the
-        measured text actually used. Low utilization in a 256k multilingual
-        vocabulary is expected and is the honest argument for a smaller custom
-        one: the embedding table is paid for in full and used in part.
-    """
-
-    name: str
-    vocabulary_size: int
-    pieces_with_ethiopic: int
-    pieces_with_latin: int
-    pieces_all_other: int
-    pieces_used: int
-    utilization: float
-
-    def describe(self) -> dict[str, object]:
-        return {
-            "name": self.name,
-            "vocabulary_size": self.vocabulary_size,
-            "pieces_containing_ethiopic": self.pieces_with_ethiopic,
-            "pieces_containing_latin": self.pieces_with_latin,
-            "pieces_containing_neither": self.pieces_all_other,
-            "pieces_used_by_measured_text": self.pieces_used,
-            "vocabulary_utilization": self.utilization,
-        }
-
-
-def _has_ethiopic(text: str) -> bool:
-    return any(any(lo <= ord(c) <= hi for lo, hi, _ in ETHIOPIC_BLOCKS) for c in text)
-
-
-def _has_latin(text: str) -> bool:
-    return any("a" <= c.lower() <= "z" for c in text)
-
-
-def vocabulary_profile(
-    name: str,
-    pieces: Sequence[str],
-    used_ids: Sequence[int] | set[int],
-) -> VocabularyProfile:
-    """Classify every vocabulary piece by script and report what was reached."""
-    ethiopic = sum(1 for p in pieces if _has_ethiopic(p))
-    latin = sum(1 for p in pieces if _has_latin(p))
-    neither = sum(1 for p in pieces if not _has_ethiopic(p) and not _has_latin(p))
-    used = len(set(used_ids))
-    return VocabularyProfile(
-        name=name,
-        vocabulary_size=len(pieces),
-        pieces_with_ethiopic=ethiopic,
-        pieces_with_latin=latin,
-        pieces_all_other=neither,
-        pieces_used=used,
-        utilization=round(used / len(pieces), 6) if pieces else 0.0,
-    )

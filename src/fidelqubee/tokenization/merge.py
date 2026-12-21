@@ -62,7 +62,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import sentencepiece as spm
 import torch
 from sentencepiece import sentencepiece_model_pb2 as model_pb2
 
@@ -189,12 +188,6 @@ def merge_pieces(
         first_moved_piece=moved,
         model_sha256=hashlib.sha256(serialized).hexdigest(),
     )
-
-
-def load_merged(path: Path) -> spm.SentencePieceProcessor:
-    processor = spm.SentencePieceProcessor()
-    processor.Load(str(path))
-    return processor
 
 
 @dataclass(frozen=True, slots=True)

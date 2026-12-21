@@ -8,8 +8,8 @@ actually contains (fragments and mixed-language strings).
 
 Usage::
 
-    uv run python scripts/audit_langid.py
-    uv run python scripts/audit_langid.py --tico data/interim/tico19/tico19-testset
+    uv run python scripts/research/audit_langid.py
+    uv run python scripts/research/audit_langid.py --tico data/interim/tico19/tico19-testset
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def load_splits(tico: Path) -> tuple[Mapping[str, list[str]], Mapping[str, list[
     """TICO-19's official dev and test splits, by language label.
 
     Read through the library loader rather than by reimplementing the file
-    layout here, and deliberately not through ``scripts/evaluate_langid.py``:
+    layout here, and deliberately not through ``scripts/research/evaluate_langid.py``:
     that script is the Round 02 artifact whose output Phase A reproduces, and it
     stays untouched so that reproduction keeps meaning something.
     """

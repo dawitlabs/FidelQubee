@@ -10,8 +10,9 @@ corpus-wide, because Round 02 reported only the corpus-wide figure.
 
 Usage::
 
-    uv run python scripts/verify_round02.py
-    uv run python scripts/verify_round02.py --out artifacts/round03/round02-verification.json
+    uv run python scripts/research/verify_round02.py
+    uv run python scripts/research/verify_round02.py \\
+        --out artifacts/round03/round02-verification.json
 """
 
 from __future__ import annotations

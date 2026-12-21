@@ -16,7 +16,7 @@ parameter-efficient strategy. Three strategies are measured, not argued about.
 
 Usage::
 
-    uv run python scripts/verify_model_compatibility.py
+    uv run python scripts/research/verify_model_compatibility.py
 """
 
 from __future__ import annotations

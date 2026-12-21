@@ -12,8 +12,8 @@ the corpus under a new version identifier.
 
 Usage::
 
-    uv run python scripts/normalization_study.py
-    uv run python scripts/normalization_study.py --profile conservative
+    uv run python scripts/research/normalization_study.py
+    uv run python scripts/research/normalization_study.py --profile conservative
 """
 
 from __future__ import annotations

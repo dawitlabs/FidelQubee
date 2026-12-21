@@ -5,7 +5,7 @@ here, so these numbers stay usable as a pre-training diagnostic.
 
 Usage::
 
-    uv run python scripts/tokenizer_feasibility.py
+    uv run python scripts/research/tokenizer_feasibility.py
 """
 
 from __future__ import annotations
