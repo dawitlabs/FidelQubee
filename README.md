@@ -59,7 +59,7 @@ uv run python src/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Qu’a
 | [04_train](src/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](src/04_train/fine_tune.py) | [train_adapter.py](scripts/train_adapter.py) |
 | [05_eval](src/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](src/05_eval/evaluate_baseline.py) | [run_baseline.py](scripts/run_baseline.py) |
 | [06_export](src/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](src/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |
-| [07_app](src/07_app) | Translate or start an interactive chat | [translate_cli.py](src/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
+| [07_app](src/07_app) | Translate in the browser, the terminal or a chat | [translate_web.py](src/07_app/translate_web.py), [translate_cli.py](src/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
 
 Use `uv run --no-sync python src/07_app/translate_cli.py --help` or substitute
 another entry point after installing its dependencies. Each entry point passes
@@ -125,6 +125,7 @@ After `make install-train` and `make download-model` (about 2.5 GB, once):
 make am T="ሰላም ለሁላችሁ"        # Amharic -> Afaan Oromoo
 make om T="Akkam jirtu?"        # Afaan Oromoo -> Amharic
 make om-lora T="Akkam jirtu?"   # the same, through the trained LoRA adapter
+make web                        # translate in the browser, http://127.0.0.1:7860
 make chat                       # load once, then type sentences (/am, /om, /quit)
 make demo                       # sample sentences in both directions
 make eval                       # scores of the saved 40-sentence devtest run

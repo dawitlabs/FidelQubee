@@ -214,6 +214,14 @@ def test_truncation_is_reported_rather_than_silent(session: TranslationSession) 
     assert not session.translate(AMHARIC_PROBES[:1], AMH_TO_GAZ)[0].truncated
 
 
+def test_counted_tokens_match_what_translation_reads(session: TranslationSession) -> None:
+    for text, way in ((AMHARIC_PROBES[0], AMH_TO_GAZ), (OROMO_PROBES[1], GAZ_TO_AMH)):
+        counted = session.count_tokens(text, way.source)
+        assert counted == session.translate([text], way)[0].input_tokens
+    long = " ".join(["ሰላም"] * (MAX_INPUT_TOKENS + 200))
+    assert session.count_tokens(long, AMH_TO_GAZ.source) > MAX_INPUT_TOKENS
+
+
 def test_raw_preparation_leaves_the_source_alone(
     tiny_model: M2M100ForConditionalGeneration, inventory: art.ModelArtifacts
 ) -> None:

@@ -1,5 +1,5 @@
 .PHONY: help install install-train check lint format typecheck test test-cov clean env-report \
-	am om am-lora om-lora chat chat-lora demo model-check model-info eval logs download-model
+	am om am-lora om-lora chat chat-lora web demo model-check model-info eval logs download-model
 
 UV ?= uv
 # --no-sync: the CPU torch stack is installed by install-train, outside the lock
@@ -11,6 +11,7 @@ OPTS = --beams $(BEAMS) --threads $(THREADS)
 ADAPTER ?= experiments/round06-nllb-lora-r8-pilot-b/adapter
 MODEL_REVISION = f8d333a098d19b4fd9a8b18f94170487ad3f821d
 PORT ?= 6006
+WEB_PORT ?= 7860
 need-text = $(if $(T),,$(error give a sentence: make $@ T="..."))
 NICE ?= nice -n 19
 
@@ -54,7 +55,7 @@ install-train: ## Install the CPU training stack (never `uv sync --extra train`)
 		--extra-index-url https://download.pytorch.org/whl/cpu \
 		"torch>=2.15.0" "transformers>=5.26.0" "peft>=0.22.0" \
 		"accelerate>=1.16.0" "sentencepiece>=0.2.3" "tensorboard>=2.22.0" \
-		"sacrebleu>=2.6.0" "protobuf>=7.36.2"
+		"sacrebleu>=2.6.0" "protobuf>=7.36.2" "gradio>=6.33.0"
 
 am: ## Translate Amharic to Afaan Oromoo: make am T="ሰላም ለሁላችሁ"
 	$(need-text)
@@ -77,6 +78,9 @@ chat: ## Load the model once, then type sentences; /am /om switch direction, /qu
 
 chat-lora: ## Same as chat, through the trained LoRA adapter
 	$(FQ) chat $(OPTS) --adapter $(ADAPTER)
+
+web: ## Translate in the browser, http://127.0.0.1:7860 (WEB_PORT=...)
+	$(PY) src/07_app/translate_web.py $(OPTS) --port $(WEB_PORT)
 
 demo: ## Translate a greeting and a FLORES-200 dev sentence (dev:115) both ways
 	$(FQ) amharic "ሰላም ለሁላችሁ" "በኢቤይ ታሪክ ትልቁ ንብረት ነው።" $(OPTS)

@@ -412,6 +412,14 @@ class TranslationSession:
     def language_id(self, language: str) -> int:
         return token_id(self.tokenizer, language)
 
+    def count_tokens(self, text: str, language: str) -> int:
+        """The untruncated length of ``text`` as prepared for translation from ``language``.
+
+        Every language code is one token, so the count is the same in either
+        direction and the tokenizer's language state is left alone.
+        """
+        return len(self.tokenizer(self.preparation.prepare(text, language))["input_ids"])
+
     @_inference_mode
     def translate(
         self,
