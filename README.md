@@ -163,7 +163,11 @@ CPU-only and downloads no models.
 
 ## Data and licensing
 
-No corpora, model checkpoints or tokenizer binaries are committed. `data/` includes the dataset registry, folder guides and aggregate statistics.
+Two openly licensed source corpora are committed as their original archives:
+TICO-19 (CC0) and OPUS Wikimedia (CC-BY-SA-4.0). See
+[`data/raw/README.md`](data/raw/README.md) for licences, attribution and checksums.
+Every other corpus, the processed corpus, model checkpoints and tokenizer
+binaries stay local. `data/` also holds folder guides and aggregate statistics.
 
 Two licensing facts shape the project and are recorded in
 [`docs/methodology/ethics-and-licensing.md`](docs/methodology/ethics-and-licensing.md):

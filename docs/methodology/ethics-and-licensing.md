@@ -111,7 +111,8 @@ or redistribute the data to bypass the gate.
 
 Enforced by `.gitignore` and by a CI job, not by convention:
 
-- No corpora, in any directory.
+- No corpora, except the TICO-19 (CC0) and OPUS Wikimedia (CC-BY-SA-4.0) source
+  archives listed in [`data/raw/README.md`](../../data/raw/README.md).
 - No model checkpoints, tokenizer binaries, or adapters.
 - No API keys or Hugging Face tokens. `.env` is ignored; `.env.example` holds
   placeholders only.

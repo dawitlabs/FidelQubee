@@ -61,7 +61,7 @@ python -m fidelqubee.pipeline.run --stage all
 ```
 
 Runs the fifteen pipeline stages described in Chapter 6, writes a content-addressed release and
-the quality report. Requires the raw corpora, which are not committed.
+the quality report. Requires the raw corpora, of which only TICO-19 and OPUS Wikimedia are committed.
 
 ## Training
 
@@ -95,7 +95,7 @@ the PDFs from `docs/final-academic/src/`. Chromium and `qpdf` must be on the pat
 @@tbl repro-limits | Reproduction limits, with the reason for each.
 | Artifact | Why not |
 |---|---|
-| The corpora | not committed; licensing and size |
+| The corpora other than TICO-19 and OPUS Wikimedia | not committed; licensing and size |
 | The tokenizer binaries | not committed |
 | The model checkpoints | not committed |
 | The LoRA adapter | not committed, and not fit for use |
