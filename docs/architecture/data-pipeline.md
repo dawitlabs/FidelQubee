@@ -71,7 +71,8 @@ exists, in topic order.
 
 Writes to `data/raw/<source>/`, once, never edited. Each source gets a manifest
 recording source URL, retrieval date, licence (or "not declared"), row count and
-a checksum. The corpus itself is never committed; see
+a checksum. Only the TICO-19 and OPUS Wikimedia archives are committed, because
+their licences permit redistribution; every other corpus stays local. See
 [`../research/dataset-registry.md`](../research/dataset-registry.md).
 
 ### Language identification — mandatory, not optional
@@ -196,8 +197,8 @@ and how we measure whether NLLB's BPE merges fragment Amharic morphology.
 | `data/benchmarks/` | FLORES-200, held-out test | No |
 | `artifacts/` | Checkpoints, tokenizers, adapters | No |
 
-`.gitignore` excludes the contents of all five; only `.gitkeep` files are
-tracked. CI enforces this with a gate that fails if any corpus or checkpoint
+`.gitignore` excludes the contents of all five; only `.gitkeep` files, folder
+guides and the openly licensed archives in `data/raw/README.md` are tracked. CI enforces this with a gate that fails if any corpus or checkpoint
 extension appears in `git ls-files`.
 
 ## 4. Data flow invariants

@@ -109,7 +109,7 @@ and checksums.
 | Trust `michsethowusu/...` as a 109,805-pair corpus | It is OPUS-NLLB repackaged, with no licence |
 | Treat `Walelign/EthioMT` as EthioMT | Different dataset; no Afaan Oromoo |
 | Scrape bilingual news immediately | Co-published articles are **not** necessarily translations. Needs alignment verification and a terms-of-use review first |
-| Commit the corpora for reproducibility | Licences forbid it; also bloats a public repository |
+| Commit the corpora for reproducibility | Licences forbid it; also bloats a public repository. **Amended 2026-12-21:** the TICO-19 (CC0) and OPUS Wikimedia (CC-BY-SA-4.0) archives are committed; the rest stay local |
 | Back-translation now | Needs a working reverse model. Deferred past Round 02 |
 
 ## Consequences

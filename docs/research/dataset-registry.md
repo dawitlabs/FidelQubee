@@ -573,8 +573,9 @@ uv run python scripts/review_sample.py --size 120 --include-quarantine
 Re-running step 1 reports `reused` for every file and makes no network request,
 so steps 2–5 are repeatable offline.
 
-**Nothing in `data/` or `artifacts/` is committed.** Only `.gitkeep` files are
-tracked, and a gate fails the build if a corpus or checkpoint extension ever
+**Almost nothing in `data/` or `artifacts/` is committed.** Only `.gitkeep` files,
+folder guides, aggregate statistics and the openly licensed archives in
+[`data/raw/README.md`](../../data/raw/README.md) are tracked, and a gate fails the build if a corpus or checkpoint extension ever
 appears in `git ls-files`.
 
 ## 6. Registry maintenance

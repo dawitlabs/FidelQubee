@@ -39,7 +39,8 @@ These are not style preferences. They are the standards the project is graded by
 
 ## Repository hygiene
 
-- No corpora, checkpoints, tokenizer binaries or tokens are committed. Check
+- No checkpoints, tokenizer binaries or tokens are committed. Corpora are not
+  either, except the openly licensed archives in `data/raw/README.md`. Check
   `git diff --cached --name-only` before every commit.
 - AI coding-agent instruction files and directories (`CLAUDE.md`, `AGENTS.md`,
   `.claude/`, `.cursor/`, and the rest listed in `.gitignore`) may exist locally

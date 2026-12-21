@@ -120,8 +120,9 @@ that a row is in the right language, so filtering by score alone does not fix co
 English-Oromo parts were downloaded and verified by hash; **no Amharic-Oromoo pairs have been
 derived from them**, and the rows were not counted.
 
-**Q40. Is the corpus committed to the repository?** No. No corpora, checkpoints, tokenizer
-binaries or tokens are ever committed.
+**Q40. Is the corpus committed to the repository?** Only the two source corpora whose licences
+permit redistribution: TICO-19 (CC0) and OPUS Wikimedia (CC-BY-SA-4.0). The other corpora, the
+processed corpus, checkpoints, tokenizer binaries and tokens are not committed.
 
 ## Normalization and linguistics
 
