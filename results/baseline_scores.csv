@@ -1,0 +1,3 @@
+direction,split,sentences,complete,BLEU,chrF++
+amh_Ethi->gaz_Latn,devtest,40,false,3.1889,29.894
+gaz_Latn->amh_Ethi,devtest,40,false,4.4187,22.726

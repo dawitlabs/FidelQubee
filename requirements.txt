@@ -1,0 +1,3 @@
+# Python 3.13. Install from the repository root with pip install -r requirements.txt
+# For the full locked development environment, see README.md and uv.lock.
+-e .[eval,tokenizer]

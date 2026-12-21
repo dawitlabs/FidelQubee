@@ -94,3 +94,15 @@ Thumbs.db
 # Corpus releases (data is local; manifests under docs/releases are tracked)
 data/releases/*
 !data/releases/.gitkeep
+
+# Local datasets, weights, vocabularies and predictions in the project layout
+/data/clean/*
+!/data/clean/README.md
+/data/stats/local/
+/models/*
+!/models/nllb-200-distilled-600M/
+/models/nllb-200-distilled-600M/*
+!/models/nllb-200-distilled-600M/README.md
+/tokenizer/*
+!/tokenizer/README.md
+/results/local/

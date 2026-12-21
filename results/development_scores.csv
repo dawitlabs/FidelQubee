@@ -1,0 +1,5 @@
+model,adapter_step,direction,sentences,BLEU,chrF,chrF++,spBLEU
+pretrained,,amh_Ethi->gaz_Latn,32,6.4219,39.8012,34.4293,11.5829
+pretrained,,gaz_Latn->amh_Ethi,32,5.8583,25.3721,23.1504,14.2681
+adapted,40,amh_Ethi->gaz_Latn,32,6.4904,39.9078,34.6633,12.2206
+adapted,40,gaz_Latn->amh_Ethi,32,5.8653,25.4265,23.2067,14.2808

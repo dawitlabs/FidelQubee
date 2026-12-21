@@ -1,0 +1,13 @@
+candidate,vocabulary,am_tokens_per_word,om_tokens_per_word,am_p95,om_p95,am_single_piece_fraction,om_single_piece_fraction
+nllb-200 (pretrained),256204,2.2666,2.2723,84,89,0.3496,0.3269
+mbart-50 (pretrained),250054,2.2888,2.8979,86,113,0.4100,0.1462
+nllb-200 + 2k authorized words,258033,2.4208,2.4046,91,89,0.5712,0.5779
+custom bpe-joint-2000,2000,2.7028,2.5594,103,101,0.2918,0.3336
+custom bpe-joint-4000,4000,2.1833,2.1634,85,85,0.4416,0.4431
+custom bpe-joint-4000-balanced,4000,2.1709,2.1755,85,86,0.4510,0.4369
+custom bpe-joint-8000,8000,1.8808,1.9090,71,75,0.5682,0.5467
+custom bpe-joint-16000,16000,1.7028,1.8030,65,70,0.6635,0.5868
+custom unigram-joint-2000,2000,3.0393,2.6050,112,104,0.2908,0.3743
+custom unigram-joint-4000,4000,2.6833,2.2245,102,86,0.3418,0.4252
+custom unigram-joint-8000-soft-limit,5779,2.6031,2.0262,98,82,0.3509,0.4385
+custom unigram-joint-16000-soft-limit,5779,2.6031,2.0262,98,82,0.3509,0.4385

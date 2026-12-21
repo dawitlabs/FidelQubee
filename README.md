@@ -23,6 +23,26 @@ pair directly, in both directions.
 
 ## Project layout
 
+| Folder | Contents |
+|---|---|
+| [data/raw](data/raw), [data/clean](data/clean), [data/stats](data/stats) | Source data, prepared pairs and corpus counts |
+| [docs](docs) | Research, methodology and experiment reports |
+| [models](models/nllb-200-distilled-600M) | NLLB checkpoint instructions and local LoRA adapters |
+| [results](results) | BLEU, chrF++, tokenizer comparisons and local predictions |
+| [src](src) | Seven pipeline stages and the shared Python package |
+| [tokenizer](tokenizer) | Custom SentencePiece outputs |
+| [scripts](scripts), [tests](tests) | Research commands and automated checks |
+
+For a lightweight Python 3.13 install, run `python -m pip install -r requirements.txt`.
+See Quickstart for development and the training dependencies below for model runs.
+
+After a run, use `python scripts/organize_outputs.py` to copy available local outputs
+into the folders above. This takes extra disk space. Existing copies are skipped,
+so remove a stale copy before refreshing it. Training still reads its original paths.
+Raw datasets and weights stay out of Git.
+
+### Seven pipeline stages
+
 Start with [preprocessing](src/02_clean/README.md). After installing the project,
 run this example from the repository root without downloading model weights.
 
@@ -143,9 +163,7 @@ CPU-only and downloads no models.
 
 ## Data and licensing
 
-No corpora, model checkpoints or tokenizer binaries are committed. `data/` holds
-a registry describing where each candidate dataset comes from and under what
-licence, and nothing else.
+No corpora, model checkpoints or tokenizer binaries are committed. `data/` includes the dataset registry, folder guides and aggregate statistics.
 
 Two licensing facts shape the project and are recorded in
 [`docs/methodology/ethics-and-licensing.md`](docs/methodology/ethics-and-licensing.md):
