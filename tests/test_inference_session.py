@@ -14,12 +14,14 @@ as ``M2M100Config`` allows.
 
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import torch
+from peft import LoraConfig, get_peft_model
 from transformers import M2M100Config, M2M100ForConditionalGeneration
 
 from fidelqubee.inference import artifacts as art
@@ -220,6 +222,29 @@ def test_counted_tokens_match_what_translation_reads(session: TranslationSession
         assert counted == session.translate([text], way)[0].input_tokens
     long = " ".join(["ሰላም"] * (MAX_INPUT_TOKENS + 200))
     assert session.count_tokens(long, AMH_TO_GAZ.source) > MAX_INPUT_TOKENS
+
+
+def test_switching_the_adapter_off_is_the_published_model(session: TranslationSession) -> None:
+    published = [t.text for t in session.translate(AMHARIC_PROBES, AMH_TO_GAZ)]
+    with pytest.raises(ValueError, match="already runs the published checkpoint"):
+        session.translate_with_base(AMHARIC_PROBES, AMH_TO_GAZ)
+
+    config = LoraConfig(r=4, target_modules=["q_proj", "v_proj"], init_lora_weights="gaussian")
+    adapted = replace(session, model=get_peft_model(copy.deepcopy(session.model), config))
+    for name, weight in adapted.model.named_parameters():
+        if "lora_B" in name:
+            torch.nn.init.constant_(weight, 5.0)
+    adapted.model.eval()
+    changed = [t.text for t in adapted.translate(AMHARIC_PROBES, AMH_TO_GAZ)]
+    assert changed != published
+    base = adapted.translate_with_base(AMHARIC_PROBES, AMH_TO_GAZ)
+    assert [t.text for t in base] == published
+    assert [t.text for t in adapted.translate(AMHARIC_PROBES, AMH_TO_GAZ)] == changed
+
+
+def test_subwords_leave_out_the_language_code_and_end_token(session: TranslationSession) -> None:
+    pieces = session.subwords(session.translate(OROMO_PROBES[:1], GAZ_TO_AMH)[0])
+    assert "".join(pieces).replace("\u2581", " ").strip() == OROMO_PROBES[0]
 
 
 def test_raw_preparation_leaves_the_source_alone(

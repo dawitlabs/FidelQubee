@@ -1,7 +1,8 @@
 """Translate in the browser, on this machine only.
 
-    make web                                    http://127.0.0.1:7860
-    translate_web.py --adapter <dir>            the same, through a LoRA adapter
+    make web                                    http://127.0.0.1:7860, through this
+                                                project's LoRA adapter if it is here
+    translate_web.py                            the published checkpoint
 
 The page is served to 127.0.0.1 and nowhere else. Nothing typed into it is
 stored, and Gradio's telemetry, run history and share links are switched off.
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
 HOST = "127.0.0.1"
 LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
 EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ_TO_AMH.name))
+WORD_START = "\u2581"
 READY = "The first translation takes the longest."
 
 FONT = "'Noto Sans', 'Noto Serif Ethiopic', system-ui, sans-serif"
@@ -52,6 +54,7 @@ CSS = f"""
   --color-accent: var(--accent); --loader-color: var(--accent);
   --checkbox-background-color-selected: var(--accent);
   --checkbox-border-color-selected: var(--on-accent);
+  --checkbox-border-color-focus: var(--on-accent);
   background: var(--page); color: var(--ink); font-family: {FONT};
 }}
 .dark .gradio-container {{
@@ -93,6 +96,17 @@ CSS = f"""
   min-height: 48px; font-size: 17px; border-radius: 8px;
   background: var(--accent); color: var(--on-accent); }}
 #status p {{ font-size: 16px; line-height: 1.5; margin: 0; color: var(--ink); }}
+#compare label {{ font-size: 16px; min-height: 32px; align-items: center; color: var(--ink); }}
+#steps h2 {{ font-size: 18px; font-weight: 600; margin: 8px 0 0; color: var(--ink); }}
+#steps dl {{ margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }}
+#steps dl > div {{ display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px;
+  padding: 5px 0; }}
+#steps dt {{ font-size: 15px; font-weight: 400; color: var(--quiet); }}
+#steps dd {{ font-size: 17px; line-height: 1.5; margin: 0; color: var(--ink);
+  overflow-wrap: anywhere; }}
+#steps ul {{ display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }}
+#steps li {{ margin: 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--surface); }}
 #examples .label svg {{ display: none; }}
 #examples .label {{ font-size: 15px; color: var(--quiet); }}
 #examples button {{ min-height: 44px; padding-inline: 16px; font-size: 17px; border-radius: 8px;
@@ -101,6 +115,7 @@ CSS = f"""
 @media (max-width: 480px) {{
   .gradio-container main.app {{ padding: 24px 16px !important; }}
   #translate, #direction label {{ width: 100%; }}
+  #steps dl > div {{ grid-template-columns: 1fr; gap: 2px; }}
 }}
 """
 
@@ -113,6 +128,12 @@ class Translator(Protocol):
     def count_tokens(self, text: str, language: str) -> int: ...
 
     def translate(self, texts: Sequence[str], target: Direction) -> tuple[Translation, ...]: ...
+
+    def translate_with_base(
+        self, texts: Sequence[str], target: Direction
+    ) -> tuple[Translation, ...]: ...
+
+    def subwords(self, translation: Translation) -> tuple[str, ...]: ...
 
 
 def _lines(text: str) -> list[str]:
@@ -133,8 +154,35 @@ def refusal(session: Translator, text: str, target: Direction) -> str:
     return ""
 
 
-def translate_text(session: Translator, text: str, target: Direction) -> tuple[str, str]:
-    """Translate each line of ``text`` and return the result with a status sentence.
+def _steps(session: Translator, results: Sequence[Translation], base: Sequence[Translation]) -> str:
+    """What the pipeline did to each line, as HTML."""
+    blocks = []
+    for index, result in enumerate(results):
+        changed = "" if result.normalization_changed_input else " (already clean, nothing changed)"
+        pieces = "".join(
+            f"<li>{html.escape(piece.removeprefix(WORD_START))}</li>"
+            for piece in session.subwords(result)
+            if piece != WORD_START
+        )
+        rows = [
+            ("Cleaned text", html.escape(result.prepared_source) + changed),
+            ("Subwords", f"<ul>{pieces}</ul>"),
+        ]
+        if base:
+            same = " (same as ours)" if base[index].text == result.text else ""
+            rows += [
+                ("Our LoRA model", html.escape(result.text)),
+                ("Original NLLB", html.escape(base[index].text) + same),
+            ]
+        cells = "".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in rows)
+        blocks.append(f"<dl>{cells}</dl>")
+    return "<h2>How it was translated</h2>" + "".join(blocks)
+
+
+def translate_text(
+    session: Translator, text: str, target: Direction, *, compare: bool = False
+) -> tuple[str, str, str]:
+    """Translate each line of ``text``: the result, a status sentence, and the steps taken.
 
     Lines go through separately because the model was trained on single
     sentences and drops content when given a paragraph.
@@ -143,11 +191,13 @@ def translate_text(session: Translator, text: str, target: Direction) -> tuple[s
     """
     if reason := refusal(session, text, target):
         raise ValueError(reason)
-    results = session.translate(_lines(text), target)
-    status = f"Translated in {sum(result.seconds for result in results):.1f} seconds."
+    lines = _lines(text)
+    results = session.translate(lines, target)
+    base = session.translate_with_base(lines, target) if compare else ()
+    status = f"Translated in {sum(result.seconds for result in (*results, *base)):.1f} seconds."
     if any(r.generated_tokens >= session.settings.max_new_tokens for r in results):
         status += " The translation reached its length limit and may stop early. Use shorter lines."
-    return "\n".join(result.text for result in results), status
+    return "\n".join(result.text for result in results), status, _steps(session, results, base)
 
 
 def model_summary(session: TranslationSession) -> str:
@@ -169,27 +219,28 @@ def _status(message: str) -> str:
     return f'<p role="status">{html.escape(message)}</p>'
 
 
-def build_page(session: Translator, summary: str) -> gr.Blocks:
+def build_page(session: Translator, summary: str, *, comparable: bool = False) -> gr.Blocks:
     import gradio as gr  # noqa: PLC0415
 
-    def labels(name: str) -> tuple[gr.Textbox, gr.Textbox, str]:
+    def labels(name: str) -> tuple[gr.Textbox, gr.Textbox, str, str]:
         chosen = direction(name)
         return (
             gr.Textbox(label=LANGUAGES[chosen.source]),
             gr.Textbox(label=LANGUAGES[chosen.target], value=""),
             _status(READY),
+            "",
         )
 
-    def validate(text: str, name: str) -> list[dict[str, object]]:
+    def validate(text: str, name: str, _: bool) -> list[dict[str, object]]:
         reason = refusal(session, text, direction(name))
-        return [gr.validate(not reason, reason), gr.validate(True, "")]
+        return [gr.validate(not reason, reason), gr.validate(True, ""), gr.validate(True, "")]
 
-    def submit(text: str, name: str) -> tuple[str, str]:
+    def submit(text: str, name: str, both: bool) -> tuple[str, str, str]:
         try:
-            result, status = translate_text(session, text, direction(name))
+            result, status, steps = translate_text(session, text, direction(name), compare=both)
         except (ValueError, RuntimeError) as error:
-            return "", _status(f"Not translated. {error}")
-        return result, _status(status)
+            return "", _status(f"Not translated. {error}"), ""
+        return result, _status(status), steps
 
     page: gr.Blocks = gr.Blocks(title="FidelQubee translator", analytics_enabled=False)
     with page:
@@ -221,8 +272,14 @@ def build_page(session: Translator, summary: str) -> gr.Blocks:
                 interactive=False,
                 buttons=["copy"],
             )
+        compare = gr.Checkbox(
+            label="Compare with the original NLLB model (takes twice as long)",
+            visible=comparable,
+            elem_id="compare",
+        )
         button = gr.Button("Translate", variant="primary", elem_id="translate")
         status = gr.HTML(_status(READY), elem_id="status")
+        steps = gr.HTML(elem_id="steps")
         gr.Examples(
             [list(example) for example in EXAMPLES],
             [source, way],
@@ -231,12 +288,14 @@ def build_page(session: Translator, summary: str) -> gr.Blocks:
             elem_id="examples",
         )
 
-        way.change(labels, way, [source, output, status], queue=False, show_progress="hidden")
+        way.change(
+            labels, way, [source, output, status, steps], queue=False, show_progress="hidden"
+        )
         gr.on(
             [button.click, source.submit],
             submit,
-            [source, way],
-            [output, status],
+            [source, way, compare],
+            [output, status, steps],
             validator=validate,
             show_progress_on=output,
         )
@@ -264,7 +323,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ArtifactError, AdapterError) as error:
         print(f"blocked: {error}", file=sys.stderr)
         return 1
-    build_page(session, model_summary(session)).launch(
+    page = build_page(session, model_summary(session), comparable=session.adapter is not None)
+    page.launch(
         server_name=HOST,
         server_port=args.port,
         share=False,

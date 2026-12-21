@@ -6,6 +6,7 @@ import gc
 import importlib.util
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
@@ -40,6 +41,8 @@ class FakeSession:
         self.settings = GenerationSettings(num_beams=2, max_new_tokens=10)
         self.tokens_per_line = tokens_per_line
         self.generated = generated
+        self.base_calls = 0
+        self.base_text = "base"
         self.calls: list[tuple[list[str], Direction]] = []
 
     def count_tokens(self, text: str, language: str) -> int:
@@ -65,10 +68,36 @@ class FakeSession:
             for i, text in enumerate(texts)
         )
 
+    def translate_with_base(
+        self, texts: Sequence[str], target: Direction
+    ) -> tuple[Translation, ...]:
+        self.base_calls += 1
+        return tuple(replace(t, text=self.base_text) for t in self.translate(texts, target))
+
+    def subwords(self, translation: Translation) -> tuple[str, ...]:
+        return ("\u2581<i>", "\u2581", translation.source)
+
+
+def test_the_original_model_runs_only_when_asked_and_is_labelled() -> None:
+    session = FakeSession()
+    assert "Original NLLB" not in web.translate_text(session, "a", AMH_TO_GAZ)[2]
+    assert session.base_calls == 0
+    steps = web.translate_text(session, "a", AMH_TO_GAZ, compare=True)[2]
+    assert session.base_calls == 1
+    assert "Original NLLB</dt><dd>base</dd>" in steps
+    session.base_text = "<a>"
+    assert "(same as ours)" in web.translate_text(session, "a", AMH_TO_GAZ, compare=True)[2]
+
+
+def test_the_steps_escape_everything_the_user_or_model_wrote() -> None:
+    steps = web.translate_text(FakeSession(), "<script>x</script>", AMH_TO_GAZ, compare=True)[2]
+    assert "<script>" not in steps
+    assert "<i>" not in steps
+
 
 def test_each_line_is_translated_on_its_own_in_the_chosen_direction() -> None:
     session = FakeSession()
-    text, status = web.translate_text(session, " Akkam \n\nNagaa\n", GAZ_TO_AMH)
+    text, status, _ = web.translate_text(session, " Akkam \n\nNagaa\n", GAZ_TO_AMH)
     assert session.calls == [(["Akkam", "Nagaa"], GAZ_TO_AMH)]
     assert text == "<Akkam>\n<Nagaa>"
     assert status == "Translated in 3.0 seconds."
@@ -93,7 +122,7 @@ def test_the_token_limit_covers_all_lines_together() -> None:
 
 
 def test_output_that_hit_the_length_limit_is_reported() -> None:
-    _, status = web.translate_text(FakeSession(generated=10), "a", AMH_TO_GAZ)
+    _, status, _ = web.translate_text(FakeSession(generated=10), "a", AMH_TO_GAZ)
     assert "may stop early" in status
 
 
@@ -110,6 +139,7 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     gc.collect()
     launched: dict[str, object] = {}
     monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
+    monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0

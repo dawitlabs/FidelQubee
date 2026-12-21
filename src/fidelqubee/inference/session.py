@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     # `tests/test_r06_chala.py` already treats torch reachable from this
     # module's import side as the defect it is.
     import torch
+    from peft import PeftModel
     from transformers import NllbTokenizer
     from transformers.modeling_utils import PreTrainedModel
 
@@ -311,7 +312,7 @@ class TranslationSession:
     checkpoint, and a dataclass ``__init__`` cannot refuse.
     """
 
-    model: PreTrainedModel
+    model: PreTrainedModel | PeftModel
     tokenizer: NllbTokenizer
     artifacts: ModelArtifacts
     preparation: Preparation
@@ -419,6 +420,28 @@ class TranslationSession:
         direction and the tokenizer's language state is left alone.
         """
         return len(self.tokenizer(self.preparation.prepare(text, language))["input_ids"])
+
+    def subwords(self, translation: Translation) -> tuple[str, ...]:
+        """The pieces the model read, without the language code and end token."""
+        pieces = self.tokenizer.convert_ids_to_tokens(list(translation.input_ids))
+        return tuple(str(piece) for piece in pieces[1:-1])
+
+    def translate_with_base(
+        self, texts: Sequence[str], target: Direction
+    ) -> tuple[Translation, ...]:
+        """Translate with the adapter switched off, which is the published checkpoint.
+
+        The adapter's weights are kept apart from the frozen ones, so this needs
+        no second model in memory.
+
+        :raises ValueError: if the session has no adapter to switch off.
+        """
+        from peft import PeftModel  # noqa: PLC0415
+
+        if not isinstance(self.model, PeftModel):
+            raise ValueError("this session already runs the published checkpoint")
+        with self.model.disable_adapter():
+            return self.translate(texts, target)
 
     @_inference_mode
     def translate(

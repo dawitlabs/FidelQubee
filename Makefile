@@ -79,8 +79,9 @@ chat: ## Load the model once, then type sentences; /am /om switch direction, /qu
 chat-lora: ## Same as chat, through the trained LoRA adapter
 	$(FQ) chat $(OPTS) --adapter $(ADAPTER)
 
-web: ## Translate in the browser, http://127.0.0.1:7860 (WEB_PORT=...)
-	$(PY) src/07_app/translate_web.py $(OPTS) --port $(WEB_PORT)
+web: ## Translate in the browser with our LoRA adapter if present, http://127.0.0.1:7860
+	$(PY) src/07_app/translate_web.py $(OPTS) --port $(WEB_PORT) \
+		$(if $(wildcard $(ADAPTER)),--adapter $(ADAPTER))
 
 demo: ## Translate a greeting and a FLORES-200 dev sentence (dev:115) both ways
 	$(FQ) amharic "ሰላም ለሁላችሁ" "በኢቤይ ታሪክ ትልቁ ንብረት ነው።" $(OPTS)
