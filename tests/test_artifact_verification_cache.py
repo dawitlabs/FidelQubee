@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from fidelqubee.hashing import sha256_file
 from fidelqubee.inference import artifacts
 from fidelqubee.inference.artifacts import (
     CONFIG_FILES,
@@ -48,13 +49,12 @@ def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 def hashed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     calls: list[str] = []
-    real = artifacts._sha256
 
     def counting(path: Path) -> str:
         calls.append(path.name)
-        return real(path)
+        return sha256_file(path)
 
-    monkeypatch.setattr(artifacts, "_sha256", counting)
+    monkeypatch.setattr(artifacts, "sha256_file", counting)
     return calls
 
 

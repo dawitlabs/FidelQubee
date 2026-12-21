@@ -58,6 +58,7 @@ from pathlib import Path
 import sentencepiece as spm
 
 from fidelqubee.governance.training_manifest import TrainingManifest, assert_authorized
+from fidelqubee.hashing import sha256_file
 
 SENTENCEPIECE_VERSION = spm.__version__
 """Recorded in every artifact. A vocabulary is a function of the trainer that
@@ -281,14 +282,6 @@ def vocabulary_hash(processor: spm.SentencePieceProcessor) -> str:
     return digest.hexdigest()
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def select_sentences(
     manifest: TrainingManifest,
     config: SpmConfig,
@@ -428,8 +421,8 @@ def train(
         peak_rss_increase_bytes=peak_increase,
         status=Status.TRAINED,
         model_path=str(model_path),
-        model_sha256=_sha256_file(model_path),
-        vocab_sha256=_sha256_file(prefix.with_suffix(".vocab")),
+        model_sha256=sha256_file(model_path),
+        vocab_sha256=sha256_file(prefix.with_suffix(".vocab")),
         vocabulary_hash=pieces_hash,
         model_bytes=model_path.stat().st_size,
         use=use,

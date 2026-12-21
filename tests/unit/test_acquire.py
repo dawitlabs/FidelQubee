@@ -23,8 +23,8 @@ from fidelqubee.collection.acquire import (
     download,
     read_lines,
     safe_extract,
-    sha256_file,
 )
+from fidelqubee.hashing import sha256_file
 
 
 class _FakeResponse(io.BytesIO):

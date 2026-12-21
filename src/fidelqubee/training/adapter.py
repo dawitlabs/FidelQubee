@@ -22,11 +22,11 @@ Those travel with the artifact rather than living only in a document.
 
 from __future__ import annotations
 
-import hashlib
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from fidelqubee.hashing import sha256_file
 from fidelqubee.inference.artifacts import LICENSE, LICENSE_NOTE, ModelArtifacts
 
 CARD_FILE = "fidelqubee-adapter.json"
@@ -36,14 +36,6 @@ ADAPTER_CONFIG = "adapter_config.json"
 
 class AdapterError(RuntimeError):
     """An adapter artifact is incomplete, or does not belong to this base model."""
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,7 +160,7 @@ def build_card(
         base_revision=artifacts.revision,
         base_weight_sha256=_digest_of(digests, "pytorch_model.bin"),
         tokenizer_sha256=_digest_of(digests, "tokenizer.json"),
-        adapter_sha256=_sha256(adapter_dir / ADAPTER_WEIGHTS),
+        adapter_sha256=sha256_file(adapter_dir / ADAPTER_WEIGHTS),
         adapter_config=json.loads((adapter_dir / ADAPTER_CONFIG).read_text(encoding="utf-8")),
         training_manifest_hash=training_manifest_hash,
         training_examples_hash=training_examples_hash,

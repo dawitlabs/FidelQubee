@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import IO
 
 from fidelqubee.collection.sources import Source
+from fidelqubee.hashing import sha256_file
 
 USER_AGENT = "FidelQubee-research-client/0.1 (university NMT research project)"
 
@@ -90,18 +91,6 @@ class AcquisitionReport:
     def complete(self) -> bool:
         """True only if every requested file is present. Never inferred."""
         return bool(self.results) and not self.failed
-
-
-class DownloadError(RuntimeError):
-    """A download failed after exhausting its retries."""
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(CHUNK_BYTES), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def download(
@@ -226,17 +215,6 @@ def acquire_source(source: Source, root: Path) -> AcquisitionReport:
         for spec in source.files
     ]
     return AcquisitionReport(dataset_id=source.dataset_id, results=tuple(results))
-
-
-def file_for(source: Source, root: Path, relative_path: str) -> Path:
-    """Where a registered file of ``source`` lives on disk."""
-    known = {spec.relative_path for spec in source.files}
-    if relative_path not in known:
-        raise ValueError(
-            f"{relative_path!r} is not a registered file of {source.dataset_id!r}; "
-            f"known: {sorted(known)}"
-        )
-    return root / source.dataset_id / relative_path
 
 
 class UnsafeArchiveError(RuntimeError):

@@ -31,7 +31,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import Counter
 from collections.abc import Sequence
@@ -53,6 +52,7 @@ from fidelqubee.collection.langid import LanguageIdentifier
 from fidelqubee.collection.schema import Flag, ParallelRecord, Split, read_jsonl
 from fidelqubee.governance import licensing
 from fidelqubee.governance.registry import REGISTRY
+from fidelqubee.hashing import sha256_file
 
 DATASET = "opus_wikimedia"
 REPORTED_PAIRS = 748
@@ -97,14 +97,6 @@ class Provenance:
         }
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def read_provenance(raw: Path, manifest_path: Path, xml: Path) -> Provenance:
     """Check the archive against the checksum acquisition recorded for it."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -119,11 +111,11 @@ def read_provenance(raw: Path, manifest_path: Path, xml: Path) -> Provenance:
     return Provenance(
         archive=str(archive),
         recorded_sha256=str(first.get("sha256", "")),
-        measured_sha256=_sha256(archive),
+        measured_sha256=sha256_file(archive),
         opus_url=str(first.get("url", "")),
         opus_version=str(entry.get("version", "")),
         alignment_xml=str(xml),
-        alignment_xml_sha256=_sha256(xml),
+        alignment_xml_sha256=sha256_file(xml),
     )
 
 

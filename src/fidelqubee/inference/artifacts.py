@@ -28,6 +28,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from fidelqubee.hashing import sha256_file
+
 REPO_ID = "facebook/nllb-200-distilled-600M"
 REVISION = "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
 """The pinned checkpoint revision. Every digest below is from this revision."""
@@ -103,14 +105,6 @@ against :data:`PUBLISHED_DIGESTS`. Passing ``verification_cache=None`` to
 
 class ArtifactError(RuntimeError):
     """A checkpoint file is absent, or does not match its published digest."""
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(1 << 20):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _git_blob_sha1(path: Path) -> str:
@@ -303,7 +297,7 @@ def _inspect(path: Path, known: dict[str, dict[str, object]]) -> ArtifactFile:
     if isinstance(entry, dict) and entry.get("identity") == identity:
         sha256, blob = str(entry["sha256"]), str(entry["git_blob_sha1"])
     else:
-        sha256, blob = _sha256(path), _git_blob_sha1(path)
+        sha256, blob = sha256_file(path), _git_blob_sha1(path)
     published = PUBLISHED_DIGESTS.get(path.name)
     if published is None:
         return ArtifactFile(path.name, path.stat().st_size, sha256, blob, None)

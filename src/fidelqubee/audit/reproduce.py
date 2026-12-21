@@ -29,6 +29,7 @@ from fidelqubee.collection.dedup import (
     shingles,
 )
 from fidelqubee.collection.schema import AMHARIC, OROMO, ParallelRecord, Split, read_jsonl
+from fidelqubee.hashing import sha256_file
 
 NEAR_DUPLICATE_THRESHOLD = 0.85
 _NEAR_MISS_BUCKET_SHINGLES = 2
@@ -203,14 +204,6 @@ class FileIntegrity:
         }
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def verify_manifest_files(manifest: Mapping[str, object]) -> list[FileIntegrity]:
     """Re-hash every file the acquisition manifest claims to have downloaded."""
     sources = manifest.get("sources")
@@ -233,7 +226,7 @@ def verify_manifest_files(manifest: Mapping[str, object]) -> list[FileIntegrity]
                 FileIntegrity(
                     path=str(path),
                     recorded_sha256=str(recorded) if isinstance(recorded, str) else None,
-                    measured_sha256=_sha256(path) if exists else None,
+                    measured_sha256=sha256_file(path) if exists else None,
                     recorded_bytes=int(str(entry.get("bytes", 0))),
                     measured_bytes=path.stat().st_size if exists else None,
                 )
