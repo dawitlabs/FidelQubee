@@ -10,7 +10,7 @@ def collect(root: Path) -> None:
     destinations = {
         "data/processed": "data/clean",
         "artifacts/corpus": "data/stats/local",
-        "artifacts/round04/tokenizers": "tokenizer/local",
+        "artifacts/round04/tokenizers": "models/tokenizer/local",
         "artifacts/round05/predictions": "results/local/predictions",
         "artifacts/round05/baseline-scores.json": "results/local/baseline-scores.json",
         "artifacts/round06/comparison.json": "results/local/comparison.json",

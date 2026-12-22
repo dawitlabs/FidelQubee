@@ -30,7 +30,7 @@ pair directly, in both directions.
 | [models](models/nllb-200-distilled-600M) | NLLB checkpoint instructions and local LoRA adapters |
 | [results](results) | BLEU, chrF++, tokenizer comparisons and local predictions |
 | [src](src) | Seven pipeline stages and the shared Python package |
-| [tokenizer](tokenizer) | Custom SentencePiece outputs |
+| [models/tokenizer](models/tokenizer) | Custom SentencePiece outputs |
 | [scripts](scripts) | Commands behind the stages; one-time studies are in [scripts/research](scripts/research) |
 | [tests](tests) | Automated checks |
 

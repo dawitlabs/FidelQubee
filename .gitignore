@@ -115,6 +115,7 @@ data/releases/*
 !/models/nllb-200-distilled-600M/
 /models/nllb-200-distilled-600M/*
 !/models/nllb-200-distilled-600M/README.md
-/tokenizer/*
-!/tokenizer/README.md
+!/models/tokenizer/
+/models/tokenizer/*
+!/models/tokenizer/README.md
 /results/local/
