@@ -1,0 +1,74 @@
+"""Speech input: what a recording must be before the recognizer hears it."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import numpy.typing as npt
+import pytest
+
+from fidelqubee.inference.recognition import (
+    ADAPTERS,
+    RECOGNIZER,
+    SAMPLING_RATE,
+    RecognizerUnavailableError,
+    Transcriber,
+    to_model_audio,
+)
+from fidelqubee.tokenization.pretrained import AMHARIC, GAZ
+
+
+def _tone(seconds: float, rate: int, amplitude: float = 0.5) -> npt.NDArray[np.float32]:
+    time = np.arange(int(seconds * rate)) / rate
+    return (amplitude * np.sin(2 * np.pi * 220 * time)).astype(np.float32)
+
+
+def test_the_recognizer_is_pinned_and_has_an_adapter_per_language() -> None:
+    assert RECOGNIZER.repo_id == "facebook/mms-1b-all"
+    assert len(RECOGNIZER.revision) == 40
+    int(RECOGNIZER.revision, 16)
+    assert ADAPTERS == {AMHARIC: "amh", GAZ: "orm"}
+
+
+def test_a_48_khz_stereo_integer_recording_becomes_16_khz_mono_floats() -> None:
+    tone = _tone(1.0, 48_000)
+    stereo = np.stack([tone, tone], axis=1)
+    pcm = (stereo * 32767).astype(np.int16)
+    audio = to_model_audio(48_000, pcm)
+    assert audio.dtype == np.float32
+    assert audio.ndim == 1
+    assert len(audio) == SAMPLING_RATE
+    assert 0.45 < float(np.abs(audio).max()) < 0.55
+
+
+def test_a_16_khz_float_recording_passes_unchanged() -> None:
+    tone = _tone(1.0, SAMPLING_RATE)
+    assert np.array_equal(to_model_audio(SAMPLING_RATE, tone), tone)
+
+
+@pytest.mark.parametrize(
+    ("seconds", "amplitude", "reason"),
+    [(0.1, 0.5, "too short"), (31.0, 0.5, "under 30 seconds"), (1.0, 0.001, "Nothing was heard")],
+)
+def test_a_recording_too_short_too_long_or_silent_is_refused(
+    seconds: float, amplitude: float, reason: str
+) -> None:
+    with pytest.raises(ValueError, match=reason):
+        to_model_audio(SAMPLING_RATE, _tone(seconds, SAMPLING_RATE, amplitude))
+
+
+def test_a_language_without_an_adapter_is_reported() -> None:
+    with pytest.raises(RecognizerUnavailableError):
+        Transcriber(adapters={}).transcribe(SAMPLING_RATE, _tone(1.0, SAMPLING_RATE), GAZ)
+
+
+def test_warming_never_fails_when_the_recognizer_is_missing() -> None:
+    from fidelqubee.inference.recognition import Recognizer  # noqa: PLC0415
+
+    Transcriber(recognizer=Recognizer("facebook/not-a-recognizer", "0" * 40)).warm()
+
+
+def test_the_makefile_downloads_the_revision_the_code_pins() -> None:
+    makefile = (Path(__file__).resolve().parents[2] / "Makefile").read_text(encoding="utf-8")
+    assert f"SPEECH_REVISION = {RECOGNIZER.revision}" in makefile

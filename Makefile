@@ -1,5 +1,5 @@
 .PHONY: help install install-train check lint format typecheck test test-cov clean env-report \
-	am om am-lora om-lora chat chat-lora web demo model-check model-info eval logs download-model download-voices
+	am om am-lora om-lora chat chat-lora web demo model-check model-info eval logs download-model download-voices download-speech
 
 UV ?= uv
 # --no-sync: the CPU torch stack is installed by install-train, outside the lock
@@ -13,6 +13,8 @@ MODEL_REVISION = f8d333a098d19b4fd9a8b18f94170487ad3f821d
 # Keep in step with VOICES in src/fidelqubee/inference/speech.py.
 VOICE_AMH_REVISION = e366aee5e22a72b9a3333e081ddafb234538d9bb
 VOICE_ORM_REVISION = 487e44363b7b3e1b6eea1deeeeb77fd8eb89e1c8
+# Keep in step with RECOGNIZER in src/fidelqubee/inference/recognition.py.
+SPEECH_REVISION = 3d33597edbdaaba14a8e858e2c8caa76e3cec0cd
 VOICE_FILES = config.json model.safetensors special_tokens_map.json tokenizer_config.json vocab.json
 PORT ?= 6006
 WEB_PORT ?= 7860
@@ -113,3 +115,8 @@ download-model: ## Download the pinned NLLB-200 checkpoint (about 2.5 GB, once)
 download-voices: ## Download the two pinned MMS voices that read translations aloud (about 290 MB, once)
 	$(UV) run --no-sync hf download facebook/mms-tts-amh $(VOICE_FILES) --revision $(VOICE_AMH_REVISION)
 	$(UV) run --no-sync hf download facebook/mms-tts-orm $(VOICE_FILES) --revision $(VOICE_ORM_REVISION)
+
+download-speech: ## Download the pinned MMS speech recognizer and its two adapters (about 3.9 GB, once)
+	$(UV) run --no-sync hf download facebook/mms-1b-all config.json model.safetensors \
+		preprocessor_config.json special_tokens_map.json tokenizer_config.json vocab.json \
+		adapter.amh.safetensors adapter.orm.safetensors --revision $(SPEECH_REVISION)
