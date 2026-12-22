@@ -290,6 +290,13 @@ def test_tokens_include_the_language_code_and_end_token_that_subwords_drop(
     assert tokens[1:-1] == session.subwords(translation)
 
 
+def test_the_vocabulary_size_counts_every_piece_the_tokenizer_knows(
+    session: TranslationSession,
+) -> None:
+    assert session.vocabulary_size == len(session.tokenizer)
+    assert session.vocabulary_size > session.language_id("gaz_Latn")
+
+
 def test_no_sampling_is_expressible() -> None:
     kwargs = GenerationSettings().to_kwargs()
     assert kwargs["do_sample"] is False

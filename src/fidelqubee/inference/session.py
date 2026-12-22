@@ -446,6 +446,11 @@ class TranslationSession:
         """Each token id as the vocabulary piece it stands for, special tokens included."""
         return tuple(str(piece) for piece in self.tokenizer.convert_ids_to_tokens(list(ids)))
 
+    @property
+    def vocabulary_size(self) -> int:
+        """How many pieces the tokenizer knows, language codes and special tokens included."""
+        return len(self.tokenizer)
+
     def translate_with_base(
         self, texts: Sequence[str], target: Direction
     ) -> tuple[Translation, ...]:
