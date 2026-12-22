@@ -44,6 +44,7 @@ class FakeSession:
     def __init__(self, tokens_per_line: int = 5, generated: int = 3) -> None:
         self.settings = GenerationSettings(num_beams=2, max_new_tokens=10)
         self.preparation = CONSERVATIVE
+        self.vocabulary_size = 256204
         self.tokens_per_line = tokens_per_line
         self.generated = generated
         self.base_calls = 0
@@ -147,12 +148,16 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
     monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
+    monkeypatch.setattr(web, "Speaker", FakeSpeaker)
+    monkeypatch.setattr(web, "Transcriber", FakeListener)
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0
     assert launched["server_name"] == "127.0.0.1"
     assert launched["share"] is False
     assert launched["run_history"] is False
-    assert web.build_page(FakeSession(), "Model: fake").analytics_enabled is False
+    page = web.build_page(FakeSession(), "Model: fake")
+    assert page.analytics_enabled is False
+    assert page.delete_cache == (300, 300)
     gc.collect()
 
 
@@ -169,20 +174,38 @@ def test_a_missing_model_is_reported_and_not_raised(
 
 def test_the_four_steps_show_the_values_the_model_used() -> None:
     steps = web.translate_text(FakeSession(), "Akkam jirtu?", GAZ_TO_AMH)[2]
-    for stage in ("1 Input", "2 Normalize", "3 Tokenize", "4 Translate"):
-        assert f'<span class="stage">{stage}</span>' in steps
+    for number, title in enumerate(("Input", "Normalize", "Tokenize", "Translate"), start=1):
+        assert f'<span class="badge">{number}</span><div><h3>{title}</h3>' in steps
     assert f"<small>{MARKUP}</small>" in steps
     assert f'<li class="special">gaz_Latn<small>{INPUT_CODE}</small></li>' in steps
     assert f'<li class="special">amh_Ethi<small>{OUTPUT_CODE}</small></li>' in steps
-    assert "3 tokens" in steps
-    assert "beam search, 2 beams" in steps.lower()
+    assert "3 tokens in all" in steps
+    assert "12 characters, 2 words of Afaan Oromoo" in steps
+
+
+def test_every_step_explains_itself_in_a_dropdown_with_real_numbers() -> None:
+    steps = web.translate_text(FakeSession(), "Akkam jirtu?", GAZ_TO_AMH)[2]
+    assert steps.count("<details><summary>How this step works</summary>") == 4
+    assert "vocabulary of 256,204 pieces" in steps
+    assert "keeps the 2 most likely" in steps
+    assert "forced to be <b>amh_Ethi</b>" in steps
+
+
+def test_pieces_are_grouped_back_into_the_words_they_spell() -> None:
+    pieces = ("gaz_Latn", "\u2581Waa", "'", "ee", "\u2581kee", "</s>")
+    assert web._words(pieces) == [("Waa'ee", ["\u2581Waa", "'", "ee"]), ("kee", ["\u2581kee"])]
+    assert "<b>Waa&#x27;ee</b> = \u2581Waa + &#x27; + ee" in web._split(pieces, joining=False)
+    assert "\u2581Waa + &#x27; + ee → <b>Waa&#x27;ee</b>" in web._split(pieces, joining=True)
 
 
 def test_normalization_names_each_rule_that_changed_the_line() -> None:
     steps = web.translate_text(FakeSession(), "Qu\u2019aana  laafaa", GAZ_TO_AMH)[2]
     assert "Qu&#x27;aana laafaa" in steps
-    assert "apostrophe variants" in steps
-    assert "(1 change)" in steps
+    assert '<p class="before">Before: Qu\u2019aana  laafaa</p>' in steps
+    assert "2 of 5 rules changed the text" in steps
+    assert '<li class="hit">✓ Map apostrophe variants' in steps
+    assert "(hudhaa): 1 change</li>" in steps
+    assert "<li>– Unicode NFC composition: nothing to change</li>" in steps
     assert "lafa and laafaa" in steps
 
 
@@ -196,11 +219,158 @@ def test_a_session_without_normalization_says_so() -> None:
     session = FakeSession()
     session.preparation = RAW
     steps = web.translate_text(session, "Qu\u2019aana", GAZ_TO_AMH)[2]
-    assert "switched off" in steps
-    assert "Changed:" not in steps
+    assert "Switched off for this model" in steps
+    assert "✓" not in steps
 
 
 def test_each_of_several_lines_gets_its_own_steps() -> None:
     steps = web.translate_text(FakeSession(), "Akkam\nNagaa", GAZ_TO_AMH)[2]
     assert "<h3>Line 1</h3>" in steps
     assert "<h3>Line 2</h3>" in steps
+
+
+class FakeSpeaker:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    def speak(self, text: str, language: str) -> tuple[int, object]:
+        self.calls.append((text, language))
+        if text == "fail":
+            raise web.VoiceUnavailableError("voice absent")
+        return 16_000, b"audio"
+
+    def warm(self) -> None:
+        pass
+
+
+def test_listening_reads_the_output_in_the_target_language() -> None:
+    speaker = FakeSpeaker()
+    audio, status = web.listen(speaker, "ሰላም", GAZ_TO_AMH.name)
+    assert audio == (16_000, b"audio")
+    assert speaker.calls == [("ሰላም", "amh_Ethi")]
+    assert "romanized with uroman" in status
+    _, status = web.listen(speaker, "Nagaa", AMH_TO_GAZ.name)
+    assert speaker.calls[-1] == ("Nagaa", "gaz_Latn")
+    assert "Oromo voice" in status
+
+
+def test_a_voice_that_cannot_speak_gives_a_reason_and_no_audio() -> None:
+    audio, status = web.listen(FakeSpeaker(), "fail", AMH_TO_GAZ.name)
+    assert audio is None
+    assert "Not read aloud. voice absent" in status
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_listen_button_appears_only_with_a_voice() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    with_voice = web.build_page(FakeSession(), "Model: fake", speaker=FakeSpeaker())
+    without = web.build_page(FakeSession(), "Model: fake")
+    assert "listen" in {block.elem_id for block in with_voice.blocks.values()}
+    assert "listen" not in {block.elem_id for block in without.blocks.values()}
+    del with_voice, without
+    gc.collect()
+
+
+class FakeListener:
+    def __init__(self, heard: str = "Akkam jirtu?") -> None:
+        self.heard = heard
+        self.calls: list[str] = []
+
+    def transcribe(self, rate: int, samples: object, language: str) -> str:
+        assert rate > 0
+        assert samples
+        self.calls.append(language)
+        if self.heard == "fail":
+            raise web.RecognizerUnavailableError("recognizer absent")
+        if self.heard.startswith("unsure:"):
+            raise web.UnsureError(self.heard.removeprefix("unsure:"))
+        if not self.heard:
+            raise ValueError("Nothing was heard.")
+        return self.heard
+
+    def warm(self) -> None:
+        pass
+
+
+RECORDING = (16_000, b"samples")
+
+
+def test_speech_is_heard_in_the_source_language_and_then_translated() -> None:
+    listener = FakeListener("Akkam jirtu?")
+    session = FakeSession()
+    source, result, status, steps = web.translate_speech(
+        session, listener, RECORDING, GAZ_TO_AMH.name
+    )
+    assert listener.calls == ["gaz_Latn"]
+    assert source == "Akkam jirtu?"
+    assert result == "<Akkam jirtu?>"
+    assert "Heard: Akkam jirtu?. Translated in" in status
+    assert "<h3>Input</h3>" in steps
+
+
+def test_speech_that_is_not_heard_is_not_translated() -> None:
+    session = FakeSession()
+    for heard, reason in (("", "Not heard. Nothing was heard."), ("fail", "recognizer absent")):
+        source, result, status, steps = web.translate_speech(
+            session, FakeListener(heard), RECORDING, AMH_TO_GAZ.name
+        )
+        assert (source, result, steps) == ("", "", "")
+        assert reason in status
+    assert session.calls == []
+
+
+def test_no_recording_asks_for_one_in_the_source_language() -> None:
+    _, status, sure = web.hear(FakeListener(), None, AMH_TO_GAZ.name)
+    assert "Record a sentence in Amharic, then press Stop" in status
+    assert not sure
+
+
+def test_words_heard_unsurely_are_shown_to_check_and_not_translated() -> None:
+    session = FakeSession()
+    source, result, status, steps = web.translate_speech(
+        session, FakeListener("unsure:ቊርስ"), RECORDING, AMH_TO_GAZ.name
+    )
+    assert (source, result, steps) == ("ቊርስ", "", "")
+    assert "Not sure this was heard right: ቊርስ" in status
+    assert "press Translate" in status
+    assert session.calls == []
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_translate_button_uses_the_open_tab() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    listener = FakeListener("Akkam jirtu?")
+    page = web.build_page(FakeSession(), "Model: fake", listener=listener)
+    (submit,) = [f.fn for f in page.fns.values() if f.name == "submit"]
+    spoken = submit("typed", RECORDING, web.SPEAK, GAZ_TO_AMH.name, False)
+    assert spoken[:2] == ("Akkam jirtu?", "<Akkam jirtu?>")
+    typed = submit("typed", RECORDING, web.TYPE, GAZ_TO_AMH.name, False)
+    assert typed[:2] == ("typed", "<typed>")
+    assert listener.calls == ["gaz_Latn"]
+    listener.heard = "unsure:Akkam"
+    with pytest.warns(UserWarning, match="Not sure this was heard right: Akkam"):  # the pop-up
+        unsure = submit("", RECORDING, web.SPEAK, GAZ_TO_AMH.name, False)
+    assert unsure[:2] == ("Akkam", "")
+    assert unsure[4].selected == web.TYPE  # the Type tab opens, to check the words
+    assert unsure[5] == web.TYPE
+    del page
+    gc.collect()
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_speak_tab_is_offered_only_with_a_listener() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    with_listener = web.build_page(FakeSession(), "Model: fake", listener=FakeListener())
+    without = web.build_page(FakeSession(), "Model: fake")
+
+    def speak_tab_visible(page: object) -> bool:
+        blocks = page.blocks.values()  # type: ignore[attr-defined]
+        return any(block.elem_id == "speak-tab" and block.visible for block in blocks)
+
+    assert speak_tab_visible(with_listener)
+    assert not speak_tab_visible(without)
+    del with_listener, without
+    gc.collect()
