@@ -73,13 +73,27 @@ KEEP_AT_LEAST = 0.05
 PAUSES_AT_MOST = 0.5
 """Noise is removed only if the quietest fifth has at most half the energy of the loudest."""
 SURE = 0.5
-"""Mean probability of the letters written, below which the recording is not trusted.
+"""Mean probability of the letters written, below which the transcript is only a guess.
 
-Clear speech scores about 0.9; a word the model missed scores about 0.2."""
+Clear speech scores about 0.9; one short word on a laptop microphone about 0.4,
+often nearly right; a word the model missed about 0.2."""
+GUESS = 0.3
+"""Below this the transcript is not even shown: it would be nonsense."""
+SPEECH_SHARE = 0.1
+"""A 10 ms slice counts as speech if it is at least this loud relative to the loudest."""
+MARGIN_SECONDS = 0.25
 
 
 class RecognizerUnavailableError(RuntimeError):
     """The recognizer or an adapter is not in the local cache, or PyTorch is absent."""
+
+
+class UnsureError(ValueError):
+    """Words were recognized, but not surely enough to translate without a check."""
+
+    def __init__(self, heard: str) -> None:
+        super().__init__(f"Not sure this was heard right: {heard}")
+        self.heard = heard
 
 
 def to_model_audio(rate: int, samples: Recording) -> npt.NDArray[np.float32]:
@@ -110,10 +124,30 @@ def to_model_audio(rate: int, samples: Recording) -> npt.NDArray[np.float32]:
         audio = np.interp(
             np.linspace(0, len(audio) - 1, length), np.arange(len(audio)), audio
         ).astype(np.float32)
-    return _quiet_noise(audio)
+    return trim_silence(quiet_noise(audio))
 
 
-def _quiet_noise(audio: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+def trim_silence(audio: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+    """Cut the silence before and after the words, keeping a quarter second of each.
+
+    A short word in a long, mostly silent recording is heard less surely; the
+    recognizer weighs the whole recording.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    step = SAMPLING_RATE // 100
+    slices = len(audio) // step
+    if slices == 0:
+        return audio
+    loudness = np.sqrt((audio[: slices * step].reshape(slices, step) ** 2).mean(axis=1))
+    speech = np.nonzero(loudness >= SPEECH_SHARE * loudness.max())[0]
+    margin = round(MARGIN_SECONDS * SAMPLING_RATE)
+    start = max(0, int(speech[0]) * step - margin)
+    end = min(len(audio), (int(speech[-1]) + 1) * step + margin)
+    return audio[start:end]
+
+
+def quiet_noise(audio: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
     """Subtract the steady background hiss a laptop microphone adds.
 
     The noise is measured in the quietest fifth of the recording, the pauses
@@ -244,6 +278,7 @@ class Transcriber:
     def transcribe(self, rate: int, samples: Recording, language: str) -> str:
         """The words spoken in ``language``, as text in that language's script.
 
+        :raises UnsureError: with the words heard, if they are only a guess.
         :raises ValueError: for a recording that is too short, too long, silent,
             or in which no words were recognized.
         :raises RecognizerUnavailableError: if the model or adapter is missing.
@@ -265,9 +300,11 @@ class Transcriber:
             text = str(processor.decode(ids)).strip()  # type: ignore[attr-defined]
         if not text:
             raise ValueError("No words were recognized. Speak a little slower and closer.")
-        if sure < SURE:
+        if sure < GUESS:
             raise ValueError(
-                "The words were not clear enough to translate. Speak closer to the "
-                "microphone, a little slower, in a quiet place, or type the sentence."
+                "The words were not clear. Speak closer to the microphone, a little "
+                "slower, in a quiet place, or type the sentence."
             )
+        if sure < SURE:
+            raise UnsureError(text)
         return text

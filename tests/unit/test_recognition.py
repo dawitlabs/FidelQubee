@@ -15,7 +15,9 @@ from fidelqubee.inference.recognition import (
     RecognizerUnavailableError,
     Transcriber,
     allowed,
+    quiet_noise,
     to_model_audio,
+    trim_silence,
 )
 from fidelqubee.tokenization.pretrained import AMHARIC, GAZ
 
@@ -59,10 +61,19 @@ def test_steady_hiss_is_taken_out_and_the_voice_kept() -> None:
     voice = _tone(1.0, SAMPLING_RATE)
     voice[: SAMPLING_RATE // 4] = 0
     voice[-SAMPLING_RATE // 4 :] = 0
-    audio = to_model_audio(SAMPLING_RATE, noise + voice)
+    audio = quiet_noise(noise + voice)
     pause, middle = slice(1000, 3000), slice(6000, 10000)
     assert np.std(audio[pause]) < 0.5 * np.std(noise[pause])
     assert np.std(audio[middle]) > 0.8 * np.std(voice[middle])
+
+
+def test_the_silence_around_the_words_is_cut_to_a_quarter_second() -> None:
+    # Three seconds, with half a second of "voice" starting at 1.0 s.
+    audio = np.zeros(3 * SAMPLING_RATE, dtype=np.float32)
+    audio[SAMPLING_RATE : SAMPLING_RATE * 3 // 2] = _tone(0.5, SAMPLING_RATE)
+    trimmed = trim_silence(audio)
+    assert len(trimmed) == SAMPLING_RATE  # 0.25 + 0.5 + 0.25 seconds
+    assert np.array_equal(trimmed[SAMPLING_RATE // 4 : -SAMPLING_RATE // 4], audio[16000:24000])
 
 
 @pytest.mark.parametrize(
