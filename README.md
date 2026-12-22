@@ -44,9 +44,9 @@ FidelQubee/
 ```
 
 The finished reports are PDFs in [docs/reports](docs/reports). Raw datasets, model
-weights and generated artifacts stay out of Git. For a lightweight Python 3.13 install, run
-`python -m pip install -r requirements.txt`; see Quickstart for development and the
-training dependencies below for model runs.
+weights and generated artifacts stay out of Git. Without uv, install with pip into a Python 3.13 environment:
+`python -m pip install -e ".[eval,tokenizer]"`. See Quickstart for development and
+the training dependencies below for model runs.
 
 After a run, `python src/tools/organize_outputs.py` copies local outputs into `data/`,
 `models/` and `results/`. This takes extra disk space. Existing copies are skipped,
