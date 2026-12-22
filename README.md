@@ -44,24 +44,24 @@ Raw datasets and weights stay out of Git.
 
 ### Seven pipeline stages
 
-Start with [preprocessing](src/02_clean/README.md). After installing the project,
+Start with [preprocessing](pipeline/02_clean/README.md). After installing the project,
 run this example from the repository root without downloading model weights.
 
 ```bash
-uv run python src/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Qu’aana"
+uv run python pipeline/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Qu’aana"
 ```
 
 | Stage | Purpose | Run from the project root | Implementation |
 |---|---|---|---|
-| [01_collect](src/01_collect) | Download parallel corpora | [collect_data.py](src/01_collect/collect_data.py) | [acquire_corpora.py](scripts/acquire_corpora.py) |
-| [02_clean](src/02_clean) | Normalize, filter, deduplicate and split sentence pairs | [prepare_data.py](src/02_clean/prepare_data.py) | [build_corpus.py](scripts/build_corpus.py) |
-| [03_tokenizer](src/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](src/03_tokenizer/train_vocabulary.py) | [train_tokenizers.py](scripts/train_tokenizers.py) |
-| [04_train](src/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](src/04_train/fine_tune.py) | [train_adapter.py](scripts/train_adapter.py) |
-| [05_eval](src/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](src/05_eval/evaluate_baseline.py) | [run_baseline.py](scripts/run_baseline.py) |
-| [06_export](src/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](src/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |
-| [07_app](src/07_app) | Translate in the browser, the terminal or a chat | [translate_web.py](src/07_app/translate_web.py), [translate_cli.py](src/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
+| [01_collect](pipeline/01_collect) | Download parallel corpora | [collect_data.py](pipeline/01_collect/collect_data.py) | [acquire_corpora.py](scripts/acquire_corpora.py) |
+| [02_clean](pipeline/02_clean) | Normalize, filter, deduplicate and split sentence pairs | [prepare_data.py](pipeline/02_clean/prepare_data.py) | [build_corpus.py](scripts/build_corpus.py) |
+| [03_tokenizer](pipeline/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](pipeline/03_tokenizer/train_vocabulary.py) | [train_tokenizers.py](scripts/train_tokenizers.py) |
+| [04_train](pipeline/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](pipeline/04_train/fine_tune.py) | [train_adapter.py](scripts/train_adapter.py) |
+| [05_eval](pipeline/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](pipeline/05_eval/evaluate_baseline.py) | [run_baseline.py](scripts/run_baseline.py) |
+| [06_export](pipeline/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](pipeline/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |
+| [07_app](pipeline/07_app) | Translate in the browser, the terminal or a chat | [translate_web.py](pipeline/07_app/translate_web.py), [translate_cli.py](pipeline/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
 
-Use `uv run --no-sync python src/07_app/translate_cli.py --help` or substitute
+Use `uv run --no-sync python pipeline/07_app/translate_cli.py --help` or substitute
 another entry point after installing its dependencies. Each entry point passes
 arguments to the existing script. Shared modules live in [src/fidelqubee](src/fidelqubee).
 The numbers group related tasks. Custom tokenizer training is optional for NLLB,

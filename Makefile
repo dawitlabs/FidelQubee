@@ -24,13 +24,13 @@ install: ## Install core + metrics + dev tooling (no PyTorch)
 check: lint format typecheck test ## Run every gate CI runs
 
 lint: ## Lint with ruff
-	$(UV) run ruff check src tests scripts
+	$(UV) run ruff check src tests scripts pipeline
 
 format: ## Verify formatting without rewriting
-	$(UV) run ruff format --check src tests scripts
+	$(UV) run ruff format --check src tests scripts pipeline
 
 format-fix: ## Rewrite formatting in place
-	$(UV) run ruff format src tests scripts
+	$(UV) run ruff format src tests scripts pipeline
 
 typecheck: ## Strict type check with mypy
 	$(UV) run mypy
@@ -80,7 +80,7 @@ chat-lora: ## Same as chat, through the trained LoRA adapter
 	$(FQ) chat $(OPTS) --adapter $(ADAPTER)
 
 web: ## Translate in the browser with our LoRA adapter if present, http://127.0.0.1:7860
-	$(PY) src/07_app/translate_web.py $(OPTS) --port $(WEB_PORT) \
+	$(PY) pipeline/07_app/translate_web.py $(OPTS) --port $(WEB_PORT) \
 		$(if $(wildcard $(ADAPTER)),--adapter $(ADAPTER))
 
 demo: ## Translate a greeting and a FLORES-200 dev sentence (dev:115) both ways
