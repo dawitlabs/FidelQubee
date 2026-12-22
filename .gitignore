@@ -71,7 +71,7 @@ data/raw/opus_wikimedia_xml/*
 
 # Model checkpoints and large artifacts
 artifacts/*
-!artifacts/.gitkeep
+!artifacts/README.md
 *.bin
 *.safetensors
 *.ckpt
