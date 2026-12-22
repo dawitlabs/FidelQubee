@@ -9,7 +9,7 @@ unmodified FLORES-200 references.
 nice -n 19 uv run python scripts/fq.py benchmark \
   --split devtest --direction "amh_Ethi->gaz_Latn" --limit 100 \
   --beams 2 --preparation conservative --threads 2 --batch-size 1 --resume
-nice -n 19 uv run python scripts/run_baseline.py
+nice -n 19 uv run python pipeline/05_eval/run_baseline.py
 ```
 
 Artifacts: `artifacts/round05/predictions/*.jsonl`,

@@ -122,7 +122,7 @@ direction-dependent:
 | `empty` | 0.000 | 0.000 | 0.000 | 0.000 |
 
 Commands: `scripts/fq.py score --split dev --limit 200 --controls`, or
-`scripts/run_baseline.py`, which runs both directions.
+`pipeline/05_eval/run_baseline.py`, which runs both directions.
 
 What each row establishes:
 

@@ -12,7 +12,7 @@ baseline on nearly every sentence.
 It also runs the mechanical error inventory over both systems side by side --
 wrong target language, source copying, repetition, phrase cycling, digit
 changes, truncation, length-ratio flags -- reusing
-``scripts/error_inventory.py`` so the detectors are the same objects Round 05
+``pipeline/05_eval/error_inventory.py`` so the detectors are the same objects Round 05
 validated, and emits a blinded reviewer worksheet in which the two systems'
 outputs appear in a seed-shuffled order with the key written to a separate file.
 
@@ -22,7 +22,7 @@ project still has no bilingual reviewer, and the emptiness is reported.
 
 Usage::
 
-    uv run python scripts/compare_models.py \\
+    uv run python pipeline/05_eval/compare_models.py \\
         --baseline artifacts/round05/predictions/\\
 devtest.amh_Ethi-gaz_Latn.conservative.beam2.jsonl \\
         --candidate artifacts/round06/predictions/<...>.jsonl \\

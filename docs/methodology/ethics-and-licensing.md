@@ -318,11 +318,11 @@ the measurements above are the demonstration.
 reviewers. The consequence for this round specifically:
 
 **No output of the model is described as a correct translation anywhere.**
-`scripts/smoke_translate.py` reports only mechanical string properties and says
+`pipeline/05_eval/smoke_translate.py` reports only mechanical string properties and says
 so inside its own output payload. The English glosses on its probe sentences are
 labelled author-supplied and not native-speaker validated: they record what a
 probe was *meant* to express, which is a different claim from what it does
-express. `scripts/error_inventory.py` keeps a `human_confirmed` evidence class
+express. `pipeline/05_eval/error_inventory.py` keeps a `human_confirmed` evidence class
 that is empty by construction, and reports the categories needing a reviewer as
 unmeasured rather than as zero.
 

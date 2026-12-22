@@ -343,7 +343,8 @@ def train(args: argparse.Namespace) -> int:
 
 
 def compare(args: argparse.Namespace) -> int:
-    """Delegate to scripts/compare_models.py with its own arguments."""
+    """Delegate to pipeline/05_eval/compare_models.py with its own arguments."""
+    _import_stage("05_eval")
     from compare_models import main as run  # noqa: PLC0415
 
     return run(args.forward)

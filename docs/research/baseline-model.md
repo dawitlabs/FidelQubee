@@ -151,7 +151,7 @@ Command and full output: `docs/rounds/ROUND_05_EVIDENCE.md`.
 
 The Afaan Oromoo output above also shows runaway phrase repetition at beam 4,
 which is a quality observation and not a conditioning problem. It is why
-`scripts/smoke_translate.py` detects repeated n-grams and not only repeated
+`pipeline/05_eval/smoke_translate.py` detects repeated n-grams and not only repeated
 adjacent tokens; see [error-analysis.md](../methodology/error-analysis.md).
 
 ## What this checkpoint is not

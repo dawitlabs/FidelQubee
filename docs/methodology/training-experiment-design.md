@@ -263,7 +263,7 @@ If the as-is improvement is +4.0 chrF++ and the unified improvement is +3.4, the
 0.6 points were spelling and 3.4 points were translation, and the abstract says
 3.4.
 
-`scripts/run_baseline.py` already computes the unified score as
+`pipeline/05_eval/run_baseline.py` already computes the unified score as
 `orthographic_sensitivity` for any prediction set, so the Round 06 comparison
 needs no new machinery -- only the discipline to report both numbers.
 

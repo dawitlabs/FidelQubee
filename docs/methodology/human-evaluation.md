@@ -352,7 +352,7 @@ so it travels with the corpus rather than living only in prose.
 ## Round 06 addendum: the pretrained-versus-adapted worksheet
 
 Round 06 adds a second worksheet kind, for comparing two systems rather than
-judging one. `scripts/compare_models.py` writes it beside the comparison
+judging one. `pipeline/05_eval/compare_models.py` writes it beside the comparison
 payload.
 
 Each row carries the source sentence and **two** candidates, labelled only `A`
