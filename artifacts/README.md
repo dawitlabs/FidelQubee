@@ -15,7 +15,7 @@ The folders are grouped by the round that introduced them:
 | `round06/comparison/` | Paired model comparisons ([05_eval](../src/05_eval)) |
 | `round06/remote/` | Packages and results from a remote GPU ([06_export](../src/06_export)) |
 
-To keep a result, copy it out with `python scripts/organize_outputs.py`, which puts
+To keep a result, copy it out with `python src/tools/organize_outputs.py`, which puts
 corpus statistics in `data/stats/`, tokenizers in `models/tokenizer/` and scores and
 predictions in `results/`.
 The figures the reports quote are already committed under [`results/`](../results)

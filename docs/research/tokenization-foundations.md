@@ -4,7 +4,7 @@ How text becomes integers, why the subword answer is the right one for Amharic
 and Afaan Oromoo, and what the algorithms do and do not tell you about
 morphology.
 
-Every number below was produced by `scripts/research/demonstrate_algorithms.py` on the
+Every number below was produced by `src/research/demonstrate_algorithms.py` on the
 653 authorized fitting pairs and is recorded in
 `artifacts/round04/algorithms-demonstration.json`. The implementations are in
 `src/fidelqubee/tokenization/algorithms.py`; they exist to be read and run, not

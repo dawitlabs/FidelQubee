@@ -78,7 +78,7 @@ and falls back to `source_record_id`. The two loaded benchmarks have
 non-overlapping identifier sets and different content hashes, asserted by test.
 
 `devtest` is read by exactly one script, the final benchmark run.
-`scripts/research/decoding_experiments.py` hard-codes `dev` and records
+`src/research/decoding_experiments.py` hard-codes `dev` and records
 `devtest_was_read: false`.
 
 ## Metrics

@@ -26,3 +26,8 @@ is needed only to train on a GPU elsewhere.
 
 The scripts here are thin: the logic they run lives in the
 [`fidelqubee/`](fidelqubee) package, where it is tested.
+
+Two more folders hold code outside the seven steps: [`research/`](research), the
+one-time studies behind the round reports, and [`tools/`](tools), two utilities —
+`environment_report.py` (`make env-report`) and `organize_outputs.py`, which copies
+local outputs into `data/`, `models/` and `results/`.

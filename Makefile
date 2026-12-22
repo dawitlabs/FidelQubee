@@ -24,13 +24,13 @@ install: ## Install core + metrics + dev tooling (no PyTorch)
 check: lint format typecheck test ## Run every gate CI runs
 
 lint: ## Lint with ruff
-	$(UV) run ruff check src tests scripts
+	$(UV) run ruff check src tests
 
 format: ## Verify formatting without rewriting
-	$(UV) run ruff format --check src tests scripts
+	$(UV) run ruff format --check src tests
 
 format-fix: ## Rewrite formatting in place
-	$(UV) run ruff format src tests scripts
+	$(UV) run ruff format src tests
 
 typecheck: ## Strict type check with mypy
 	$(UV) run mypy
@@ -42,7 +42,7 @@ test-cov: ## Unit tests with coverage
 	$(NICE) $(UV) run pytest -m "not integration" --cov --cov-report=term-missing
 
 env-report: ## Regenerate the measured environment report
-	$(UV) run python scripts/environment_report.py
+	$(UV) run python src/tools/environment_report.py
 
 clean: ## Remove caches and build output
 	rm -rf .pytest_cache .ruff_cache .mypy_cache build dist htmlcov .coverage

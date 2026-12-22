@@ -132,7 +132,7 @@ some other variety — the project's largest open question.
 ## 4. The instrument
 
 ```bash
-uv run python scripts/research/review_sample.py --size 120 --include-quarantine
+uv run python src/research/review_sample.py --size 120 --include-quarantine
 ```
 
 Writes `artifacts/review/review-worksheet.tsv` and

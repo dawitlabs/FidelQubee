@@ -1,7 +1,7 @@
 # Dialect analysis
 
 ```bash
-uv run python scripts/research/audit_langid.py    # artifacts/round03/langid-audit.json
+uv run python src/research/audit_langid.py    # artifacts/round03/langid-audit.json
 ```
 
 ## 1. The question

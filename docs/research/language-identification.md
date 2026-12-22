@@ -3,7 +3,7 @@
 **Status:** measured, round 02. No native-speaker validation has been performed.
 
 Every number on this page was produced by
-`uv run python scripts/research/evaluate_langid.py` and is stored in
+`uv run python src/research/evaluate_langid.py` and is stored in
 `artifacts/langid/langid-evaluation.json`.
 
 ## 1. Why this is a hard problem for this pair specifically
@@ -160,7 +160,7 @@ contamination figures are in
 ## Reproducing
 
 ```bash
-uv run python scripts/research/evaluate_langid.py
+uv run python src/research/evaluate_langid.py
 # writes artifacts/langid/langid-model.json
 #        artifacts/langid/langid-evaluation.json
 ```

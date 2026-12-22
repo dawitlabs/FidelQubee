@@ -33,14 +33,15 @@ FidelQubee/
 │   ├── 05_eval/       scoring, model comparison, error analysis
 │   ├── 06_export/     package a run for a remote GPU
 │   ├── 07_app/        fq.py (terminal) and translate_web.py (browser)
-│   └── fidelqubee/    the shared Python package the scripts call
+│   ├── fidelqubee/    the shared Python package the scripts call
+│   ├── research/      the one-time studies behind the round reports
+│   └── tools/         utilities: environment report, output organizer
 ├── tests/             automated checks
 ├── data/              raw, clean and benchmark data, corpus counts, and configs/
 ├── models/            NLLB-200 checkpoint notes, LoRA adapters, custom tokenizers
 ├── results/           BLEU, chrF++ and tokenizer comparisons
 ├── artifacts/         everything the pipeline generates (not in Git)
-├── docs/              the final reports, round reports, methodology and research
-└── scripts/           utilities and the one-time research studies
+└── docs/              the final reports, round reports, methodology and research
 ```
 
 The finished reports are PDFs in [docs/reports](docs/reports). Raw datasets, model
@@ -48,7 +49,7 @@ weights and generated artifacts stay out of Git. For a lightweight Python 3.13 i
 `python -m pip install -r requirements.txt`; see Quickstart for development and the
 training dependencies below for model runs.
 
-After a run, `python scripts/organize_outputs.py` copies local outputs into `data/`,
+After a run, `python src/tools/organize_outputs.py` copies local outputs into `data/`,
 `models/` and `results/`. This takes extra disk space. Existing copies are skipped,
 so remove a stale copy before refreshing it. Training still reads its original paths.
 
