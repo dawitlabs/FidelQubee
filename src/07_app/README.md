@@ -32,7 +32,8 @@ python src/07_app/translate_web.py            # then open http://127.0.0.1:7860
 ## What the page shows
 
 Under each translation, **How it was translated** walks through the four steps one line
-went through, with the values the model actually used:
+went through, with the values the model actually used. Each step is a card with a
+**How this step works** dropdown that explains it with the same numbers:
 
 | Step | What you see |
 |---|---|
@@ -44,6 +45,23 @@ went through, with the values the model actually used:
 Spelling matters at steps 2 and 3: `waa'ee` and `wayee` become different tokens, and
 normalization deliberately leaves vowel length and doubling alone, so an informal
 spelling can change the translation.
+
+## Listening to a translation
+
+The **🔊 Listen to the translation** button reads the output aloud with Meta's MMS
+voices, offline, one pinned voice per language. Download them once (about 290 MB):
+
+```bash
+make download-voices
+```
+
+The Amharic voice was trained on Latin letters, so Amharic is romanized with
+[uroman](https://github.com/isi-nlp/uroman) first (ሰላም ለሁላችሁ → `salaame lahulaachehu`)
+and can sound less natural than the Oromo voice. The Oromo voice is MMS's `orm`, the
+closest it offers to the West Central Oromo the model writes. Both voices load in the
+background when the page starts; `--no-voice` hides the button. Licences, including the
+acknowledgement uroman asks for, are in
+[`docs/methodology/ethics-and-licensing.md`](../../docs/methodology/ethics-and-licensing.md).
 
 The model must be downloaded first: `make download-model` (about 2.5 GB, once).
 Each command loads it in about 9 seconds and needs about 5 GB of RAM.
