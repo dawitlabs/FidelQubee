@@ -15,7 +15,12 @@ instruction.
 48 kHz, often in stereo, as 16-bit integers; the model wants 16 kHz mono floats.
 :func:`to_model_audio` converts, and refuses a recording that is too short, too
 long or silent, with a reason, rather than letting the model invent words for
-noise.
+noise. Sound above 7.6 kHz is filtered out first, or it would fold back as noise.
+
+**Only the language's own script, and only when sure.** The recognizer may write
+only Ethiopic for Amharic and only Qubee for Afaan Oromoo (:func:`allowed`), and a
+transcript whose letters average below :data:`SURE` probability is refused, so a
+missed word is reported rather than translated as nonsense.
 
 Licence: MMS-1B-all is CC-BY-NC-4.0, which permits this non-commercial research
 use; see ``docs/methodology/ethics-and-licensing.md``.
@@ -57,6 +62,12 @@ SHORTEST_SECONDS = 0.4
 LONGEST_SECONDS = 30.0
 SILENCE = 0.01
 """Peak amplitude, on a -1..1 scale, below which a recording is treated as silent."""
+CUTOFF_HZ = 7_600
+FILTER_TAPS = 301
+SURE = 0.5
+"""Mean probability of the letters written, below which the recording is not trusted.
+
+Clear speech scores about 0.9; a word the model missed scores about 0.2."""
 
 
 class RecognizerUnavailableError(RuntimeError):
@@ -84,12 +95,41 @@ def to_model_audio(rate: int, samples: Recording) -> npt.NDArray[np.float32]:
         )
     if float(np.abs(audio).max()) < SILENCE:
         raise ValueError("Nothing was heard. Check that the microphone is on and speak closer.")
+    if rate > SAMPLING_RATE:
+        audio = _low_pass(audio, rate)
     if rate != SAMPLING_RATE:
         length = round(len(audio) * SAMPLING_RATE / rate)
         audio = np.interp(
             np.linspace(0, len(audio) - 1, length), np.arange(len(audio)), audio
         ).astype(np.float32)
     return audio
+
+
+def _low_pass(audio: npt.NDArray[np.float32], rate: int) -> npt.NDArray[np.float32]:
+    """Remove sound above 7.6 kHz, which 16 kHz cannot hold, before downsampling.
+
+    Without this, high sound folds back as noise (aliasing) when 44.1 or 48 kHz
+    microphone audio is thinned to 16 kHz, and the recognizer hears nonsense.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    offsets = np.arange(FILTER_TAPS) - (FILTER_TAPS - 1) / 2
+    kernel = np.sinc(2 * CUTOFF_HZ / rate * offsets) * np.hamming(FILTER_TAPS)
+    kernel /= kernel.sum()
+    return np.convolve(audio, kernel, mode="same").astype(np.float32)
+
+
+def allowed(piece: str, language: str) -> bool:
+    """Whether the recognizer may write ``piece`` in ``language``'s script.
+
+    The Amharic adapter's alphabet also holds the Latin letters, which it writes
+    when unsure ("lylyly" for a word it missed); Amharic is written in Ethiopic,
+    so those are refused. Afaan Oromoo is written in Qubee, so Ethiopic is refused.
+    """
+    latin = piece.isascii() and piece.isalpha()
+    if language == AMHARIC:
+        return not latin
+    return piece.isascii() or not piece.isalpha()
 
 
 @dataclass
@@ -172,10 +212,20 @@ class Transcriber:
             import torch  # noqa: PLC0415
 
             inputs = processor(audio, sampling_rate=SAMPLING_RATE, return_tensors="pt")  # type: ignore[operator]
+            vocabulary: dict[str, int] = processor.tokenizer.get_vocab()  # type: ignore[attr-defined]
+            refused = [i for piece, i in vocabulary.items() if not allowed(piece, language)]
             with torch.inference_mode():
-                logits = model(**inputs).logits  # type: ignore[operator]
-            ids = torch.argmax(logits, dim=-1)[0]
+                logits = model(**inputs).logits[0].clone()  # type: ignore[operator]
+                logits[:, refused] = float("-inf")
+                best, ids = logits.softmax(dim=-1).max(dim=-1)
+            letters = ids != processor.tokenizer.pad_token_id  # type: ignore[attr-defined]
+            sure = float(best[letters].mean()) if bool(letters.any()) else 0.0
             text = str(processor.decode(ids)).strip()  # type: ignore[attr-defined]
         if not text:
             raise ValueError("No words were recognized. Speak a little slower and closer.")
+        if sure < SURE:
+            raise ValueError(
+                "The words were not clear enough to translate. Speak closer to the "
+                "microphone, a little slower, in a quiet place, or type the sentence."
+            )
         return text

@@ -14,6 +14,7 @@ from fidelqubee.inference.recognition import (
     SAMPLING_RATE,
     RecognizerUnavailableError,
     Transcriber,
+    allowed,
     to_model_audio,
 )
 from fidelqubee.tokenization.pretrained import AMHARIC, GAZ
@@ -40,6 +41,27 @@ def test_a_48_khz_stereo_integer_recording_becomes_16_khz_mono_floats() -> None:
     assert audio.ndim == 1
     assert len(audio) == SAMPLING_RATE
     assert 0.45 < float(np.abs(audio).max()) < 0.55
+
+
+def test_sound_too_high_for_16_khz_is_removed_not_folded_back() -> None:
+    # A 12 kHz whistle cannot exist at 16 kHz; plain thinning would turn it into
+    # a 4 kHz tone the recognizer hears as speech.
+    rate = 48_000
+    time = np.arange(rate) / rate
+    whistle = (0.5 * np.sin(2 * np.pi * 12_000 * time)).astype(np.float32)
+    audio = to_model_audio(rate, whistle)
+    assert float(np.abs(audio[100:-100]).max()) < 0.02
+
+
+@pytest.mark.parametrize(
+    ("piece", "amharic", "oromo"),
+    [("ቁ", True, False), ("k", False, True), ("|", True, True), ("<pad>", True, True)],
+)
+def test_each_language_is_written_only_in_its_own_script(
+    piece: str, amharic: bool, oromo: bool
+) -> None:
+    assert allowed(piece, AMHARIC) is amharic
+    assert allowed(piece, GAZ) is oromo
 
 
 def test_a_16_khz_float_recording_passes_unchanged() -> None:
