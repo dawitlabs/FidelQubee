@@ -1,0 +1,161 @@
+"""The browser translator: what it refuses, what it reports, and who can reach it."""
+
+from __future__ import annotations
+
+import gc
+import importlib.util
+import sys
+from collections.abc import Sequence
+from dataclasses import replace
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from fidelqubee.inference.session import (
+    AMH_TO_GAZ,
+    GAZ_TO_AMH,
+    MAX_INPUT_TOKENS,
+    Direction,
+    GenerationSettings,
+    Translation,
+)
+
+SCRIPT = Path(__file__).resolve().parents[1] / "src" / "07_app" / "translate_web.py"
+
+
+def _load() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("translate_web", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["translate_web"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+web = _load()
+
+
+class FakeSession:
+    def __init__(self, tokens_per_line: int = 5, generated: int = 3) -> None:
+        self.settings = GenerationSettings(num_beams=2, max_new_tokens=10)
+        self.tokens_per_line = tokens_per_line
+        self.generated = generated
+        self.base_calls = 0
+        self.base_text = "base"
+        self.calls: list[tuple[list[str], Direction]] = []
+
+    def count_tokens(self, text: str, language: str) -> int:
+        assert text and language
+        return self.tokens_per_line
+
+    def translate(self, texts: Sequence[str], target: Direction) -> tuple[Translation, ...]:
+        self.calls.append((list(texts), target))
+        return tuple(
+            Translation(
+                example_id=str(i),
+                source=text,
+                prepared_source=text,
+                direction_name=target.name,
+                text=f"<{text}>",
+                input_ids=(1,),
+                generated_ids=(1,) * self.generated,
+                source_language_id=1,
+                forced_bos_token_id=2,
+                truncated=False,
+                seconds=1.5,
+            )
+            for i, text in enumerate(texts)
+        )
+
+    def translate_with_base(
+        self, texts: Sequence[str], target: Direction
+    ) -> tuple[Translation, ...]:
+        self.base_calls += 1
+        return tuple(replace(t, text=self.base_text) for t in self.translate(texts, target))
+
+    def subwords(self, translation: Translation) -> tuple[str, ...]:
+        return ("\u2581<i>", "\u2581", translation.source)
+
+
+def test_the_original_model_runs_only_when_asked_and_is_labelled() -> None:
+    session = FakeSession()
+    assert "Original NLLB" not in web.translate_text(session, "a", AMH_TO_GAZ)[2]
+    assert session.base_calls == 0
+    steps = web.translate_text(session, "a", AMH_TO_GAZ, compare=True)[2]
+    assert session.base_calls == 1
+    assert "Original NLLB</dt><dd>base</dd>" in steps
+    session.base_text = "<a>"
+    assert "(same as ours)" in web.translate_text(session, "a", AMH_TO_GAZ, compare=True)[2]
+
+
+def test_the_steps_escape_everything_the_user_or_model_wrote() -> None:
+    steps = web.translate_text(FakeSession(), "<script>x</script>", AMH_TO_GAZ, compare=True)[2]
+    assert "<script>" not in steps
+    assert "<i>" not in steps
+
+
+def test_each_line_is_translated_on_its_own_in_the_chosen_direction() -> None:
+    session = FakeSession()
+    text, status, _ = web.translate_text(session, " Akkam \n\nNagaa\n", GAZ_TO_AMH)
+    assert session.calls == [(["Akkam", "Nagaa"], GAZ_TO_AMH)]
+    assert text == "<Akkam>\n<Nagaa>"
+    assert status == "Translated in 3.0 seconds."
+
+
+@pytest.mark.parametrize("blank", ["", "  \n\t\n"])
+def test_blank_text_is_refused_before_the_model_runs(blank: str) -> None:
+    session = FakeSession()
+    with pytest.raises(ValueError, match="Type some Amharic"):
+        web.translate_text(session, blank, AMH_TO_GAZ)
+    assert session.calls == []
+
+
+def test_the_token_limit_covers_all_lines_together() -> None:
+    half = MAX_INPUT_TOKENS // 2
+    session = FakeSession(tokens_per_line=half)
+    web.translate_text(session, "a", AMH_TO_GAZ)
+    session.calls.clear()
+    with pytest.raises(ValueError, match=f"{MAX_INPUT_TOKENS} tokens long"):
+        web.translate_text(session, "a\nb", AMH_TO_GAZ)
+    assert session.calls == []
+
+
+def test_output_that_hit_the_length_limit_is_reported() -> None:
+    _, status, _ = web.translate_text(FakeSession(generated=10), "a", AMH_TO_GAZ)
+    assert "may stop early" in status
+
+
+def test_a_reason_is_shown_as_text_and_never_as_markup() -> None:
+    assert "<b>" not in web._status("bad <b>input</b>")
+
+
+# Gradio leaves its own event loop unclosed, which this suite would turn into an error.
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_page_stays_on_this_machine_and_keeps_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gradio = pytest.importorskip("gradio")
+    gc.collect()
+    launched: dict[str, object] = {}
+    monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
+    monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
+    monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
+    monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
+    assert web.main(["--port", "7861"]) == 0
+    assert launched["server_name"] == "127.0.0.1"
+    assert launched["share"] is False
+    assert launched["run_history"] is False
+    assert web.build_page(FakeSession(), "Model: fake").analytics_enabled is False
+    gc.collect()
+
+
+def test_a_missing_model_is_reported_and_not_raised(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def absent(**_: object) -> None:
+        raise web.ArtifactError("weights absent")
+
+    monkeypatch.setattr(web.TranslationSession, "load", absent)
+    assert web.main([]) == 1
+    assert "blocked: weights absent" in capsys.readouterr().err
