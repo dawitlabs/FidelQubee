@@ -149,6 +149,7 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
     monkeypatch.setattr(web, "Speaker", FakeSpeaker)
+    monkeypatch.setattr(web, "Transcriber", FakeListener)
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0
     assert launched["server_name"] == "127.0.0.1"
@@ -266,4 +267,72 @@ def test_the_listen_button_appears_only_with_a_voice() -> None:
     assert "listen" in {block.elem_id for block in with_voice.blocks.values()}
     assert "listen" not in {block.elem_id for block in without.blocks.values()}
     del with_voice, without
+    gc.collect()
+
+
+class FakeListener:
+    def __init__(self, heard: str = "Akkam jirtu?") -> None:
+        self.heard = heard
+        self.calls: list[str] = []
+
+    def transcribe(self, rate: int, samples: object, language: str) -> str:
+        assert rate > 0
+        assert samples
+        self.calls.append(language)
+        if self.heard == "fail":
+            raise web.RecognizerUnavailableError("recognizer absent")
+        if not self.heard:
+            raise ValueError("Nothing was heard.")
+        return self.heard
+
+    def warm(self) -> None:
+        pass
+
+
+RECORDING = (16_000, b"samples")
+
+
+def test_speech_is_heard_in_the_source_language_and_then_translated() -> None:
+    listener = FakeListener("Akkam jirtu?")
+    session = FakeSession()
+    source, result, status, steps = web.translate_speech(
+        session, listener, RECORDING, GAZ_TO_AMH.name
+    )
+    assert listener.calls == ["gaz_Latn"]
+    assert source == "Akkam jirtu?"
+    assert result == "<Akkam jirtu?>"
+    assert "Heard: Akkam jirtu?. Translated in" in status
+    assert "<h3>Input</h3>" in steps
+
+
+def test_speech_that_is_not_heard_is_not_translated() -> None:
+    session = FakeSession()
+    for heard, reason in (("", "Not heard. Nothing was heard."), ("fail", "recognizer absent")):
+        source, result, status, steps = web.translate_speech(
+            session, FakeListener(heard), RECORDING, AMH_TO_GAZ.name
+        )
+        assert (source, result, steps) == ("", "", "")
+        assert reason in status
+    assert session.calls == []
+
+
+def test_no_recording_asks_for_one_in_the_source_language() -> None:
+    _, status = web.hear(FakeListener(), None, AMH_TO_GAZ.name)
+    assert "Record a sentence in Amharic first." in status
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_speak_tab_is_offered_only_with_a_listener() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    with_listener = web.build_page(FakeSession(), "Model: fake", listener=FakeListener())
+    without = web.build_page(FakeSession(), "Model: fake")
+
+    def speak_tab_visible(page: object) -> bool:
+        blocks = page.blocks.values()  # type: ignore[attr-defined]
+        return any(block.elem_id == "speak-tab" and block.visible for block in blocks)
+
+    assert speak_tab_visible(with_listener)
+    assert not speak_tab_visible(without)
+    del with_listener, without
     gc.collect()

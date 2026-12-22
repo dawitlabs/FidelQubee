@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from fidelqubee.inference.artifacts import ArtifactError
+from fidelqubee.inference.recognition import RecognizerUnavailableError, Transcriber
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     GAZ_TO_AMH,
@@ -36,6 +37,8 @@ from fidelqubee.training.adapter import AdapterError
 
 if TYPE_CHECKING:
     import gradio as gr
+
+    from fidelqubee.inference.recognition import Recording
 
 HOST = "127.0.0.1"
 LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
@@ -152,6 +155,8 @@ CSS = f"""
   font-variant-numeric: tabular-nums; }}
 #steps ul.chips li.special {{ border-style: dashed; color: var(--accent); }}
 #voice {{ align-items: center; gap: 16px; }}
+#input-mode button[role="tab"] {{ font-size: 16px; min-height: 40px; }}
+#speak-hint .hint {{ font-size: 15px; line-height: 1.5; margin: 8px 0 0; color: var(--quiet); }}
 #listen {{ flex: none; width: auto; min-width: 220px; min-height: 48px; font-size: 17px;
   border-radius: 8px; border: 1px solid var(--accent); background: var(--surface);
   color: var(--ink); }}
@@ -193,6 +198,44 @@ class Narrator(Protocol):
     """What the page needs from a :class:`Speaker`."""
 
     def speak(self, text: str, language: str) -> tuple[int, object]: ...
+
+
+class Listener(Protocol):
+    """What the page needs from a :class:`Transcriber`."""
+
+    def transcribe(self, rate: int, samples: Recording, language: str) -> str: ...
+
+
+def hear(listener: Listener, recording: tuple[int, Recording] | None, name: str) -> tuple[str, str]:
+    """What was said in the source language: the text, and a status line."""
+    source = direction(name).source
+    if recording is None:
+        return "", _status(f"Record a sentence in {LANGUAGES[source]} first.")
+    rate, samples = recording
+    try:
+        text = listener.transcribe(rate, samples, source)
+    except (ValueError, RecognizerUnavailableError) as error:
+        return "", _status(f"Not heard. {error}")
+    return text, _status(f"Heard: {text}")
+
+
+def translate_speech(
+    session: Translator,
+    listener: Listener,
+    recording: tuple[int, Recording] | None,
+    name: str,
+    *,
+    compare: bool = False,
+) -> tuple[str, str, str, str]:
+    """Hear a recording, then translate what was heard: source, result, status, steps."""
+    text, heard = hear(listener, recording, name)
+    if not text:
+        return "", "", heard, ""
+    try:
+        result, status, steps = translate_text(session, text, direction(name), compare=compare)
+    except (ValueError, RuntimeError) as error:
+        return text, "", _status(f"Heard: {text}. Not translated. {error}"), ""
+    return text, result, _status(f"Heard: {text}. {status}"), steps
 
 
 def listen(speaker: Narrator, text: str, name: str) -> tuple[tuple[int, object] | None, str]:
@@ -464,16 +507,18 @@ def build_page(
     *,
     comparable: bool = False,
     speaker: Narrator | None = None,
+    listener: Listener | None = None,
 ) -> gr.Blocks:
     import gradio as gr  # noqa: PLC0415
 
-    def labels(name: str) -> tuple[gr.Textbox, gr.Textbox, str, str]:
+    def labels(name: str) -> tuple[gr.Textbox, gr.Textbox, str, str, gr.Audio]:
         chosen = direction(name)
         return (
             gr.Textbox(label=LANGUAGES[chosen.source]),
             gr.Textbox(label=LANGUAGES[chosen.target], value=""),
             _status(READY),
             "",
+            gr.Audio(label=f"Speak {LANGUAGES[chosen.source]}", value=None),
         )
 
     def validate(text: str, name: str, _: bool) -> list[dict[str, object]]:
@@ -486,6 +531,13 @@ def build_page(
         except (ValueError, RuntimeError) as error:
             return "", _status(f"Not translated. {error}"), ""
         return result, _status(status), steps
+
+    def spoken(
+        recording: tuple[int, Recording] | None, name: str, both: bool
+    ) -> tuple[str, str, str, str]:
+        if listener is None:
+            return "", "", _status("Speech input is not available."), ""
+        return translate_speech(session, listener, recording, name, compare=both)
 
     page: gr.Blocks = gr.Blocks(title="FidelQubee translator", analytics_enabled=False)
     with page:
@@ -503,13 +555,28 @@ def build_page(
             elem_id="direction",
         )
         with gr.Row(elem_id="panes"):
-            source = gr.Textbox(
-                label=LANGUAGES[AMH_TO_GAZ.source],
-                placeholder="One sentence per line",
-                lines=7,
-                max_lines=14,
-                autofocus=True,
-            )
+            with gr.Column(elem_id="input"), gr.Tabs(elem_id="input-mode"):
+                with gr.Tab("⌨️ Type", elem_id="type-tab"):
+                    source = gr.Textbox(
+                        label=LANGUAGES[AMH_TO_GAZ.source],
+                        placeholder="One sentence per line",
+                        lines=7,
+                        max_lines=14,
+                        autofocus=True,
+                    )
+                with gr.Tab("🎤 Speak", elem_id="speak-tab", visible=listener is not None):
+                    microphone = gr.Audio(
+                        sources=["microphone", "upload"],
+                        type="numpy",
+                        label=f"Speak {LANGUAGES[AMH_TO_GAZ.source]}",
+                        elem_id="microphone",
+                    )
+                    gr.HTML(
+                        '<p class="hint">Press record, say one or two sentences, then '
+                        "stop. What was heard appears in the Type tab and is "
+                        "translated.</p>",
+                        elem_id="speak-hint",
+                    )
             output = gr.Textbox(
                 label=LANGUAGES[AMH_TO_GAZ.target],
                 lines=7,
@@ -551,7 +618,18 @@ def build_page(
         )
 
         way.change(
-            labels, way, [source, output, status, steps], queue=False, show_progress="hidden"
+            labels,
+            way,
+            [source, output, status, steps, microphone],
+            queue=False,
+            show_progress="hidden",
+        )
+        gr.on(
+            [microphone.stop_recording, microphone.upload],
+            spoken,
+            [microphone, way, compare],
+            [source, output, status, steps],
+            show_progress_on=output,
         )
         gr.on(
             [button.click, source.submit],
@@ -574,7 +652,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--threads", type=int)
     parser.add_argument("--port", type=int, default=7860)
     parser.add_argument(
-        "--no-voice", action="store_true", help="hide the button that reads translations aloud"
+        "--no-voice",
+        action="store_true",
+        help="hide speech input and the button that reads translations aloud",
     )
     args = parser.parse_args(argv)
 
@@ -589,15 +669,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"blocked: {error}", file=sys.stderr)
         return 1
     speaker = None if args.no_voice else Speaker()
-    if speaker is not None:
-        # Loading both voices and the romanizer takes about 20 seconds; doing it
-        # now, beside the page, keeps that wait off the first Listen click.
-        threading.Thread(target=speaker.warm, name="warm-voices", daemon=True).start()
+    listener = None if args.no_voice else Transcriber()
+    # Loading the voices, the romanizer and the recognizer takes a while; doing
+    # it now, beside the page, keeps that wait off the first click.
+    for warm in (speaker, listener):
+        if warm is not None:
+            threading.Thread(target=warm.warm, name="warm-voice", daemon=True).start()
     page = build_page(
         session,
         model_summary(session),
         comparable=session.adapter is not None,
         speaker=speaker,
+        listener=listener,
     )
     page.launch(
         server_name=HOST,
