@@ -16,7 +16,6 @@ import argparse
 import html
 import re
 import sys
-import threading
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -159,7 +158,9 @@ CSS = f"""
   font-variant-numeric: tabular-nums; }}
 #steps ul.chips li.special {{ border-style: dashed; color: var(--accent); }}
 #voice {{ align-items: center; gap: 16px; }}
-#input-mode button[role="tab"] {{ font-size: 16px; min-height: 40px; }}
+#input-mode button[role="tab"], #output-mode button[role="tab"] {{ font-size: 16px;
+  min-height: 40px; }}
+#microphone {{ min-height: 236px; }}
 #speak-hint .hint {{ font-size: 15px; line-height: 1.5; margin: 8px 0 0; color: var(--quiet); }}
 #listen {{ flex: none; width: auto; min-width: 220px; min-height: 48px; font-size: 17px;
   border-radius: 8px; border: 1px solid var(--accent); background: var(--surface);
@@ -586,13 +587,20 @@ def build_page(
                         "translated.</p>",
                         elem_id="speak-hint",
                     )
-            output = gr.Textbox(
-                label=LANGUAGES[AMH_TO_GAZ.target],
-                lines=7,
-                max_lines=14,
-                interactive=False,
-                buttons=["copy"],
-            )
+            # A single tab over the output matches the Type and Speak tabs over the
+            # input, so the two boxes start on the same line.
+            with (
+                gr.Column(elem_id="result"),
+                gr.Tabs(elem_id="output-mode"),
+                gr.Tab("📄 Translation", elem_id="translation-tab"),
+            ):
+                output = gr.Textbox(
+                    label=LANGUAGES[AMH_TO_GAZ.target],
+                    lines=7,
+                    max_lines=14,
+                    interactive=False,
+                    buttons=["copy"],
+                )
         compare = gr.Checkbox(
             label="Compare with the original NLLB model (takes twice as long)",
             visible=comparable,
@@ -679,11 +687,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     speaker = None if args.no_voice else Speaker()
     listener = None if args.no_voice else Transcriber()
-    # Loading the voices, the romanizer and the recognizer takes a while; doing
-    # it now, beside the page, keeps that wait off the first click.
-    for warm in (speaker, listener):
-        if warm is not None:
-            threading.Thread(target=warm.warm, name="warm-voice", daemon=True).start()
+    # Loading the voices, the romanizer and the recognizer takes about a minute.
+    # The page opens only after it, so a first recording never waits on a load.
+    # One after the other: loading two models at once in threads could hang.
+    if speaker is not None and listener is not None:
+        print("loading the voices, about 15 seconds...", file=sys.stderr, flush=True)
+        speaker.warm()
+        print("loading the speech recognizer, about a minute...", file=sys.stderr, flush=True)
+        listener.warm()
     page = build_page(
         session,
         model_summary(session),
