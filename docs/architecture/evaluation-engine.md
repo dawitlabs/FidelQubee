@@ -121,8 +121,8 @@ direction-dependent:
 | `shuffled_reference` | 0.103 | **16.389** | 0.052 | **5.665** |
 | `empty` | 0.000 | 0.000 | 0.000 | 0.000 |
 
-Commands: `scripts/fq.py score --split dev --limit 200 --controls`, or
-`scripts/run_baseline.py`, which runs both directions.
+Commands: `pipeline/07_app/fq.py score --split dev --limit 200 --controls`, or
+`pipeline/05_eval/run_baseline.py`, which runs both directions.
 
 What each row establishes:
 

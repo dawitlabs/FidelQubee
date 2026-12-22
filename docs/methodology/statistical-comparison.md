@@ -119,7 +119,7 @@ only one of the two files, and `status` as `complete` or `PARTIAL`.
 `comparison.compare()` is positional: it pairs the *i*-th output of each system
 with the *i*-th reference and cannot tell a mispaired sentence from a worse
 one. Pairing is therefore done before it is called, by example identifier, and
-`scripts/compare_models.py` handles a mismatch as follows:
+`pipeline/05_eval/compare_models.py` handles a mismatch as follows:
 
 | Case | Behaviour |
 |---|---|

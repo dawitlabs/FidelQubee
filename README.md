@@ -23,49 +23,57 @@ pair directly, in both directions.
 
 ## Project layout
 
-| Folder | Contents |
-|---|---|
-| [data/raw](data/raw), [data/clean](data/clean), [data/stats](data/stats) | Source data, prepared pairs and corpus counts |
-| [docs](docs) | Research, methodology and experiment reports |
-| [models](models/nllb-200-distilled-600M) | NLLB checkpoint instructions and local LoRA adapters |
-| [results](results) | BLEU, chrF++, tokenizer comparisons and local predictions |
-| [src](src) | Seven pipeline stages and the shared Python package |
-| [tokenizer](tokenizer) | Custom SentencePiece outputs |
-| [scripts](scripts) | Commands behind the stages; one-time studies are in [scripts/research](scripts/research) |
-| [tests](tests) | Automated checks |
-
-For a lightweight Python 3.13 install, run `python -m pip install -r requirements.txt`.
-See Quickstart for development and the training dependencies below for model runs.
-
-After a run, use `python scripts/organize_outputs.py` to copy available local outputs
-into the folders above. This takes extra disk space. Existing copies are skipped,
-so remove a stale copy before refreshing it. Training still reads its original paths.
-Raw datasets and weights stay out of Git.
-
-### Seven pipeline stages
-
-Start with [preprocessing](src/02_clean/README.md). After installing the project,
-run this example from the repository root without downloading model weights.
-
-```bash
-uv run python src/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Qu’aana"
+```
+FidelQubee/
+├── pipeline/          the seven steps, in order: one folder of scripts each
+│   ├── 01_collect/    download the parallel corpora
+│   ├── 02_clean/      normalize, filter, deduplicate and split
+│   ├── 03_tokenizer/  custom SentencePiece experiments (optional)
+│   ├── 04_train/      LoRA fine-tuning of NLLB-200
+│   ├── 05_eval/       scoring, model comparison, error analysis
+│   ├── 06_export/     package a run for a remote GPU
+│   └── 07_app/        fq.py (terminal) and translate_web.py (browser)
+├── src/fidelqubee/    the shared Python package the scripts call
+├── tests/             automated checks
+├── configs/           source rights, discovery targets, training configs
+├── data/              raw, clean and benchmark data, and corpus counts
+├── models/            NLLB-200 checkpoint notes, LoRA adapters, custom tokenizers
+├── results/           BLEU, chrF++ and tokenizer comparisons
+├── artifacts/         everything the pipeline generates (not in Git)
+├── docs/              the final reports, round reports, methodology and research
+└── scripts/           utilities and the one-time research studies
 ```
 
-| Stage | Purpose | Run from the project root | Implementation |
-|---|---|---|---|
-| [01_collect](src/01_collect) | Download parallel corpora | [collect_data.py](src/01_collect/collect_data.py) | [acquire_corpora.py](scripts/acquire_corpora.py) |
-| [02_clean](src/02_clean) | Normalize, filter, deduplicate and split sentence pairs | [prepare_data.py](src/02_clean/prepare_data.py) | [build_corpus.py](scripts/build_corpus.py) |
-| [03_tokenizer](src/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](src/03_tokenizer/train_vocabulary.py) | [train_tokenizers.py](scripts/train_tokenizers.py) |
-| [04_train](src/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](src/04_train/fine_tune.py) | [train_adapter.py](scripts/train_adapter.py) |
-| [05_eval](src/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](src/05_eval/evaluate_baseline.py) | [run_baseline.py](scripts/run_baseline.py) |
-| [06_export](src/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](src/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |
-| [07_app](src/07_app) | Translate in the browser, the terminal or a chat | [translate_web.py](src/07_app/translate_web.py), [translate_cli.py](src/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
+The finished reports are PDFs in [docs/reports](docs/reports). Raw datasets, model
+weights and generated artifacts stay out of Git. For a lightweight Python 3.13 install, run
+`python -m pip install -r requirements.txt`; see Quickstart for development and the
+training dependencies below for model runs.
 
-Use `uv run --no-sync python src/07_app/translate_cli.py --help` or substitute
-another entry point after installing its dependencies. Each entry point passes
-arguments to the existing script. Shared modules live in [src/fidelqubee](src/fidelqubee).
-The numbers group related tasks. Custom tokenizer training is optional for NLLB,
-and remote training needs its export package before the training run.
+After a run, `python scripts/organize_outputs.py` copies local outputs into `data/`,
+`models/` and `results/`. This takes extra disk space. Existing copies are skipped,
+so remove a stale copy before refreshing it. Training still reads its original paths.
+
+### The seven steps
+
+| Step | Purpose | Main script |
+|---|---|---|
+| [01_collect](pipeline/01_collect) | Download parallel corpora | [acquire_corpora.py](pipeline/01_collect/acquire_corpora.py) |
+| [02_clean](pipeline/02_clean) | Normalize, filter, deduplicate and split sentence pairs | [build_corpus.py](pipeline/02_clean/build_corpus.py) |
+| [03_tokenizer](pipeline/03_tokenizer) | Train custom SentencePiece tokenizers | [train_tokenizers.py](pipeline/03_tokenizer/train_tokenizers.py) |
+| [04_train](pipeline/04_train) | Fine-tune NLLB with LoRA | [train_adapter.py](pipeline/04_train/train_adapter.py) |
+| [05_eval](pipeline/05_eval) | Score translations and compare models | [run_baseline.py](pipeline/05_eval/run_baseline.py), [compare_models.py](pipeline/05_eval/compare_models.py) |
+| [06_export](pipeline/06_export) | Prepare a remote training package after checking redistribution rights | [export_remote_package.py](pipeline/06_export/export_remote_package.py) |
+| [07_app](pipeline/07_app) | Translate in the terminal, a chat or the browser | [fq.py](pipeline/07_app/fq.py), [translate_web.py](pipeline/07_app/translate_web.py) |
+
+Run every script from the repository root; each prints its options with `--help`.
+[`pipeline/README.md`](pipeline/README.md) shows how the steps connect. Step 3 is
+optional for NLLB, which keeps its own tokenizer, and step 6 is needed only to train
+on a remote GPU. To try a step without downloading model weights, start with
+[preprocessing](pipeline/02_clean/README.md):
+
+```bash
+uv run python pipeline/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Qu’aana"
+```
 
 ## What works today
 

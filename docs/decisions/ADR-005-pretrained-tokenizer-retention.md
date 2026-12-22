@@ -101,7 +101,7 @@ normalization fold makes moot.
   `fidelqubee.tokenization.pretrained.load_nllb` so the 202 language codes are
   reinstated and an unspecified language raises instead of defaulting to English.
 - The custom vocabularies stay reproducible from authorized data via
-  `scripts/train_tokenizers.py`; the artifacts are untracked.
+  `pipeline/03_tokenizer/train_tokenizers.py`; the artifacts are untracked.
 - `OromoNormalizer`'s apostrophe fold is load-bearing and tested.
 - Revisit if the authorized corpus exceeds roughly 10,000 sentence sides, or if a
   trained baseline shows the pretrained embeddings transferring poorly enough

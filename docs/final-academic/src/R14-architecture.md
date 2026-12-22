@@ -6,7 +6,7 @@ table says otherwise.
 
 ## A. Data preparation
 
-@@fig e2e-data | Data preparation flow, from sources to the authorized training set. **MEASURED structure** (`scripts/build_corpus.py`). | e2e-data.dot | 92%
+@@fig e2e-data | Data preparation flow, from sources to the authorized training set. **MEASURED structure** (`pipeline/02_clean/build_corpus.py`). | e2e-data.dot | 92%
 
 @@tbl flow-data | Data preparation components.
 | Component | Input | Processing | Output |
@@ -36,7 +36,7 @@ table says otherwise.
 
 ## C. Translation (inference)
 
-@@fig e2e-translate | Translation flow from user input to output. Amber marks the refusal point. **MEASURED structure** (`fidelqubee.inference`, `scripts/fq.py`). | e2e-translation.dot | 92%
+@@fig e2e-translate | Translation flow from user input to output. Amber marks the refusal point. **MEASURED structure** (`fidelqubee.inference`, `pipeline/07_app/fq.py`). | e2e-translation.dot | 92%
 
 @@tbl flow-infer | Translation components. Each stage either passes a value on or refuses with a named error.
 | Component | Input | Processing | Output |

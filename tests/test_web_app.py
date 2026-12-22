@@ -21,7 +21,7 @@ from fidelqubee.inference.session import (
     Translation,
 )
 
-SCRIPT = Path(__file__).resolve().parents[1] / "src" / "07_app" / "translate_web.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "pipeline" / "07_app" / "translate_web.py"
 
 
 def _load() -> ModuleType:

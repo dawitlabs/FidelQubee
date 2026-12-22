@@ -14,7 +14,7 @@ code and the comparison.
 ## Decision
 
 **Keep them, as a research deliverable with no production claim.**
-`scripts/train_tokenizers.py` stays, the thirteen-configuration matrix stays,
+`pipeline/03_tokenizer/train_tokenizers.py` stays, the thirteen-configuration matrix stays,
 and `docs/research/tokenizer-comparison.md` stays. The artifacts remain
 untracked and are rebuilt from authorized data on demand.
 

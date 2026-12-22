@@ -5,7 +5,7 @@ Two gates this round claimed and did not have.
 **The remote transfer gate was never made to fire.** The round report records it
 as "checked before export", and the only test covering it pinned the contents of
 ``TRANSFERABLE_TO_REMOTE``. Nothing drove the refusal: the branch that prints
-``BLOCKED`` lived in ``scripts/export_remote_package.py``, which could not be
+``BLOCKED`` lived in ``pipeline/06_export/export_remote_package.py``, which could not be
 imported without torch, so the rule now lives in
 :mod:`fidelqubee.governance.transfer` and the script's own refusal path is
 exercised here end to end. ``docs/gotchas.md`` states the rule this follows --
@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from tests.factories import MakeRecord
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "export_remote_package.py"
+SCRIPT = ROOT / "pipeline" / "06_export" / "export_remote_package.py"
 PILOT_CONFIG = ROOT / "configs" / "round06" / "nllb-lora-r8-pilot-b.json"
 REGISTERED_CONFIG = ROOT / "configs" / "round06" / "nllb-lora-r8.json"
 

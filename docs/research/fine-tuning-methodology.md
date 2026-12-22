@@ -73,7 +73,7 @@ crossing the boundary. Measured truncation at 256 source and 256 target tokens:
 zero examples on either side.
 
 The authorization is re-derived from source by
-`scripts/build_training_dataset.py` rather than read from Round 05's artifact,
+`pipeline/04_train/build_training_dataset.py` rather than read from Round 05's artifact,
 and the re-derived manifest hash `4519e101…` matches Round 05's. See
 `docs/methodology/training-data-authorization.md` for the rights model.
 
@@ -145,7 +145,7 @@ Measured on an i5-6300U, 4 logical cores, 15.49 GiB RAM, no CUDA device, torch
 One epoch of the pilot is 113 optimizer steps at four micro-batches each. The
 run therefore costs hours, not minutes, and that is why the three-epoch
 registered configuration is packaged for a remote GPU
-(`scripts/remote_train.py`) rather than run here.
+(`pipeline/06_export/remote_train.py`) rather than run here.
 
 ## Gating before the expensive run
 

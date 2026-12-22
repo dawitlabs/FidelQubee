@@ -28,11 +28,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _load_script(name: str) -> ModuleType:
     # compare_models imports error_inventory by bare name, as it does when run
-    # from scripts/, so that directory has to be importable first.
-    scripts = str(ROOT / "scripts")
+    # from its stage folder, so that folder has to be importable first.
+    scripts = str(ROOT / "pipeline" / "05_eval")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "pipeline" / "05_eval" / f"{name}.py"
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module

@@ -66,7 +66,7 @@ adapter directory with fidelqubee-adapter.json
 
 Every arrow is a function with a test in `tests/test_training.py`. The counts
 come from `artifacts/round06/training-dataset.json`, written by
-`scripts/build_training_dataset.py`.
+`pipeline/04_train/build_training_dataset.py`.
 
 ## Each module and the one thing it guarantees
 
@@ -253,12 +253,12 @@ identical to the registered configuration.
 
 ## Remote execution
 
-`scripts/remote_train.py` is a self-contained trainer for a free Kaggle or Colab
+`pipeline/06_export/remote_train.py` is a self-contained trainer for a free Kaggle or Colab
 GPU session. It inlines the published language ids and the weight and tokenizer
 digests, verifies all of them before training, verifies the uploaded examples'
 content hashes against the manifest, selects bf16 or fp16 by what the device
 supports, resumes from its own checkpoints, and writes the same adapter card.
-`scripts/export_remote_package.py` builds the upload, and gates on
+`pipeline/06_export/export_remote_package.py` builds the upload, and gates on
 `UsageRight.DATASET_REDISTRIBUTION` before writing a single example out of the
 repository. The gate is `fidelqubee.governance.transfer`, so the refusal can be
 driven by a test and needs no training stack to say no; the script keeps the

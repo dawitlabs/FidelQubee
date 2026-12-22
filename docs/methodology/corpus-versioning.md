@@ -1,8 +1,8 @@
 # Corpus versioning
 
 ```bash
-uv run python scripts/build_release.py            # builds the candidate
-uv run python scripts/build_release.py --verify   # rebuilds and compares hashes
+uv run python pipeline/02_clean/build_release.py            # builds the candidate
+uv run python pipeline/02_clean/build_release.py --verify   # rebuilds and compares hashes
 ```
 
 A release answers one question later: given this identifier, which exact

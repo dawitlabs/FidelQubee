@@ -1,6 +1,6 @@
 # Raw data
 
-Place authorized downloads here using [the collection stage](../../src/01_collect/collect_data.py). Keep source text local.
+Place authorized downloads here using [the collection stage](../../pipeline/01_collect/acquire_corpora.py). Keep source text local.
 
 ## Committed archives
 

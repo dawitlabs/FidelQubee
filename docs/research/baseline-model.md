@@ -15,7 +15,7 @@ not what the plan assumed.
 | Acquired | 2026-12-08 |
 | Location | the Hugging Face cache, outside this repository |
 
-Command: `scripts/fq.py inspect` → exit 0.
+Command: `pipeline/07_app/fq.py inspect` → exit 0.
 Artifact: `artifacts/round05/model-acquisition.json`.
 
 ## Artifact inventory, all seven verified
@@ -151,7 +151,7 @@ Command and full output: `docs/rounds/ROUND_05_EVIDENCE.md`.
 
 The Afaan Oromoo output above also shows runaway phrase repetition at beam 4,
 which is a quality observation and not a conditioning problem. It is why
-`scripts/smoke_translate.py` detects repeated n-grams and not only repeated
+`pipeline/05_eval/smoke_translate.py` detects repeated n-grams and not only repeated
 adjacent tokens; see [error-analysis.md](../methodology/error-analysis.md).
 
 ## What this checkpoint is not

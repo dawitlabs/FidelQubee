@@ -37,8 +37,8 @@ Say: "14,455 cleaned records, 1,034 authorized. The trainer asserts, it does not
 ### 2. Tokenization, two minutes
 
 ```
-python scripts/fq.py inspect --text "ሰላም ለሁላችሁ"
-python scripts/fq.py inspect --text "Akkam jirtu"
+python pipeline/07_app/fq.py inspect --text "ሰላም ለሁላችሁ"
+python pipeline/07_app/fq.py inspect --text "Akkam jirtu"
 ```
 
 Point at the pieces, the ids and the fertility of 2.27. Then show the hudhaa failure and the
@@ -49,7 +49,7 @@ Say: "We found two requirements the vocabulary fails. One is fully mitigated. On
 ### 3. Architecture, two minutes
 
 ```
-python scripts/fq.py metadata
+python pipeline/07_app/fq.py metadata
 ```
 
 616,253,440 total, 1,179,648 trainable, 0.191423%, 144 tensors, 72 modules. Show the
@@ -77,7 +77,7 @@ Say: "We registered the rule before we measured: no interval excluding zero, no 
 ### 6. Live translation, two minutes
 
 ```
-python scripts/fq.py amharic --text "ሰላም ለሁላችሁ"
+python pipeline/07_app/fq.py amharic --text "ሰላም ለሁላችሁ"
 ```
 
 **Warn them it takes 11 to 23 seconds** and say why while it runs: four CPU cores, no GPU,
