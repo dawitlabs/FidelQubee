@@ -47,7 +47,7 @@ scrape = [
   "beautifulsoup4>=4.15.0",
 ]
 eval = ["sacrebleu>=2.6.0"]
-app = ["gradio>=6.33.0"]
+app = ["gradio>=6.33.0", "uroman>=1.3.1"]
 
 [dependency-groups]
 dev = [
@@ -120,6 +120,7 @@ module = [
   "datasets.*",
   "peft.*",
   "gradio.*",
+  "uroman.*",
   # Pulled in by the `train` extra, which CI does not install: tokenizers is a
   # direct dependency and huggingface_hub arrives through transformers. Neither
   # has a light extra to install instead, the way sentencepiece has `tokenizer`.
