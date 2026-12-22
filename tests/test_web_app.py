@@ -148,6 +148,7 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
     monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
+    monkeypatch.setattr(web, "Speaker", FakeSpeaker)
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0
     assert launched["server_name"] == "127.0.0.1"
@@ -223,3 +224,46 @@ def test_each_of_several_lines_gets_its_own_steps() -> None:
     steps = web.translate_text(FakeSession(), "Akkam\nNagaa", GAZ_TO_AMH)[2]
     assert "<h3>Line 1</h3>" in steps
     assert "<h3>Line 2</h3>" in steps
+
+
+class FakeSpeaker:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    def speak(self, text: str, language: str) -> tuple[int, object]:
+        self.calls.append((text, language))
+        if text == "fail":
+            raise web.VoiceUnavailableError("voice absent")
+        return 16_000, b"audio"
+
+    def warm(self) -> None:
+        pass
+
+
+def test_listening_reads_the_output_in_the_target_language() -> None:
+    speaker = FakeSpeaker()
+    audio, status = web.listen(speaker, "ሰላም", GAZ_TO_AMH.name)
+    assert audio == (16_000, b"audio")
+    assert speaker.calls == [("ሰላም", "amh_Ethi")]
+    assert "romanized with uroman" in status
+    _, status = web.listen(speaker, "Nagaa", AMH_TO_GAZ.name)
+    assert speaker.calls[-1] == ("Nagaa", "gaz_Latn")
+    assert "Oromo voice" in status
+
+
+def test_a_voice_that_cannot_speak_gives_a_reason_and_no_audio() -> None:
+    audio, status = web.listen(FakeSpeaker(), "fail", AMH_TO_GAZ.name)
+    assert audio is None
+    assert "Not read aloud. voice absent" in status
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_listen_button_appears_only_with_a_voice() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    with_voice = web.build_page(FakeSession(), "Model: fake", speaker=FakeSpeaker())
+    without = web.build_page(FakeSession(), "Model: fake")
+    assert "listen" in {block.elem_id for block in with_voice.blocks.values()}
+    assert "listen" not in {block.elem_id for block in without.blocks.values()}
+    del with_voice, without
+    gc.collect()

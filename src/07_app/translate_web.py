@@ -14,6 +14,7 @@ import argparse
 import html
 import re
 import sys
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -30,6 +31,7 @@ from fidelqubee.inference.session import (
     TranslationSession,
     direction,
 )
+from fidelqubee.inference.speech import Speaker, VoiceUnavailableError
 from fidelqubee.training.adapter import AdapterError
 
 if TYPE_CHECKING:
@@ -149,6 +151,10 @@ CSS = f"""
 #steps ul.chips small {{ font-size: 12px; color: var(--quiet);
   font-variant-numeric: tabular-nums; }}
 #steps ul.chips li.special {{ border-style: dashed; color: var(--accent); }}
+#voice {{ align-items: center; gap: 16px; }}
+#listen {{ flex: none; width: auto; min-width: 220px; min-height: 48px; font-size: 17px;
+  border-radius: 8px; border: 1px solid var(--accent); background: var(--surface);
+  color: var(--ink); }}
 #examples .label svg {{ display: none; }}
 #examples .label {{ font-size: 15px; color: var(--quiet); }}
 #examples button {{ min-height: 44px; padding-inline: 16px; font-size: 17px; border-radius: 8px;
@@ -156,7 +162,7 @@ CSS = f"""
 @media (hover: hover) {{ #translate:hover {{ background: var(--accent-strong); }} }}
 @media (max-width: 480px) {{
   .gradio-container main.app {{ padding: 24px 16px !important; }}
-  #translate, #direction label {{ width: 100%; }}
+  #translate, #direction label, #listen {{ width: 100%; }}
   #steps dl > div {{ grid-template-columns: 1fr; gap: 2px; }}
   #steps .body, #steps details {{ margin-left: 0; }}
 }}
@@ -181,6 +187,27 @@ class Translator(Protocol):
 
     @property
     def vocabulary_size(self) -> int: ...
+
+
+class Narrator(Protocol):
+    """What the page needs from a :class:`Speaker`."""
+
+    def speak(self, text: str, language: str) -> tuple[int, object]: ...
+
+
+def listen(speaker: Narrator, text: str, name: str) -> tuple[tuple[int, object] | None, str]:
+    """Read the translation aloud in the target language: the audio and a status line."""
+    target = direction(name).target
+    try:
+        audio = speaker.speak(text, target)
+    except (ValueError, VoiceUnavailableError) as error:
+        return None, _status(f"Not read aloud. {error}")
+    how = (
+        "romanized with uroman, then read by Meta's MMS Amharic voice"
+        if target == AMH_TO_GAZ.source
+        else "read by Meta's MMS Oromo voice"
+    )
+    return audio, _status(f"The {LANGUAGES[target]} translation, {how}.")
 
 
 def _lines(text: str) -> list[str]:
@@ -431,7 +458,13 @@ def _status(message: str) -> str:
     return f'<p role="status">{html.escape(message)}</p>'
 
 
-def build_page(session: Translator, summary: str, *, comparable: bool = False) -> gr.Blocks:
+def build_page(
+    session: Translator,
+    summary: str,
+    *,
+    comparable: bool = False,
+    speaker: Narrator | None = None,
+) -> gr.Blocks:
     import gradio as gr  # noqa: PLC0415
 
     def labels(name: str) -> tuple[gr.Textbox, gr.Textbox, str, str]:
@@ -491,6 +524,23 @@ def build_page(session: Translator, summary: str, *, comparable: bool = False) -
         )
         button = gr.Button("Translate", variant="primary", elem_id="translate")
         status = gr.HTML(_status(READY), elem_id="status")
+        if speaker is not None:
+            with gr.Row(elem_id="voice"):
+                speak = gr.Button("🔊 Listen to the translation", elem_id="listen")
+                audio = gr.Audio(
+                    label="Spoken translation",
+                    type="numpy",
+                    interactive=False,
+                    autoplay=True,
+                    elem_id="audio",
+                )
+            speak.click(
+                lambda text, name: listen(speaker, text, name),
+                [output, way],
+                [audio, status],
+                show_progress_on=audio,
+            )
+            output.change(lambda _: None, output, audio, queue=False, show_progress="hidden")
         steps = gr.HTML(elem_id="steps")
         gr.Examples(
             [list(example) for example in EXAMPLES],
@@ -523,6 +573,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--beams", type=int, default=2)
     parser.add_argument("--threads", type=int)
     parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument(
+        "--no-voice", action="store_true", help="hide the button that reads translations aloud"
+    )
     args = parser.parse_args(argv)
 
     print("loading model, about 10 seconds...", file=sys.stderr, flush=True)
@@ -535,7 +588,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ArtifactError, AdapterError) as error:
         print(f"blocked: {error}", file=sys.stderr)
         return 1
-    page = build_page(session, model_summary(session), comparable=session.adapter is not None)
+    speaker = None if args.no_voice else Speaker()
+    if speaker is not None:
+        # Loading both voices and the romanizer takes about 20 seconds; doing it
+        # now, beside the page, keeps that wait off the first Listen click.
+        threading.Thread(target=speaker.warm, name="warm-voices", daemon=True).start()
+    page = build_page(
+        session,
+        model_summary(session),
+        comparable=session.adapter is not None,
+        speaker=speaker,
+    )
     page.launch(
         server_name=HOST,
         server_port=args.port,
