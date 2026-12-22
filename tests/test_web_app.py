@@ -283,6 +283,8 @@ class FakeListener:
         self.calls.append(language)
         if self.heard == "fail":
             raise web.RecognizerUnavailableError("recognizer absent")
+        if self.heard.startswith("unsure:"):
+            raise web.UnsureError(self.heard.removeprefix("unsure:"))
         if not self.heard:
             raise ValueError("Nothing was heard.")
         return self.heard
@@ -319,8 +321,20 @@ def test_speech_that_is_not_heard_is_not_translated() -> None:
 
 
 def test_no_recording_asks_for_one_in_the_source_language() -> None:
-    _, status = web.hear(FakeListener(), None, AMH_TO_GAZ.name)
+    _, status, sure = web.hear(FakeListener(), None, AMH_TO_GAZ.name)
     assert "Record a sentence in Amharic, then press Stop" in status
+    assert not sure
+
+
+def test_words_heard_unsurely_are_shown_to_check_and_not_translated() -> None:
+    session = FakeSession()
+    source, result, status, steps = web.translate_speech(
+        session, FakeListener("unsure:ቊርስ"), RECORDING, AMH_TO_GAZ.name
+    )
+    assert (source, result, steps) == ("ቊርስ", "", "")
+    assert "Not sure this was heard right: ቊርስ" in status
+    assert "press Translate" in status
+    assert session.calls == []
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
@@ -335,6 +349,12 @@ def test_the_translate_button_uses_the_open_tab() -> None:
     typed = submit("typed", RECORDING, web.TYPE, GAZ_TO_AMH.name, False)
     assert typed[:2] == ("typed", "<typed>")
     assert listener.calls == ["gaz_Latn"]
+    listener.heard = "unsure:Akkam"
+    with pytest.warns(UserWarning, match="Not sure this was heard right: Akkam"):  # the pop-up
+        unsure = submit("", RECORDING, web.SPEAK, GAZ_TO_AMH.name, False)
+    assert unsure[:2] == ("Akkam", "")
+    assert unsure[4].selected == web.TYPE  # the Type tab opens, to check the words
+    assert unsure[5] == web.TYPE
     del page
     gc.collect()
 

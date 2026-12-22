@@ -21,7 +21,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from fidelqubee.inference.artifacts import ArtifactError
-from fidelqubee.inference.recognition import RecognizerUnavailableError, Transcriber
+from fidelqubee.inference.recognition import (
+    RecognizerUnavailableError,
+    Transcriber,
+    UnsureError,
+)
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     GAZ_TO_AMH,
@@ -213,19 +217,38 @@ class Listener(Protocol):
     def transcribe(self, rate: int, samples: Recording, language: str) -> str: ...
 
 
-def hear(listener: Listener, recording: tuple[int, Recording] | None, name: str) -> tuple[str, str]:
-    """What was said in the source language: the text, and a status line."""
+def hear(
+    listener: Listener, recording: tuple[int, Recording] | None, name: str
+) -> tuple[str, str, bool]:
+    """What was said in the source language: the text, a status line, and whether it is sure.
+
+    A guess is returned, not translated, so the user can check it first.
+    """
     source = direction(name).source
     if recording is None:
-        return "", _status(
-            f"Record a sentence in {LANGUAGES[source]}, then press Stop to finish the recording."
+        return (
+            "",
+            _status(
+                f"Record a sentence in {LANGUAGES[source]}, then press Stop to finish "
+                "the recording."
+            ),
+            False,
         )
     rate, samples = recording
     try:
         text = listener.transcribe(rate, samples, source)
+    except UnsureError as guess:
+        return (
+            guess.heard,
+            _status(
+                f"Not sure this was heard right: {guess.heard}. Check it in the Type "
+                "tab, correct it if needed, and press Translate."
+            ),
+            False,
+        )
     except (ValueError, RecognizerUnavailableError) as error:
-        return "", _status(f"Not heard. {error}")
-    return text, _status(f"Heard: {text}")
+        return "", _status(f"Not heard. {error}"), False
+    return text, _status(f"Heard: {text}"), True
 
 
 def translate_speech(
@@ -237,9 +260,9 @@ def translate_speech(
     compare: bool = False,
 ) -> tuple[str, str, str, str]:
     """Hear a recording, then translate what was heard: source, result, status, steps."""
-    text, heard = hear(listener, recording, name)
-    if not text:
-        return "", "", heard, ""
+    text, heard, sure = hear(listener, recording, name)
+    if not sure:
+        return text, "", heard, ""
     try:
         result, status, steps = translate_text(session, text, direction(name), compare=compare)
     except (ValueError, RuntimeError) as error:
@@ -510,6 +533,11 @@ def _status(message: str) -> str:
     return f'<p role="status">{html.escape(message)}</p>'
 
 
+def _plain(status: str) -> str:
+    """A status line as plain text, for a pop-up."""
+    return html.unescape(re.sub(r"<[^>]+>", "", status))
+
+
 def build_page(
     session: Translator,
     summary: str,
@@ -543,21 +571,31 @@ def build_page(
         mode: str,
         name: str,
         both: bool,
-    ) -> tuple[str, str, str, str]:
+    ) -> tuple[str, str, str, str, gr.Tabs, str]:
         if mode == SPEAK:
             return spoken(recording, name, both)
         try:
             result, status, steps = translate_text(session, text, direction(name), compare=both)
         except (ValueError, RuntimeError) as error:
-            return text, "", _status(f"Not translated. {error}"), ""
-        return text, result, _status(status), steps
+            return text, "", _status(f"Not translated. {error}"), "", gr.Tabs(), mode
+        return text, result, _status(status), steps, gr.Tabs(), mode
 
     def spoken(
         recording: tuple[int, Recording] | None, name: str, both: bool
-    ) -> tuple[str, str, str, str]:
+    ) -> tuple[str, str, str, str, gr.Tabs, str]:
         if listener is None:
-            return "", "", _status("Speech input is not available."), ""
-        return translate_speech(session, listener, recording, name, compare=both)
+            return "", "", _status("Speech input is not available."), "", gr.Tabs(), SPEAK
+        heard, result, status, steps = translate_speech(
+            session, listener, recording, name, compare=both
+        )
+        if result:
+            return heard, result, status, steps, gr.Tabs(), SPEAK
+        # Nothing translated: say why where it cannot be missed, and if words
+        # were heard, open them in the Type tab to be checked and corrected.
+        gr.Warning(_plain(status))
+        if heard:
+            return heard, "", status, "", gr.Tabs(selected=TYPE), TYPE
+        return heard, "", status, "", gr.Tabs(), SPEAK
 
     # Gradio keeps every recording and every spoken translation as a temporary
     # file. Delete each one five minutes after it is made, and all of them when
@@ -580,8 +618,8 @@ def build_page(
             elem_id="direction",
         )
         with gr.Row(elem_id="panes"):
-            with gr.Column(elem_id="input"), gr.Tabs(elem_id="input-mode"):
-                with gr.Tab("⌨️ Type", elem_id="type-tab") as type_tab:
+            with gr.Column(elem_id="input"), gr.Tabs(elem_id="input-mode") as input_mode:
+                with gr.Tab("⌨️ Type", id=TYPE, elem_id="type-tab") as type_tab:
                     source = gr.Textbox(
                         label=LANGUAGES[AMH_TO_GAZ.source],
                         placeholder="One sentence per line",
@@ -590,7 +628,7 @@ def build_page(
                         autofocus=True,
                     )
                 with gr.Tab(
-                    "🎤 Speak", elem_id="speak-tab", visible=listener is not None
+                    "🎤 Speak", id=SPEAK, elem_id="speak-tab", visible=listener is not None
                 ) as speak_tab:
                     microphone = gr.Audio(
                         sources=["microphone", "upload"],
@@ -600,8 +638,9 @@ def build_page(
                     )
                     gr.HTML(
                         '<p class="hint">Press record, say one or two sentences, then '
-                        "press <b>Stop</b> (not Pause). What was heard appears in the "
-                        "Type tab and is translated.</p>",
+                        "press <b>Stop</b> (not Pause). Leave a moment of silence before "
+                        "and after. What was heard appears in the Type tab and is "
+                        "translated; if it is unsure, it waits there for you to check.</p>",
                         elem_id="speak-hint",
                     )
             # A single tab over the output matches the Type and Speak tabs over the
@@ -658,22 +697,22 @@ def build_page(
             queue=False,
             show_progress="hidden",
         )
-        gr.on(
-            [microphone.stop_recording, microphone.upload],
-            spoken,
-            [microphone, way, compare],
-            [source, output, status, steps],
-            show_progress_on=output,
-        )
         # Translate uses whichever tab is open: the typed text or the recording.
         mode = gr.State(TYPE)
         type_tab.select(lambda: TYPE, None, mode, queue=False, show_progress="hidden")
         speak_tab.select(lambda: SPEAK, None, mode, queue=False, show_progress="hidden")
         gr.on(
+            [microphone.stop_recording, microphone.upload],
+            spoken,
+            [microphone, way, compare],
+            [source, output, status, steps, input_mode, mode],
+            show_progress_on=output,
+        )
+        gr.on(
             [button.click, source.submit],
             submit,
             [source, microphone, mode, way, compare],
-            [source, output, status, steps],
+            [source, output, status, steps, input_mode, mode],
             validator=validate,
             show_progress_on=output,
         )
