@@ -7,7 +7,7 @@ uv sync --extra eval --group dev
 ```
 
 Python 3.13 is pinned in `.python-version`. The choice is explained in
-[`docs/decisions/ADR-001-python-toolchain.md`](docs/decisions/ADR-001-python-toolchain.md);
+[`docs/decisions/ADR-001-python-toolchain.md`](decisions/ADR-001-python-toolchain.md);
 it is a compatibility decision, not a preference for the newest release.
 
 ## Before every commit
@@ -35,7 +35,7 @@ These are not style preferences. They are the standards the project is graded by
    preserved original, never an edit to the source corpus.
 5. **Protect the evaluation sets.** Any new corpus is deduplicated against
    FLORES-200 and the held-out test set before it may be used for training.
-   See [`docs/methodology/evaluation-protocol.md`](docs/methodology/evaluation-protocol.md).
+   See [`docs/methodology/evaluation-protocol.md`](methodology/evaluation-protocol.md).
 
 ## Repository hygiene
 
