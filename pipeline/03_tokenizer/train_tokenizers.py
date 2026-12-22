@@ -29,7 +29,7 @@ text is ever tracked.
 
 Usage::
 
-    uv run python scripts/train_tokenizers.py
+    uv run python pipeline/03_tokenizer/train_tokenizers.py
 """
 
 from __future__ import annotations

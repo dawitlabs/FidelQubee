@@ -55,7 +55,7 @@ uv run python pipeline/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Q
 |---|---|---|---|
 | [01_collect](pipeline/01_collect) | Download parallel corpora | [collect_data.py](pipeline/01_collect/acquire_corpora.py) | [acquire_corpora.py](pipeline/01_collect/acquire_corpora.py) |
 | [02_clean](pipeline/02_clean) | Normalize, filter, deduplicate and split sentence pairs | [prepare_data.py](pipeline/02_clean/build_corpus.py) | [build_corpus.py](pipeline/02_clean/build_corpus.py) |
-| [03_tokenizer](pipeline/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](pipeline/03_tokenizer/train_vocabulary.py) | [train_tokenizers.py](scripts/train_tokenizers.py) |
+| [03_tokenizer](pipeline/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](pipeline/03_tokenizer/train_tokenizers.py) | [train_tokenizers.py](pipeline/03_tokenizer/train_tokenizers.py) |
 | [04_train](pipeline/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](pipeline/04_train/fine_tune.py) | [train_adapter.py](scripts/train_adapter.py) |
 | [05_eval](pipeline/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](pipeline/05_eval/evaluate_baseline.py) | [run_baseline.py](scripts/run_baseline.py) |
 | [06_export](pipeline/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](pipeline/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |

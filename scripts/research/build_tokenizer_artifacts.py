@@ -28,7 +28,7 @@ STEPS: tuple[tuple[str, str], ...] = (
     ("round03-verification", "scripts/research/verify_round03.py"),
     ("pretrained-audit", "scripts/research/audit_pretrained_tokenizers.py"),
     ("algorithms", "scripts/research/demonstrate_algorithms.py"),
-    ("train-tokenizers", "scripts/train_tokenizers.py"),
+    ("train-tokenizers", "pipeline/03_tokenizer/train_tokenizers.py"),
     ("comparison", "scripts/research/evaluate_tokenizers.py"),
     ("normalization", "scripts/research/normalization_tokenization_study.py"),
     ("model-compatibility", "scripts/research/verify_model_compatibility.py"),
