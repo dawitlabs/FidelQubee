@@ -97,7 +97,8 @@ No package pivots through English at translation time.
 
 ## Quickstart
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.13.
+Requires [uv](https://docs.astral.sh/uv/) and **Python 3.13** (set by `requires-python` in
+`pyproject.toml`; `uv sync` downloads it if it is missing).
 
 ```bash
 uv sync --extra eval --group dev   # core + metrics + dev tooling, no PyTorch

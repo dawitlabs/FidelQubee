@@ -6,7 +6,7 @@
 uv sync --extra eval --group dev
 ```
 
-Python 3.13 is pinned in `.python-version`. The choice is explained in
+Python 3.13 is pinned by `requires-python` in `pyproject.toml`. The choice is explained in
 [`docs/decisions/ADR-001-python-toolchain.md`](decisions/ADR-001-python-toolchain.md);
 it is a compatibility decision, not a preference for the newest release.
 

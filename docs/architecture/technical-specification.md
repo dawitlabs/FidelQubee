@@ -4,7 +4,7 @@
 
 | Component | Version | Why |
 |---|---|---|
-| Python | **3.13** (`.python-version`) | Compatibility ceiling set by Gradio; see [`../decisions/ADR-001-python-toolchain.md`](../decisions/ADR-001-python-toolchain.md) |
+| Python | **3.13** (`requires-python` in `pyproject.toml`) | Compatibility ceiling set by Gradio; see [`../decisions/ADR-001-python-toolchain.md`](../decisions/ADR-001-python-toolchain.md) |
 | uv | 0.13.9 (measured) | Resolver, lockfile and Python installation |
 | Lockfile | `uv.lock`, committed | Reproducible resolution; CI runs `--frozen` and `uv lock --check` |
 | Build backend | hatchling | `src/` layout |

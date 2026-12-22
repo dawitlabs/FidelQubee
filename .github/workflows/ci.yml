@@ -35,7 +35,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Install the pinned Python
-        run: uv python install
+        run: uv python install 3.13
 
       - name: Sync dependencies (no PyTorch, no model downloads)
         # `tokenizer` and `scrape` are the two extras that carry no training
@@ -86,7 +86,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Install the pinned Python
-        run: uv python install
+        run: uv python install 3.13
 
       - name: Lockfile is up to date with pyproject.toml
         run: uv lock --check
