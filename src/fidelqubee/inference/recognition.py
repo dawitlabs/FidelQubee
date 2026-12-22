@@ -15,7 +15,8 @@ instruction.
 48 kHz, often in stereo, as 16-bit integers; the model wants 16 kHz mono floats.
 :func:`to_model_audio` converts, and refuses a recording that is too short, too
 long or silent, with a reason, rather than letting the model invent words for
-noise. Sound above 7.6 kHz is filtered out first, or it would fold back as noise.
+noise. Sound above 7.6 kHz is filtered out first, or it would fold back as noise,
+and the steady hiss of a laptop microphone, measured in the pauses, is taken off.
 
 **Only the language's own script, and only when sure.** The recognizer may write
 only Ethiopic for Amharic and only Qubee for Afaan Oromoo (:func:`allowed`), and a
@@ -64,6 +65,13 @@ SILENCE = 0.01
 """Peak amplitude, on a -1..1 scale, below which a recording is treated as silent."""
 CUTOFF_HZ = 7_600
 FILTER_TAPS = 301
+FRAME, HOP = 512, 128
+"""Noise removal works on 32 ms slices of 16 kHz audio, each 8 ms after the last."""
+NOISE_SHARE = 0.2
+NOISE_WEIGHT = 1.5
+KEEP_AT_LEAST = 0.05
+PAUSES_AT_MOST = 0.5
+"""Noise is removed only if the quietest fifth has at most half the energy of the loudest."""
 SURE = 0.5
 """Mean probability of the letters written, below which the recording is not trusted.
 
@@ -102,7 +110,41 @@ def to_model_audio(rate: int, samples: Recording) -> npt.NDArray[np.float32]:
         audio = np.interp(
             np.linspace(0, len(audio) - 1, length), np.arange(len(audio)), audio
         ).astype(np.float32)
-    return audio
+    return _quiet_noise(audio)
+
+
+def _quiet_noise(audio: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+    """Subtract the steady background hiss a laptop microphone adds.
+
+    The noise is measured in the quietest fifth of the recording, the pauses
+    around the words, and that much is taken off every moment of it (spectral
+    subtraction). On a built-in microphone the hiss can be louder than the
+    voice, and the recognizer then hears nothing it knows.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    if len(audio) < FRAME * 2:
+        return audio
+    window = np.hanning(FRAME).astype(np.float32)
+    starts = range(0, len(audio) - FRAME + 1, HOP)
+    spectra = np.stack([np.fft.rfft(audio[i : i + FRAME] * window) for i in starts])
+    size = np.abs(spectra)
+    loudness = (size**2).sum(axis=1)
+    quiet = np.quantile(loudness, NOISE_SHARE)
+    if quiet > PAUSES_AT_MOST * np.quantile(loudness, 1 - NOISE_SHARE):
+        return audio  # no pauses to measure the noise in: it may all be voice
+    noise = np.median(size[loudness <= quiet], axis=0)
+    kept = np.maximum(size - NOISE_WEIGHT * noise, KEEP_AT_LEAST * size)
+    cleaned = np.fft.irfft(spectra * (kept / np.maximum(size, 1e-12)), FRAME, axis=1)
+    out = np.zeros(len(audio), dtype=np.float64)
+    weight = np.zeros(len(audio), dtype=np.float64)
+    for frame, i in zip(cleaned, starts, strict=True):
+        out[i : i + FRAME] += frame * window
+        weight[i : i + FRAME] += window**2
+    covered = weight > np.finfo(np.float32).eps
+    result = audio.astype(np.float64)
+    result[covered] = out[covered] / weight[covered]
+    return result.astype(np.float32)
 
 
 def _low_pass(audio: npt.NDArray[np.float32], rate: int) -> npt.NDArray[np.float32]:

@@ -53,6 +53,18 @@ def test_sound_too_high_for_16_khz_is_removed_not_folded_back() -> None:
     assert float(np.abs(audio[100:-100]).max()) < 0.02
 
 
+def test_steady_hiss_is_taken_out_and_the_voice_kept() -> None:
+    # One second of hiss, with a tone (the "voice") in the middle half only.
+    noise = np.random.default_rng(0).normal(0, 0.05, SAMPLING_RATE).astype(np.float32)
+    voice = _tone(1.0, SAMPLING_RATE)
+    voice[: SAMPLING_RATE // 4] = 0
+    voice[-SAMPLING_RATE // 4 :] = 0
+    audio = to_model_audio(SAMPLING_RATE, noise + voice)
+    pause, middle = slice(1000, 3000), slice(6000, 10000)
+    assert np.std(audio[pause]) < 0.5 * np.std(noise[pause])
+    assert np.std(audio[middle]) > 0.8 * np.std(voice[middle])
+
+
 @pytest.mark.parametrize(
     ("piece", "amharic", "oromo"),
     [("ቁ", True, False), ("k", False, True), ("|", True, True), ("<pad>", True, True)],
@@ -64,9 +76,9 @@ def test_each_language_is_written_only_in_its_own_script(
     assert allowed(piece, GAZ) is oromo
 
 
-def test_a_16_khz_float_recording_passes_unchanged() -> None:
+def test_a_clean_16_khz_float_recording_passes_almost_unchanged() -> None:
     tone = _tone(1.0, SAMPLING_RATE)
-    assert np.array_equal(to_model_audio(SAMPLING_RATE, tone), tone)
+    assert np.allclose(to_model_audio(SAMPLING_RATE, tone), tone, atol=0.02)
 
 
 @pytest.mark.parametrize(
