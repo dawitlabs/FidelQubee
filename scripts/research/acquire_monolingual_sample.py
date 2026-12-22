@@ -177,7 +177,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "rights_status": (
                     "Unresolved per article. Recorded for a later per-article check; "
                     "see src/fidelqubee/governance/registry.py for the publisher's "
-                    "status and configs/rights-decisions.json for what is pending."
+                    "status and data/configs/rights-decisions.json for what is pending."
                 ),
                 "population_size": len(population),
                 "sample_requested": args.sample,

@@ -489,7 +489,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--interim", type=Path, default=Path("data/interim"))
     parser.add_argument("--corpus", type=Path, default=Path("data/processed/corpus.jsonl"))
     parser.add_argument("--benchmarks", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
-    parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
+    parser.add_argument(
+        "--decisions", type=Path, default=Path("data/configs/rights-decisions.json")
+    )
     parser.add_argument("--langid", type=Path, default=Path("artifacts/langid/langid-model.json"))
     parser.add_argument(
         "--xml", type=Path, default=Path("data/raw/opus_wikimedia_xml/am-om.xml.gz")

@@ -1016,7 +1016,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=Path("data/processed/corpus.jsonl"))
     parser.add_argument("--benchmarks", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
-    parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
+    parser.add_argument(
+        "--decisions", type=Path, default=Path("data/configs/rights-decisions.json")
+    )
     parser.add_argument("--artifacts", type=Path, default=Path("artifacts/round04"))
     parser.add_argument(
         "--out", type=Path, default=Path("artifacts/round05/round04-verification.json")

@@ -15,7 +15,7 @@ checkpoints as ``sorted(path.name for path in ...)``, which puts
 ``checkpoint-113`` before ``checkpoint-40``.
 Round 06's pilot wrote ``checkpoint-20`` and ``checkpoint-40``, both two digits,
 so the ordering was never exercised and the recorded list happened to be right.
-The committed ``configs/round06/nllb-lora-r8-pilot.json`` is the case that
+The committed ``data/configs/round06/nllb-lora-r8-pilot.json`` is the case that
 breaks it: one epoch at 113 optimizer steps saving every 40 writes 40, 80 and
 113, and the list a reader takes the final checkpoint from reads
 ``['checkpoint-113', 'checkpoint-40', 'checkpoint-80']``. The run is fine and
@@ -23,7 +23,7 @@ the record is wrong, which is the same shape as this round's 39-versus-40
 finding.
 
 **The committed configurations were never loaded by a test.** Three files under
-``configs/round06/`` carry a recorded ``content_hash``, and
+``data/configs/round06/`` carry a recorded ``content_hash``, and
 :meth:`ExperimentConfig.read` refuses a file whose hash does not match the
 fields beside it. Nothing checked that the committed files pass their own gate.
 
@@ -51,7 +51,7 @@ from fidelqubee.training.config import ConfigError, ExperimentConfig, optimizer_
 from fidelqubee.training.errors import TrainingError
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_DIR = ROOT / "configs" / "round06"
+CONFIG_DIR = ROOT / "data" / "configs" / "round06"
 
 TRAIN_EXAMPLES = 1_820
 """Directional training examples in the Round 06 manifest, from the round report."""

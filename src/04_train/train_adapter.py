@@ -20,7 +20,7 @@ configuration is a new run id.
 Usage::
 
     nice -n 19 uv run python src/04_train/train_adapter.py \
-        --config configs/round06/nllb-lora-r8-pilot.json
+        --config data/configs/round06/nllb-lora-r8-pilot.json
     nice -n 19 uv run python src/04_train/train_adapter.py --config <...> --resume
 """
 
@@ -199,7 +199,7 @@ def main(  # noqa: PLR0915 - the run is one ordered procedure: each
 
     reserved = training_manifest.load_reserved_sentences(Path("data/benchmarks/flores200.jsonl"))
     decisions = licensing.parse_decisions(
-        json.loads(Path("configs/rights-decisions.json").read_text(encoding="utf-8"))
+        json.loads(Path("data/configs/rights-decisions.json").read_text(encoding="utf-8"))
     )
     manifest = training_manifest.build(
         list(records.values()),

@@ -14,7 +14,7 @@ whose record names one. Nothing raises and the loss curve looks ordinary.
 checkpoint" read off a lexicographic sort is wrong as soon as the step count
 crosses a digit boundary. Round 06's pilot wrote ``checkpoint-20`` and
 ``checkpoint-40``, both two digits, so the ordering was never exercised; the
-committed ``configs/round06/nllb-lora-r8-pilot.json`` writes 40, 80 and 113 and
+committed ``data/configs/round06/nllb-lora-r8-pilot.json`` writes 40, 80 and 113 and
 is the case that shows it.
 
 Nothing here imports the training stack, which is the point.

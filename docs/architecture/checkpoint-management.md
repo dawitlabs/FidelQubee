@@ -79,7 +79,7 @@ rule is `fidelqubee.training.checkpoints.latest_checkpoint`, with
 `src/fidelqubee/` rather than in the script so a test can reach it without the
 training stack installed. Round 06's pilot wrote `checkpoint-20` and
 `checkpoint-40`, both two digits, so the ordering it recorded was right by
-accident; `configs/round06/nllb-lora-r8-pilot.json` writes 40, 80 and 113 and is
+accident; `data/configs/round06/nllb-lora-r8-pilot.json` writes 40, 80 and 113 and is
 the case that is not. A resume with no checkpoint at all is refused rather than
 starting from scratch under a run reported as resumed.
 

@@ -35,8 +35,7 @@ FidelQubee/
 │   ├── 07_app/        fq.py (terminal) and translate_web.py (browser)
 │   └── fidelqubee/    the shared Python package the scripts call
 ├── tests/             automated checks
-├── configs/           source rights, discovery targets, training configs
-├── data/              raw, clean and benchmark data, and corpus counts
+├── data/              raw, clean and benchmark data, corpus counts, and configs/
 ├── models/            NLLB-200 checkpoint notes, LoRA adapters, custom tokenizers
 ├── results/           BLEU, chrF++ and tokenizer comparisons
 ├── artifacts/         everything the pipeline generates (not in Git)

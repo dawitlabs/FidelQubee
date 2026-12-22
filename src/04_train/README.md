@@ -17,7 +17,7 @@ python src/04_train/train_adapter.py --help
 python src/07_app/fq.py train -- --help
 ```
 
-**Reads** `configs/round06/` and the authorized dataset. **Writes** `experiments/<run>/`
+**Reads** `data/configs/round06/` and the authorized dataset. **Writes** `experiments/<run>/`
 (checkpoints, logs, the adapter) and `artifacts/round06/`.
 The shared code is in [`src/fidelqubee/training`](../../src/fidelqubee/training), and the
 gate that refuses unauthorized data is

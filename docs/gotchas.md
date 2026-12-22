@@ -97,7 +97,7 @@ sort the same either way. A name sort and a step sort disagree only once the
 digit count changes.
 
 **Proof:** `uv run python -m pytest tests/test_r06_tomas.py -k "checkpoint or step or latest"`.
-`configs/round06/nllb-lora-r8-pilot.json` is the case that breaks it: one epoch
+`data/configs/round06/nllb-lora-r8-pilot.json` is the case that breaks it: one epoch
 at batch 4 and accumulation 4 is 113 optimizer steps, saving every 40, so the
 run writes 40, 80 and 113 and a name sort files the last one in the middle. The
 committed pilot-b configuration is the control that agrees under both orders: 40

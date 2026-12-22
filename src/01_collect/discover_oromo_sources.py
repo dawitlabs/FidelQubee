@@ -58,7 +58,7 @@ def load_targets(path: Path) -> list[SiteTarget]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--targets", type=Path, default=Path("configs/discovery-targets.json"))
+    parser.add_argument("--targets", type=Path, default=Path("data/configs/discovery-targets.json"))
     parser.add_argument("--max-requests-per-site", type=int, default=70)
     parser.add_argument("--min-interval", type=float, default=DEFAULT_MIN_INTERVAL_SECONDS)
     parser.add_argument("--only", nargs="*", metavar="NAME")

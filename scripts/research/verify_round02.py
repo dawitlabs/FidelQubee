@@ -35,7 +35,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--excluded", type=Path, default=Path("data/processed/excluded.jsonl"))
     parser.add_argument("--benchmark", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
     parser.add_argument("--manifest", type=Path, default=Path("data/raw/acquisition-manifest.json"))
-    parser.add_argument("--claims", type=Path, default=Path("configs/round02-reported-claims.json"))
+    parser.add_argument(
+        "--claims", type=Path, default=Path("data/configs/round02-reported-claims.json")
+    )
     parser.add_argument(
         "--out", type=Path, default=Path("artifacts/round03/round02-verification.json")
     )

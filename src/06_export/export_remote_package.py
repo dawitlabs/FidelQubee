@@ -19,7 +19,7 @@ unknown or refused.
 Usage::
 
     uv run python src/06_export/export_remote_package.py \\
-        --config configs/round06/nllb-lora-r8.json
+        --config data/configs/round06/nllb-lora-r8.json
 """
 
 from __future__ import annotations
@@ -132,7 +132,9 @@ comparison subset with the registered generation settings.
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/round06/nllb-lora-r8.json"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("data/configs/round06/nllb-lora-r8.json")
+    )
     parser.add_argument(
         "--dataset", type=Path, default=Path("artifacts/round06/training-dataset.json")
     )

@@ -63,7 +63,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--dataset", type=Path, default=Path("artifacts/round06/training-dataset.json")
     )
-    parser.add_argument("--config", type=Path, default=Path("configs/round06/nllb-lora-r8.json"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("data/configs/round06/nllb-lora-r8.json")
+    )
     parser.add_argument(
         "--out", type=Path, default=Path("artifacts/round06/experiment-registration.json")
     )

@@ -66,7 +66,7 @@ the quality report. Requires the raw corpora, of which only TICO-19 and OPUS Wik
 ## Training
 
 ```
-python -m fidelqubee.training.run --config configs/round06-pilot.json
+python -m fidelqubee.training.run --config data/configs/round06-pilot.json
 ```
 
 Asserts authorization against the training manifest before writing anything, verifies the

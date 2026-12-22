@@ -47,8 +47,8 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "src" / "06_export" / "export_remote_package.py"
-PILOT_CONFIG = ROOT / "configs" / "round06" / "nllb-lora-r8-pilot-b.json"
-REGISTERED_CONFIG = ROOT / "configs" / "round06" / "nllb-lora-r8.json"
+PILOT_CONFIG = ROOT / "data" / "configs" / "round06" / "nllb-lora-r8-pilot-b.json"
+REGISTERED_CONFIG = ROOT / "data" / "configs" / "round06" / "nllb-lora-r8.json"
 
 TRAIN_EXAMPLES = 1_820
 """Directional training examples in the Round 06 manifest, from the round report."""

@@ -13,7 +13,7 @@ remote GPU (Kaggle or Colab), after checking that the data is allowed to go ther
 python src/06_export/export_remote_package.py --help
 ```
 
-**Reads** the authorized training dataset and `configs/round06/`. **Writes**
+**Reads** the authorized training dataset and `data/configs/round06/`. **Writes**
 `artifacts/round06/remote-package/`. The rights check is
 [`src/fidelqubee/governance/transfer.py`](../../src/fidelqubee/governance/transfer.py):
 it refuses to export data whose licence does not allow it.

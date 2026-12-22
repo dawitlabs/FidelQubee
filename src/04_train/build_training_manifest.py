@@ -37,7 +37,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     # Every gate in build() runs over them identically.
     parser.add_argument("--extra", type=Path, action="append", default=[])
     parser.add_argument("--benchmarks", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
-    parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
+    parser.add_argument(
+        "--decisions", type=Path, default=Path("data/configs/rights-decisions.json")
+    )
     parser.add_argument(
         "--out", type=Path, default=Path("artifacts/round04/training-manifest.json")
     )

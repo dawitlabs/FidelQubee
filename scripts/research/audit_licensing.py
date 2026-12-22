@@ -30,7 +30,9 @@ from fidelqubee.governance.registry import MODEL_RIGHTS, REGISTRY
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=Path("data/processed/corpus.jsonl"))
-    parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
+    parser.add_argument(
+        "--decisions", type=Path, default=Path("data/configs/rights-decisions.json")
+    )
     parser.add_argument(
         "--out", type=Path, default=Path("artifacts/round03/licensing-inventory.json")
     )

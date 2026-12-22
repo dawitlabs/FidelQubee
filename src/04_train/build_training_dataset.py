@@ -61,7 +61,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=[Path("data/processed/wikimedia-accepted.jsonl")],
     )
     parser.add_argument("--benchmarks", type=Path, default=Path("data/benchmarks/flores200.jsonl"))
-    parser.add_argument("--decisions", type=Path, default=Path("configs/rights-decisions.json"))
+    parser.add_argument(
+        "--decisions", type=Path, default=Path("data/configs/rights-decisions.json")
+    )
     parser.add_argument("--config", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=Path("artifacts/round06/training-dataset.json"))
     parser.add_argument(
