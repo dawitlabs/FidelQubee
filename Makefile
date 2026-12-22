@@ -97,6 +97,6 @@ logs: ## TensorBoard loss curves of the pilot run, http://localhost:6006 (PORT=.
 
 download-model: ## Download the pinned NLLB-200 checkpoint (about 2.5 GB, once)
 	$(UV) run --no-sync hf download facebook/nllb-200-distilled-600M \
-		--revision $(MODEL_REVISION) \
-		--include config.json generation_config.json tokenizer.json tokenizer_config.json \
-		special_tokens_map.json sentencepiece.bpe.model pytorch_model.bin
+		config.json generation_config.json tokenizer.json tokenizer_config.json \
+		special_tokens_map.json sentencepiece.bpe.model pytorch_model.bin \
+		--revision $(MODEL_REVISION)
