@@ -5,7 +5,9 @@
     translate_web.py                            the published checkpoint
 
 The page is served to 127.0.0.1 and nowhere else. Nothing typed into it is
-stored, and Gradio's telemetry, run history and share links are switched off.
+stored; a recording and the spoken translation are kept as temporary files for
+five minutes at most. Gradio's telemetry, run history and share links are
+switched off.
 """
 
 from __future__ import annotations
@@ -41,6 +43,8 @@ if TYPE_CHECKING:
     from fidelqubee.inference.recognition import Recording
 
 HOST = "127.0.0.1"
+KEEP_AUDIO = (300, 300)
+"""Check every 300 seconds, and delete recordings and spoken audio older than 300 seconds."""
 LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
 EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ_TO_AMH.name))
 WORD_START = "\u2581"
@@ -539,7 +543,12 @@ def build_page(
             return "", "", _status("Speech input is not available."), ""
         return translate_speech(session, listener, recording, name, compare=both)
 
-    page: gr.Blocks = gr.Blocks(title="FidelQubee translator", analytics_enabled=False)
+    # Gradio keeps every recording and every spoken translation as a temporary
+    # file. Delete each one five minutes after it is made, and all of them when
+    # the page restarts, so no recording outlives its use.
+    page: gr.Blocks = gr.Blocks(
+        title="FidelQubee translator", analytics_enabled=False, delete_cache=KEEP_AUDIO
+    )
     with page:
         gr.HTML(
             f"<h1>Amharic and Afaan Oromoo translator</h1><p>{html.escape(summary)}</p>",

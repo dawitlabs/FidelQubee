@@ -155,7 +155,9 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     assert launched["server_name"] == "127.0.0.1"
     assert launched["share"] is False
     assert launched["run_history"] is False
-    assert web.build_page(FakeSession(), "Model: fake").analytics_enabled is False
+    page = web.build_page(FakeSession(), "Model: fake")
+    assert page.analytics_enabled is False
+    assert page.delete_cache == (300, 300)
     gc.collect()
 
 

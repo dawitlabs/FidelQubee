@@ -11,6 +11,7 @@
 | M2M-100 418M | MIT | Permissive |
 | mT5 | Apache-2.0 | Permissive |
 | MMS-TTS voices `facebook/mms-tts-amh`, `facebook/mms-tts-orm` | **CC-BY-NC-4.0** | Non-commercial, like NLLB. Used only to read a translation aloud in the local web page; nothing is trained on them |
+| MMS-1B-all speech recognizer `facebook/mms-1b-all`, adapters `amh` and `orm` | **CC-BY-NC-4.0** | Non-commercial, like NLLB. Used only to turn speech into text in the local web page; a recording is deleted five minutes after it is made |
 | `uroman` romanizer (software) | MIT-style, with an attribution condition | Free to use. Any publication of a project that uses it must acknowledge it, in the words below |
 
 **uroman acknowledgement.** The web page's Amharic voice was trained on romanized

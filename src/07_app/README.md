@@ -46,6 +46,25 @@ Spelling matters at steps 2 and 3: `waa'ee` and `wayee` become different tokens,
 normalization deliberately leaves vowel length and doubling alone, so an informal
 spelling can change the translation.
 
+## Speaking instead of typing
+
+The input pane has two tabs: **⌨️ Type** and **🎤 Speak**. On Speak, record one or two
+sentences with the microphone (or upload a recording) and stop: the page shows what it
+heard, puts it in the Type box and translates it. Download the recognizer once
+(about 3.9 GB):
+
+```bash
+make download-speech
+```
+
+It is Meta's MMS-1B-all with an `amh` adapter, which writes Ethiopic script, and an
+`orm` adapter, which writes Qubee in lower case without punctuation. Recordings shorter
+than 0.4 seconds, longer than 30 seconds, or silent are refused with a reason. Gradio
+keeps each recording as a temporary file; the page deletes it five minutes later, and
+all of them when it restarts. Read what was heard before trusting the translation:
+measured on six sentences spoken by the MMS voices, the three Oromo ones came back
+almost exactly, while the two longer Amharic ones lost or merged words.
+
 ## Listening to a translation
 
 The **🔊 Listen to the translation** button reads the output aloud with Meta's MMS
