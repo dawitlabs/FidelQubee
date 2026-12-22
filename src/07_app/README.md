@@ -59,9 +59,22 @@ make download-speech
 
 It is Meta's MMS-1B-all with an `amh` adapter, which writes Ethiopic script, and an
 `orm` adapter, which writes Qubee in lower case without punctuation. Recordings shorter
-than 0.4 seconds, longer than 30 seconds, or silent are refused with a reason. Gradio
-keeps each recording as a temporary file; the page deletes it five minutes later, and
-all of them when it restarts. Read what was heard before trusting the translation:
+than 0.4 seconds, longer than 30 seconds, or silent are refused with a reason.
+
+Before the recognizer listens, the recording is cleaned for a laptop microphone: sound
+above 7.6 kHz is filtered out before it is thinned to 16 kHz, the steady hiss is
+measured in the pauses and subtracted, and the silence around the words is cut to a
+quarter second. The recognizer may write only the language's own script. It also scores
+how sure it is, from 0 to 1:
+
+| Score | What the page does |
+|---|---|
+| 0.5 or more | Translates what was heard. Clear sentences score about 0.9. |
+| 0.3 to 0.5 | Puts the words in the **Type** tab and opens it, to be checked and corrected before pressing Translate. One short word on a laptop microphone often lands here, nearly right. |
+| below 0.3 | Shows "not clear" in a pop-up and translates nothing. |
+
+Gradio keeps each recording as a temporary file; the page deletes it five minutes
+later, and all of them when it restarts. Read what was heard before trusting the translation:
 measured on six sentences spoken by the MMS voices, the three Oromo ones came back
 almost exactly, while the two longer Amharic ones lost or merged words.
 
