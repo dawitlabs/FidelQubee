@@ -43,6 +43,15 @@ FidelQubee/
 └── docs/              the final reports, round reports, methodology and research
 ```
 
+The files beside these folders are the ones tools only look for at the top level:
+
+| File | Used by |
+|---|---|
+| `pyproject.toml` | Python: the project, its dependencies (Python 3.13) and the lint, type and test settings |
+| `uv.lock` | uv: the exact version of every dependency |
+| `Makefile` | The short commands: `make web`, `make chat`, `make check` |
+| `.gitignore` | Git: what stays out of the repository |
+
 The finished reports are PDFs in [docs/reports](docs/reports). Raw datasets, model
 weights and generated artifacts stay out of Git. Without uv, install with pip into a Python 3.13 environment:
 `python -m pip install -e ".[eval,tokenizer]"`. See Quickstart for development and
