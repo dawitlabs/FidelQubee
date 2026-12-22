@@ -91,7 +91,7 @@ the rest of the report expands; it is deliberately placed before the table of co
 | Full-scale training at 100K pairs and above | **Not started** | requires GPU, Chapter 13 |
 | Back-translation and synthetic data | **Specified, not executed** | Chapter 8 |
 | Web application | **Specified, not built** | Chapter 18; `app/` is empty |
-| Command-line application and inference library | **Complete** | `pipeline/07_app/fq.py`, `src/fidelqubee/inference/` |
+| Command-line application and inference library | **Complete** | `src/07_app/fq.py`, `src/fidelqubee/inference/` |
 | Native-speaker validation | **Not started** | 0 of 2 reviewers recruited |
 
 !! A note on the negative result :: The pilot adaptation did not improve translation quality,

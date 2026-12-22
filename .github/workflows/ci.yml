@@ -46,10 +46,10 @@ jobs:
         run: uv sync --extra eval --extra tokenizer --extra scrape --group dev --frozen
 
       - name: Lint
-        run: uv run ruff check src tests scripts pipeline
+        run: uv run ruff check src tests scripts
 
       - name: Formatting
-        run: uv run ruff format --check src tests scripts pipeline
+        run: uv run ruff format --check src tests scripts
 
       - name: Type check
         # Three strict checks cannot be evaluated where the training stack is
@@ -127,7 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for var in $(grep -rhoE 'os\.(environ\.get|getenv)\("[A-Z_]+"' src scripts pipeline \
+          for var in $(grep -rhoE 'os\.(environ\.get|getenv)\("[A-Z_]+"' src scripts \
                         | grep -oE '"[A-Z_]+"' | tr -d '"' | sort -u); do
             if ! grep -q "^${var}=" .env.example; then
               echo "::error::${var} is read by the code but absent from .env.example"

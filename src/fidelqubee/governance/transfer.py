@@ -5,7 +5,7 @@ training question, so the right that decides it is
 :attr:`~fidelqubee.governance.licensing.UsageRight.DATASET_REDISTRIBUTION` and
 not ``MODEL_TRAINING``. The reasoning, and what a *private* notebook session
 does and does not discharge, is in ``docs/methodology/ethics-and-licensing.md``
-and in the header of ``pipeline/06_export/export_remote_package.py``.
+and in the header of ``src/06_export/export_remote_package.py``.
 
 **Why the rule lives here and not in that script.** Round 06 reported the gate
 as held -- "checked before export" -- on the strength of a branch no test had

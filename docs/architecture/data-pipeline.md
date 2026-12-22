@@ -2,7 +2,7 @@
 
 ## 1. Stages, as built
 
-The order below is the order `pipeline/02_clean/build_corpus.py` actually executes, which
+The order below is the order `src/02_clean/build_corpus.py` actually executes, which
 differs from the Round 01 plan in two ways that matter: **normalization runs
 before language identification and filtering** (so every later stage compares
 normalized text), and **a leakage-resolution stage runs after splitting**,

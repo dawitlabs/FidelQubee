@@ -214,7 +214,7 @@ See [`ethics-and-licensing.md`](ethics-and-licensing.md).
 # Round 03 instrument
 
 ```bash
-uv run python pipeline/02_clean/build_annotation_worksheets.py --random 120 --difficult 60
+uv run python src/02_clean/build_annotation_worksheets.py --random 120 --difficult 60
 # artifacts/round03/annotation/{worksheet-random.tsv,worksheet-difficult.tsv,
 #                              reviewer-instructions.md,programme.json}
 ```
@@ -352,7 +352,7 @@ so it travels with the corpus rather than living only in prose.
 ## Round 06 addendum: the pretrained-versus-adapted worksheet
 
 Round 06 adds a second worksheet kind, for comparing two systems rather than
-judging one. `pipeline/05_eval/compare_models.py` writes it beside the comparison
+judging one. `src/05_eval/compare_models.py` writes it beside the comparison
 payload.
 
 Each row carries the source sentence and **two** candidates, labelled only `A`

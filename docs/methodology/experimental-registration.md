@@ -2,7 +2,7 @@
 
 Round 06 registers its experiment before it runs it. The registration is a file,
 `artifacts/round06/experiment-registration.json`, written by
-`pipeline/04_train/register_experiment.py`, and the commit that adds it precedes the commit
+`src/04_train/register_experiment.py`, and the commit that adds it precedes the commit
 that adds any adapted-model score.
 
 ## Why a registration, not a protocol section

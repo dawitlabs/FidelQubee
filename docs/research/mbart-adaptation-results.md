@@ -120,7 +120,7 @@ The gate list, carried in the assessment artifact:
 ## Round 07 plan
 
 1. Add an `mbart50` path to the remote package: the same
-   `pipeline/06_export/remote_train.py` with an `--architecture` flag selecting the
+   `src/06_export/remote_train.py` with an `--architecture` flag selecting the
    vocabulary-extension route, which is already implemented and tested in
    `src/fidelqubee/models/parameter_efficient.py`.
 2. On the GPU host, download the PyTorch path only with `allow_patterns`, verify

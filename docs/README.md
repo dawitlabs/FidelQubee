@@ -19,5 +19,5 @@ material they were written from.
 
 The round reports, journal and release manifest are records of what was run at the time,
 so they quote script paths from before the scripts moved into
-[`pipeline/`](../pipeline). [`scripts/README.md`](../scripts/README.md#paths-quoted-in-older-reports)
+[`src/`](../src). [`scripts/README.md`](../scripts/README.md#paths-quoted-in-older-reports)
 maps each old path to its new place.

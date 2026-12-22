@@ -39,7 +39,7 @@ in the wild, and it has to be representable before it arrives.
 
 Content hash
 `efe240943a1744112a3c104f4e2cd9c2cd7cf100907876b5e9367e018b1a6b93`.
-`pipeline/04_train/build_training_manifest.py` exits 1, by design, because the authorized
+`src/04_train/build_training_manifest.py` exits 1, by design, because the authorized
 data is insufficient.
 
 ### Why not 14,236 − 11,251

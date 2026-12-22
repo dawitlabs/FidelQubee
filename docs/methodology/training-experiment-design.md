@@ -137,7 +137,7 @@ instances, effective batch 16, 20 epochs maximum, LoRA rank 16.
 (amh→gaz) and 15.5 s/sentence (gaz→amh) at beam 4 on this 4-core machine; see
 [baseline-results.md](../research/baseline-results.md). Training is
 multiples of that per step. Round 06 requires a remote GPU, and
-`pipeline/06_export/remote_benchmark.py` is the prepared, verified-offline path for the
+`src/06_export/remote_benchmark.py` is the prepared, verified-offline path for the
 evaluation half of it.
 
 **No GPU access is claimed.** Free-tier Colab and Kaggle availability has not
@@ -263,7 +263,7 @@ If the as-is improvement is +4.0 chrF++ and the unified improvement is +3.4, the
 0.6 points were spelling and 3.4 points were translation, and the abstract says
 3.4.
 
-`pipeline/05_eval/run_baseline.py` already computes the unified score as
+`src/05_eval/run_baseline.py` already computes the unified score as
 `orthographic_sensitivity` for any prediction set, so the Round 06 comparison
 needs no new machinery -- only the discipline to report both numbers.
 

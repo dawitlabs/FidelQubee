@@ -22,7 +22,7 @@ effective batch of 8, the logged loss was 3.7421 at accumulation 1, 7.6645 at 2,
 16.0362 at 4 and 31.5891 at 8.
 
 **Fix:** `fidelqubee.training.loop.scale_loss_for_accumulation`, which sets the
-`loss_is_scaled_for_ga` override. `pipeline/06_export/remote_train.py` is standalone and
+`loss_is_scaled_for_ga` override. `src/06_export/remote_train.py` is standalone and
 carries its own copy; a test asserts that copy is present.
 
 ## Transformers 5.26 removed Seq2SeqTrainingArguments fields
@@ -35,7 +35,7 @@ raises under this project's `filterwarnings = ["error"]`. `group_by_length`
 became `train_sampling_strategy="group_by_length"`.
 
 `mypy` catches these before a GPU session does, which is how the same three were
-found in `pipeline/06_export/remote_train.py` after being fixed in the training package.
+found in `src/06_export/remote_train.py` after being fixed in the training package.
 
 ## Two modules of the same name make mypy check nothing
 
@@ -45,7 +45,7 @@ makes mypy exit 1 with "Source file found twice under different module names"
 and check **no** files. `make check` goes red for a reason that has nothing to
 do with types.
 
-Two consequences in the code: `pipeline/06_export/export_remote_package.py` writes its copy
+Two consequences in the code: `src/06_export/export_remote_package.py` writes its copy
 as `fidelqubee_remote_train.py`, and anything a test needs lives in
 `src/fidelqubee/`, not in a script.
 
@@ -69,7 +69,7 @@ updates per epoch at 0.35 epochs is 39.55. The registered configuration, at a
 whole 3.0 epochs, is 342 either way and is the control.
 
 **Fix:** `math.ceil` in `optimizer_steps`, and in the copy
-`pipeline/06_export/remote_train.py` carries. The general form: a number that was computed
+`src/06_export/remote_train.py` carries. The general form: a number that was computed
 and never measured still reaches a report, and it reaches it with the authority
 of the ones that were measured. The run's artifacts were saying 40 in three
 places the whole time.
@@ -79,8 +79,8 @@ places the whole time.
 `checkpoint-<global step>` is a name, and `sorted()` over names compares them as
 text. Three places recorded a run's checkpoints with
 `sorted(p.name for p in (out / "checkpoints").glob("checkpoint-*"))`:
-`pipeline/04_train/train_adapter.py`, `pipeline/04_train/train_smoke.py` and
-`pipeline/06_export/remote_train.py`.
+`src/04_train/train_adapter.py`, `src/04_train/train_smoke.py` and
+`src/06_export/remote_train.py`.
 
 ```python
 >>> sorted(["checkpoint-40", "checkpoint-80", "checkpoint-113"])
@@ -112,8 +112,8 @@ raising a bare `ValueError`, and the parse tests `isascii()` alongside
 the very error the guard exists to replace. Elsewhere this project needs
 non-ASCII text; a global step does not.
 
-`pipeline/04_train/train_adapter.py` and `pipeline/04_train/train_smoke.py` call `checkpoint_names`.
-`pipeline/06_export/remote_train.py` carried the same copy, the way it carries the step-count
+`src/04_train/train_adapter.py` and `src/04_train/train_smoke.py` call `checkpoint_names`.
+`src/06_export/remote_train.py` carried the same copy, the way it carries the step-count
 copy in the section above, and was fixed after them.
 
 The general form is the one in the section above, arriving by a different route:
@@ -124,7 +124,7 @@ whichever name is printed last.
 
 ## A gate whose refusal lives in a script is a gate no test can enter
 
-`pipeline/06_export/export_remote_package.py` refuses to export a dataset without a
+`src/06_export/export_remote_package.py` refuses to export a dataset without a
 redistribution right, and Round 06 reported that check as held. Nothing had ever
 run it. The branch was in a script, and the script imports
 `fidelqubee.inference.session`, so importing it needs torch; the only test over

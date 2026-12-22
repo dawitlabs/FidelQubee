@@ -1,6 +1,6 @@
 # Data quality: rules, thresholds, and what they actually caught
 
-Every number here was produced by `uv run python pipeline/02_clean/build_corpus.py` and is
+Every number here was produced by `uv run python src/02_clean/build_corpus.py` and is
 stored in `artifacts/corpus/corpus-report.json`. Where a threshold was chosen,
 the measurement that chose it is given. Where a rule's precision is unknown, it
 says so.
@@ -191,8 +191,8 @@ input. Raw text is retained as the only route back. See
 ## Reproducing
 
 ```bash
-uv run python pipeline/01_collect/acquire_corpora.py
+uv run python src/01_collect/acquire_corpora.py
 uv run python scripts/research/evaluate_langid.py
-uv run python pipeline/02_clean/build_corpus.py
+uv run python src/02_clean/build_corpus.py
 uv run python scripts/research/corpus_charts.py
 ```
