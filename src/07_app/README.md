@@ -23,6 +23,28 @@ python src/07_app/fq.py chat --beams 2
 python src/07_app/fq.py amharic "ሰላም ለሁላችሁ"
 ```
 
+The browser page needs Gradio (`pip install "gradio>=6.33.0"`, or the `app` extra):
+
+```bash
+python src/07_app/translate_web.py            # then open http://127.0.0.1:7860
+```
+
+## What the page shows
+
+Under each translation, **How it was translated** walks through the four steps one line
+went through, with the values the model actually used:
+
+| Step | What you see |
+|---|---|
+| 1 Input | The text as typed |
+| 2 Normalize | The text the model was given, which rules changed it and how often, and what is never changed (vowel length and doubled letters in Afaan Oromoo; homophone letters in Amharic) |
+| 3 Tokenize | Every token with its id: the source language code, the subwords (▁ marks a word start) and the end token |
+| 4 Translate | The generated tokens, starting from `</s>` and the forced target language code, the search used and the time |
+
+Spelling matters at steps 2 and 3: `waa'ee` and `wayee` become different tokens, and
+normalization deliberately leaves vowel length and doubling alone, so an informal
+spelling can change the translation.
+
 The model must be downloaded first: `make download-model` (about 2.5 GB, once).
 Each command loads it in about 9 seconds and needs about 5 GB of RAM.
 The shared code is in [`src/fidelqubee/inference`](../../src/fidelqubee/inference).
