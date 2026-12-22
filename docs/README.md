@@ -13,6 +13,7 @@ material they were written from.
 | [research/](research) | What was found: dataset registry, baseline and adaptation results, decoding and dialect studies |
 | [decisions/](decisions) | Architecture decision records, ADR-001 to ADR-008: what was chosen, and why |
 | [charts/](charts) | The figures the round reports use, one folder per round |
+| [environment-variables.md](environment-variables.md) | The optional environment variables, and a `.env` template |
 | [moved-paths.md](moved-paths.md) | Where each script quoted in an older report lives now |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to work on the project: environment, checks, research integrity rules, commit format |
 | [gotchas.md](gotchas.md) | Traps found by running into them, and how to avoid them |

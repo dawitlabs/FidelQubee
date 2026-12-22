@@ -116,21 +116,20 @@ jobs:
         run: |
           set -euo pipefail
           violations=$(git ls-files \
-            | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|hf_token' \
-            | grep -vE '(^|/)\.env\.example$' || true)
+            | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|hf_token' || true)
           if [ -n "$violations" ]; then
             echo "Tracked secret-bearing files found:"; echo "$violations"; exit 1
           fi
           echo "No tracked secrets."
 
-      - name: .env.example documents every variable the code reads
+      - name: docs/environment-variables.md documents every variable the code reads
         run: |
           set -euo pipefail
           missing=0
           for var in $(grep -rhoE 'os\.(environ\.get|getenv)\("[A-Z_]+"' src \
                         | grep -oE '"[A-Z_]+"' | tr -d '"' | sort -u); do
-            if ! grep -q "^${var}=" .env.example; then
-              echo "::error::${var} is read by the code but absent from .env.example"
+            if ! grep -q "^${var}=" docs/environment-variables.md; then
+              echo "::error::${var} is read by the code but absent from docs/environment-variables.md"
               missing=1
             fi
           done
