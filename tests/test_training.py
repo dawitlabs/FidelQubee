@@ -705,11 +705,11 @@ def test_resuming_under_an_edited_configuration_is_refused(tmp_path: Path) -> No
 
 
 def test_the_remote_trainer_carries_the_accumulation_fix_too() -> None:
-    # scripts/remote_train.py is standalone on purpose: it runs in a Kaggle or
+    # pipeline/06_export/remote_train.py is standalone on purpose: it runs in a Kaggle or
     # Colab session with no repository, so it cannot import the fix and holds
     # its own copy of the line. A duplicated line needs a gate, or the next
     # person updates one of them and the remote run diverges on GPU time.
-    source = Path("scripts/remote_train.py").read_text(encoding="utf-8")
+    source = Path("pipeline/06_export/remote_train.py").read_text(encoding="utf-8")
     assert "trainer.loss_is_scaled_for_ga = False" in source
 
 

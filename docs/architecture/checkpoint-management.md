@@ -130,7 +130,7 @@ approval and a licence review. Nothing in this round publishes it.
 
 ## Remote runs
 
-`scripts/remote_train.py` writes the same layout under its own output directory
+`pipeline/06_export/remote_train.py` writes the same layout under its own output directory
 and the same card, so an adapter trained on a Kaggle GPU is attachable and
 auditable through exactly the path a local one is. It resumes from its own
 checkpoints the same way.

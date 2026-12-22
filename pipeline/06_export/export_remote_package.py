@@ -18,7 +18,8 @@ unknown or refused.
 
 Usage::
 
-    uv run python scripts/export_remote_package.py --config configs/round06/nllb-lora-r8.json
+    uv run python pipeline/06_export/export_remote_package.py \\
+        --config configs/round06/nllb-lora-r8.json
 """
 
 from __future__ import annotations
@@ -247,10 +248,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         encoding="utf-8",
     )
     # Not "remote_train.py": mypy_path includes the repository root, so a second
-    # module with the same name as scripts/remote_train.py makes mypy refuse to
-    # check anything at all, and `make check` goes red the moment anyone exports.
+    # module with the same name as pipeline/06_export/remote_train.py makes mypy
+    # refuse to check anything at all, and `make check` goes red the moment anyone
+    # exports.
     (args.out / "fidelqubee_remote_train.py").write_text(
-        Path("scripts/remote_train.py").read_text(encoding="utf-8"), encoding="utf-8"
+        Path("pipeline/06_export/remote_train.py").read_text(encoding="utf-8"), encoding="utf-8"
     )
     (args.out / "README.md").write_text(
         README.format(

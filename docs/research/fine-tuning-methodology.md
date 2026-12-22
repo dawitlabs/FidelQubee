@@ -145,7 +145,7 @@ Measured on an i5-6300U, 4 logical cores, 15.49 GiB RAM, no CUDA device, torch
 One epoch of the pilot is 113 optimizer steps at four micro-batches each. The
 run therefore costs hours, not minutes, and that is why the three-epoch
 registered configuration is packaged for a remote GPU
-(`scripts/remote_train.py`) rather than run here.
+(`pipeline/06_export/remote_train.py`) rather than run here.
 
 ## Gating before the expensive run
 

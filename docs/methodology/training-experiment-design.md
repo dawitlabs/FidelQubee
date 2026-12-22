@@ -137,7 +137,7 @@ instances, effective batch 16, 20 epochs maximum, LoRA rank 16.
 (amh→gaz) and 15.5 s/sentence (gaz→amh) at beam 4 on this 4-core machine; see
 [baseline-results.md](../research/baseline-results.md). Training is
 multiples of that per step. Round 06 requires a remote GPU, and
-`scripts/remote_benchmark.py` is the prepared, verified-offline path for the
+`pipeline/06_export/remote_benchmark.py` is the prepared, verified-offline path for the
 evaluation half of it.
 
 **No GPU access is claimed.** Free-tier Colab and Kaggle availability has not

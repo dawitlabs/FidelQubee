@@ -58,7 +58,7 @@ uv run python pipeline/02_clean/normalize.py --am "ሠላም  ዓለም" --om "Q
 | [03_tokenizer](pipeline/03_tokenizer) | Train custom SentencePiece tokenizers | [train_vocabulary.py](pipeline/03_tokenizer/train_tokenizers.py) | [train_tokenizers.py](pipeline/03_tokenizer/train_tokenizers.py) |
 | [04_train](pipeline/04_train) | Fine-tune NLLB with LoRA | [fine_tune.py](pipeline/04_train/train_adapter.py) | [train_adapter.py](pipeline/04_train/train_adapter.py) |
 | [05_eval](pipeline/05_eval) | Evaluate baseline translations | [evaluate_baseline.py](pipeline/05_eval/run_baseline.py) | [run_baseline.py](pipeline/05_eval/run_baseline.py) |
-| [06_export](pipeline/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](pipeline/06_export/package_training.py) | [export_remote_package.py](scripts/export_remote_package.py) |
+| [06_export](pipeline/06_export) | Prepare a remote training package after checking redistribution rights | [package_training.py](pipeline/06_export/export_remote_package.py) | [export_remote_package.py](pipeline/06_export/export_remote_package.py) |
 | [07_app](pipeline/07_app) | Translate in the browser, the terminal or a chat | [translate_web.py](pipeline/07_app/translate_web.py), [translate_cli.py](pipeline/07_app/translate_cli.py) | [fq.py](scripts/fq.py) |
 
 Use `uv run --no-sync python pipeline/07_app/translate_cli.py --help` or substitute

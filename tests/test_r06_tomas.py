@@ -10,7 +10,7 @@ rule: anything a test needs lives under ``src/fidelqubee/``, not behind the
 training stack and not in a script.
 
 **The checkpoint ordering was lexicographic.** ``pipeline/04_train/train_adapter.py``,
-``pipeline/04_train/train_smoke.py`` and ``scripts/remote_train.py`` recorded a run's
+``pipeline/04_train/train_smoke.py`` and ``pipeline/06_export/remote_train.py`` recorded a run's
 checkpoints as ``sorted(path.name for path in ...)``, which puts
 ``checkpoint-113`` before ``checkpoint-40``.
 Round 06's pilot wrote ``checkpoint-20`` and ``checkpoint-40``, both two digits,
@@ -272,13 +272,13 @@ def test_the_first_pilot_configuration_is_the_case_that_crosses_a_digit_boundary
 
 # --- the standalone remote trainer carries its own copy ----------------------
 
-REMOTE_TRAINER = Path("scripts/remote_train.py")
+REMOTE_TRAINER = Path("pipeline/06_export/remote_train.py")
 
 
 def test_the_remote_trainer_records_its_checkpoints_in_step_order() -> None:
     """The third copy of the defect, gated the way its sibling already is.
 
-    ``scripts/remote_train.py`` is standalone on purpose -- it runs on a Kaggle
+    ``pipeline/06_export/remote_train.py`` is standalone on purpose -- it runs on a Kaggle
     or Colab box where this package is not installed -- so it cannot import
     ``fidelqubee.training.checkpoints`` and carries its own copy of the rule,
     exactly as it carries its own copy of the accumulation fix that

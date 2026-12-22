@@ -368,7 +368,7 @@ refused with `training_permission_unresolved`. An unresolved licence is not
 permission.
 
 `UsageRight.DATASET_REDISTRIBUTION` gates transfer to a remote service, and
-`scripts/export_remote_package.py` checks it before writing a single example out
+`pipeline/06_export/export_remote_package.py` checks it before writing a single example out
 of the repository. Measured: `permitted` for `tico19` (CC0-1.0),
 `conditional` for `opus_wikimedia` (CC-BY-SA-4.0, and GFDL upstream),
 `unknown` or `prohibited` for everything else. The transferable set is
@@ -411,7 +411,7 @@ position above is what that decision rests on.
 ### No paid compute
 
 No GPU time, storage or service was purchased. The remote path targets free
-Kaggle and Colab tiers, and `scripts/remote_train.py` refuses to run on a device
+Kaggle and Colab tiers, and `pipeline/06_export/remote_train.py` refuses to run on a device
 with less than 7 GiB of VRAM rather than silently falling back to something that
 would have to be paid for.
 
