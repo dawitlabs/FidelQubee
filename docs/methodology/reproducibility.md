@@ -4,9 +4,9 @@
 
 | Layer | Mechanism |
 |---|---|
-| Python | `.python-version` pins 3.13; `requires-python = ">=3.13,<3.14"` makes a wrong interpreter fail at resolution |
+| Python | `pyproject.toml` pins 3.13: `requires-python = ">=3.13,<3.14"` makes a wrong interpreter fail at resolution |
 | Dependencies | `uv.lock`, committed. CI runs `uv sync --frozen` and `uv lock --check` |
-| Interpreter install | `uv python install` reads `.python-version` |
+| Interpreter install | `uv python install 3.13` in CI; locally `uv sync` fetches a matching interpreter |
 | Measured environment | `src/tools/environment_report.py` |
 
 Verified in Round 01: `uv sync --extra eval --group dev` resolved **160

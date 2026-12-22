@@ -43,10 +43,19 @@ FidelQubee/
 └── docs/              the final reports, round reports, methodology and research
 ```
 
+The files beside these folders are the ones tools only look for at the top level:
+
+| File | Used by |
+|---|---|
+| `pyproject.toml` | Python: the project, its dependencies (Python 3.13) and the lint, type and test settings |
+| `uv.lock` | uv: the exact version of every dependency |
+| `Makefile` | The short commands: `make web`, `make chat`, `make check` |
+| `.gitignore` | Git: what stays out of the repository |
+
 The finished reports are PDFs in [docs/reports](docs/reports). Raw datasets, model
-weights and generated artifacts stay out of Git. For a lightweight Python 3.13 install, run
-`python -m pip install -r requirements.txt`; see Quickstart for development and the
-training dependencies below for model runs.
+weights and generated artifacts stay out of Git. Without uv, install with pip into a Python 3.13 environment:
+`python -m pip install -e ".[eval,tokenizer]"`. See Quickstart for development and
+the training dependencies below for model runs.
 
 After a run, `python src/tools/organize_outputs.py` copies local outputs into `data/`,
 `models/` and `results/`. This takes extra disk space. Existing copies are skipped,
@@ -97,7 +106,8 @@ No package pivots through English at translation time.
 
 ## Quickstart
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.13.
+Requires [uv](https://docs.astral.sh/uv/) and **Python 3.13** (set by `requires-python` in
+`pyproject.toml`; `uv sync` downloads it if it is missing).
 
 ```bash
 uv sync --extra eval --group dev   # core + metrics + dev tooling, no PyTorch

@@ -27,7 +27,6 @@ htmlcov/
 # Environment / secrets
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 hf_token*

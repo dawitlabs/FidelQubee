@@ -6,7 +6,7 @@
 uv sync --extra eval --group dev
 ```
 
-Python 3.13 is pinned in `.python-version`. The choice is explained in
+Python 3.13 is pinned by `requires-python` in `pyproject.toml`. The choice is explained in
 [`docs/decisions/ADR-001-python-toolchain.md`](decisions/ADR-001-python-toolchain.md);
 it is a compatibility decision, not a preference for the newest release.
 
@@ -45,8 +45,8 @@ These are not style preferences. They are the standards the project is graded by
 - AI coding-agent instruction files and directories (`CLAUDE.md`, `AGENTS.md`,
   `.claude/`, `.cursor/`, and the rest listed in `.gitignore`) may exist locally
   but are never tracked. Neither are agent transcripts or session logs.
-- A new environment variable gets a placeholder in `.env.example` in the same
-  commit.
+- A new environment variable gets a row and a placeholder in
+  [`environment-variables.md`](environment-variables.md) in the same commit.
 
 ## Commit format
 

@@ -25,7 +25,7 @@ opt-in, and disabled by default.**
 
 - `transformers` integrates TensorBoard via `report_to=["tensorboard"]`; the
   `train` extra includes `tensorboard` 2.22.0.
-- `.env.example` ships `WANDB_DISABLED=true` and an empty `WANDB_API_KEY`.
+- [`docs/environment-variables.md`](../environment-variables.md) ships `WANDB_DISABLED=true` and an empty `WANDB_API_KEY`.
 - CI sets `WANDB_DISABLED=true`.
 - Event files are **not committed**: `.gitignore` excludes `runs/`, `wandb/`,
   `tensorboard/` and `experiments/*/logs/`.

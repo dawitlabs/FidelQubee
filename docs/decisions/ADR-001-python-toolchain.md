@@ -29,8 +29,8 @@ torch 2.15.0 ships cp314 wheels. The real constraint is Gradio.
 
 ## Decision
 
-**Python 3.13**, pinned in `.python-version`, with
-`requires-python = ">=3.13,<3.14"`. **uv** manages the interpreter, resolution
+**Python 3.13**, pinned with
+`requires-python = ">=3.13,<3.14"` in `pyproject.toml`. **uv** manages the interpreter, resolution
 and the committed `uv.lock`.
 
 Dependencies are split so that foundation work and CI never install PyTorch:
