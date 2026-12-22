@@ -280,6 +280,16 @@ def test_conservative_preparation_preserves_oromo_doubling(
         assert session.translate([probe], GAZ_TO_AMH)[0].prepared_source == probe
 
 
+def test_tokens_include_the_language_code_and_end_token_that_subwords_drop(
+    session: TranslationSession,
+) -> None:
+    translation = session.translate(["Akkam jirtu?"], GAZ_TO_AMH)[0]
+    tokens = session.tokens(translation.input_ids)
+    assert tokens[0] == "gaz_Latn"
+    assert tokens[-1] == "</s>"
+    assert tokens[1:-1] == session.subwords(translation)
+
+
 def test_no_sampling_is_expressible() -> None:
     kwargs = GenerationSettings().to_kwargs()
     assert kwargs["do_sample"] is False

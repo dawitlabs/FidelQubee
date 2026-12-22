@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING
 from fidelqubee.inference.artifacts import ModelArtifacts, resolve
 from fidelqubee.normalization.amharic import AmharicNormalizer
 from fidelqubee.normalization.oromo import OromoNormalizer
+from fidelqubee.normalization.rules import NormalizationResult, Rule
 from fidelqubee.tokenization.pretrained import (
     AMHARIC,
     GAZ,
@@ -166,12 +167,28 @@ class Preparation:
     normalize: bool
     fold_homophones: bool = False
 
-    def prepare(self, text: str, language: str) -> str:
+    def rules(self, language: str) -> tuple[Rule, ...]:
+        """The rules this preparation runs on ``language``, in order; none for raw."""
         if not self.normalize:
-            return text
+            return ()
         if language == AMHARIC:
-            return AmharicNormalizer(fold_homophones=self.fold_homophones)(text)
-        return OromoNormalizer(lowercase=False)(text)
+            return AmharicNormalizer(fold_homophones=self.fold_homophones).rules
+        return OromoNormalizer(lowercase=False).rules
+
+    def audit(self, text: str, language: str) -> NormalizationResult:
+        """Prepare ``text`` and keep the per-rule record of what changed.
+
+        :meth:`prepare` is this method's ``text``, so a page or report that
+        shows the audit shows exactly what the model was given.
+        """
+        if not self.normalize:
+            return NormalizationResult(raw=text, text=text, applied=())
+        if language == AMHARIC:
+            return AmharicNormalizer(fold_homophones=self.fold_homophones).normalize(text)
+        return OromoNormalizer(lowercase=False).normalize(text)
+
+    def prepare(self, text: str, language: str) -> str:
+        return self.audit(text, language).text
 
     def describe(self) -> dict[str, object]:
         return {
@@ -423,8 +440,11 @@ class TranslationSession:
 
     def subwords(self, translation: Translation) -> tuple[str, ...]:
         """The pieces the model read, without the language code and end token."""
-        pieces = self.tokenizer.convert_ids_to_tokens(list(translation.input_ids))
-        return tuple(str(piece) for piece in pieces[1:-1])
+        return self.tokens(translation.input_ids)[1:-1]
+
+    def tokens(self, ids: Sequence[int]) -> tuple[str, ...]:
+        """Each token id as the vocabulary piece it stands for, special tokens included."""
+        return tuple(str(piece) for piece in self.tokenizer.convert_ids_to_tokens(list(ids)))
 
     def translate_with_base(
         self, texts: Sequence[str], target: Direction
