@@ -6,7 +6,7 @@ table says otherwise.
 
 ## A. Data preparation
 
-@@fig e2e-data | Data preparation flow, from sources to the authorized training set. **MEASURED structure** (`scripts/build_corpus.py`). | e2e-data.dot | 92%
+@@fig e2e-data | Data preparation flow, from sources to the authorized training set. **MEASURED structure** (`pipeline/02_clean/build_corpus.py`). | e2e-data.dot | 92%
 
 @@tbl flow-data | Data preparation components.
 | Component | Input | Processing | Output |

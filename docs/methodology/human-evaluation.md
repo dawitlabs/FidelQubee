@@ -214,7 +214,7 @@ See [`ethics-and-licensing.md`](ethics-and-licensing.md).
 # Round 03 instrument
 
 ```bash
-uv run python scripts/build_annotation_worksheets.py --random 120 --difficult 60
+uv run python pipeline/02_clean/build_annotation_worksheets.py --random 120 --difficult 60
 # artifacts/round03/annotation/{worksheet-random.tsv,worksheet-difficult.tsv,
 #                              reviewer-instructions.md,programme.json}
 ```

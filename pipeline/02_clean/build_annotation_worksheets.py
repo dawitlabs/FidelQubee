@@ -6,7 +6,7 @@ no judgement will exist until a bilingual reviewer enters one.
 
 Usage::
 
-    uv run python scripts/build_annotation_worksheets.py --random 120 --difficult 60
+    uv run python pipeline/02_clean/build_annotation_worksheets.py --random 120 --difficult 60
 """
 
 from __future__ import annotations

@@ -11,8 +11,8 @@ Nothing is published or distributed.
 
 Usage::
 
-    uv run python scripts/build_release.py
-    uv run python scripts/build_release.py --verify
+    uv run python pipeline/02_clean/build_release.py
+    uv run python pipeline/02_clean/build_release.py --verify
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def known_limitations() -> list[dict[str, object]]:
                 "unverified, and the statistical signals standing in for it score "
                 "AUC 0.487 against a flipped negation, below chance."
             ),
-            "remedy": "scripts/build_annotation_worksheets.py has the worksheets ready",
+            "remedy": "pipeline/02_clean/build_annotation_worksheets.py has the worksheets ready",
         },
         {
             "id": "licensing-decision-pending",

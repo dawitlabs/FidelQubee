@@ -7,7 +7,7 @@ training signal.
 
 Usage::
 
-    uv run python scripts/build_variants.py
+    uv run python pipeline/02_clean/build_variants.py
 """
 
 from __future__ import annotations

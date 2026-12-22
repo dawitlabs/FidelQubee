@@ -13,8 +13,8 @@ Order matters and is enforced:
 
 Usage::
 
-    uv run python scripts/build_corpus.py
-    uv run python scripts/build_corpus.py --raw data/raw --out data/processed
+    uv run python pipeline/02_clean/build_corpus.py
+    uv run python pipeline/02_clean/build_corpus.py --raw data/raw --out data/processed
 """
 
 from __future__ import annotations

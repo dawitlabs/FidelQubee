@@ -560,7 +560,7 @@ uv run python scripts/research/evaluate_langid.py
 # 3. Build the corpus. Reserves benchmarks first, then normalizes, identifies,
 #    filters, deduplicates, decontaminates, splits and runs the leakage gate.
 #    Writes nothing if the gate fails.
-uv run python scripts/build_corpus.py
+uv run python pipeline/02_clean/build_corpus.py
 
 # 4. Tokenizer feasibility, on training-split records only.
 uv run python scripts/research/tokenizer_feasibility.py
