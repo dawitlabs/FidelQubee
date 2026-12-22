@@ -5,9 +5,9 @@ failure with its error text, never as an acquisition.
 
 Usage::
 
-    uv run python scripts/acquire_corpora.py --root data/raw
-    uv run python scripts/acquire_corpora.py --root data/raw --only tico19 aau_jw_bible
-    uv run python scripts/acquire_corpora.py --root data/raw --dry-run
+    uv run python pipeline/01_collect/acquire_corpora.py --root data/raw
+    uv run python pipeline/01_collect/acquire_corpora.py --root data/raw --only tico19 aau_jw_bible
+    uv run python pipeline/01_collect/acquire_corpora.py --root data/raw --dry-run
 """
 
 from __future__ import annotations

@@ -552,7 +552,7 @@ TICO-19 ships official `dev` and `test` splits. Both are honoured:
 ```bash
 # 1. Acquire. Streams, verifies checksums, reuses existing files, exits 1 if
 #    any registered source is incomplete.
-uv run python scripts/acquire_corpora.py
+uv run python pipeline/01_collect/acquire_corpora.py
 
 # 2. Fit and measure the language-identification model.
 uv run python scripts/research/evaluate_langid.py

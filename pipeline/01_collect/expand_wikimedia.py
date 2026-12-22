@@ -25,7 +25,7 @@ for article fragments, and the limitation is reported rather than worked around.
 
 Usage::
 
-    uv run python scripts/expand_wikimedia.py
+    uv run python pipeline/01_collect/expand_wikimedia.py
 """
 
 from __future__ import annotations

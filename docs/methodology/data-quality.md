@@ -191,7 +191,7 @@ input. Raw text is retained as the only route back. See
 ## Reproducing
 
 ```bash
-uv run python scripts/acquire_corpora.py
+uv run python pipeline/01_collect/acquire_corpora.py
 uv run python scripts/research/evaluate_langid.py
 uv run python scripts/build_corpus.py
 uv run python scripts/research/corpus_charts.py

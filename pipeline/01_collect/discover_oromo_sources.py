@@ -14,9 +14,9 @@ sites whose terms have not been assessed.
 
 Usage::
 
-    uv run python scripts/discover_oromo_sources.py
-    uv run python scripts/discover_oromo_sources.py --max-requests-per-site 20
-    uv run python scripts/discover_oromo_sources.py --only fanamc
+    uv run python pipeline/01_collect/discover_oromo_sources.py
+    uv run python pipeline/01_collect/discover_oromo_sources.py --max-requests-per-site 20
+    uv run python pipeline/01_collect/discover_oromo_sources.py --only fanamc
 """
 
 from __future__ import annotations

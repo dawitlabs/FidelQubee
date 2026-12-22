@@ -127,7 +127,7 @@ Round 03 ran a discovery campaign against Ethiopian news sites publishing in Afa
 is reported here in full because a negative acquisition result is as much a measurement as a
 positive one, and because the method it produced is reusable.
 
-@@tbl web-discovery | Afaan Oromoo URL discovery, sitemap against section-page crawling. **MEASURED**: `scripts/discover_oromo_sources.py`, 107 requests, every one logged, `robots.txt` read first and failed closed.
+@@tbl web-discovery | Afaan Oromoo URL discovery, sitemap against section-page crawling. **MEASURED**: `pipeline/01_collect/discover_oromo_sources.py`, 107 requests, every one logged, `robots.txt` read first and failed closed.
 | Site | Afaan Oromoo URLs in sitemaps | Afaan Oromoo URLs via section pages |
 |---|---:|---:|
 | fanamc.com | **0** of 137,900 URLs across all 81 sitemaps | **202** |
