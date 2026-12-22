@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -24,6 +25,7 @@ from fidelqubee.inference.session import (
     MAX_INPUT_TOKENS,
     Direction,
     GenerationSettings,
+    Preparation,
     Translation,
     TranslationSession,
     direction,
@@ -36,7 +38,7 @@ if TYPE_CHECKING:
 HOST = "127.0.0.1"
 LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
 EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ_TO_AMH.name))
-WORD_START = "\u2581"
+SPECIAL = re.compile(r"^(<[^>]+>|[a-z]{3}_[A-Z][a-z]{3})$")
 READY = "The first translation takes the longest."
 
 FONT = "'Noto Sans', 'Noto Serif Ethiopic', system-ui, sans-serif"
@@ -107,6 +109,21 @@ CSS = f"""
 #steps ul {{ display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }}
 #steps li {{ margin: 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px;
   background: var(--surface); }}
+#steps h3 {{ font-size: 16px; font-weight: 600; margin: 18px 0 2px; color: var(--ink); }}
+#steps ol.stages {{ list-style: none; margin: 0; padding: 0 0 14px;
+  border-bottom: 1px solid var(--line); }}
+#steps ol.stages > li {{ display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px;
+  padding: 10px 0; margin: 0; border: 0; border-radius: 0; background: none; }}
+#steps .stage {{ font-size: 15px; font-weight: 600; color: var(--accent); }}
+#steps .text {{ font-size: 19px; line-height: 1.5; margin: 0; color: var(--ink);
+  overflow-wrap: anywhere; }}
+#steps .note {{ font-size: 15px; line-height: 1.5; margin: 4px 0 0; color: var(--quiet); }}
+#steps ul.chips {{ margin-top: 8px; }}
+#steps ul.chips li {{ display: flex; flex-direction: column; align-items: center;
+  padding: 3px 9px; font-size: 17px; }}
+#steps ul.chips small {{ font-size: 12px; color: var(--quiet);
+  font-variant-numeric: tabular-nums; }}
+#steps ul.chips li.special {{ border-style: dashed; color: var(--accent); }}
 #examples .label svg {{ display: none; }}
 #examples .label {{ font-size: 15px; color: var(--quiet); }}
 #examples button {{ min-height: 44px; padding-inline: 16px; font-size: 17px; border-radius: 8px;
@@ -115,7 +132,7 @@ CSS = f"""
 @media (max-width: 480px) {{
   .gradio-container main.app {{ padding: 24px 16px !important; }}
   #translate, #direction label {{ width: 100%; }}
-  #steps dl > div {{ grid-template-columns: 1fr; gap: 2px; }}
+  #steps dl > div, #steps ol.stages > li {{ grid-template-columns: 1fr; gap: 2px; }}
 }}
 """
 
@@ -124,6 +141,7 @@ class Translator(Protocol):
     """What the page needs from a :class:`TranslationSession`."""
 
     settings: GenerationSettings
+    preparation: Preparation
 
     def count_tokens(self, text: str, language: str) -> int: ...
 
@@ -133,7 +151,7 @@ class Translator(Protocol):
         self, texts: Sequence[str], target: Direction
     ) -> tuple[Translation, ...]: ...
 
-    def subwords(self, translation: Translation) -> tuple[str, ...]: ...
+    def tokens(self, ids: Sequence[int]) -> tuple[str, ...]: ...
 
 
 def _lines(text: str) -> list[str]:
@@ -154,28 +172,96 @@ def refusal(session: Translator, text: str, target: Direction) -> str:
     return ""
 
 
+def _chips(session: Translator, ids: Sequence[int]) -> str:
+    """Each token as a chip: the vocabulary piece above, its id below."""
+    chips = []
+    for token, piece in zip(ids, session.tokens(ids), strict=True):
+        special = ' class="special"' if SPECIAL.match(piece) else ""
+        chips.append(f"<li{special}>{html.escape(piece)}<small>{token}</small></li>")
+    return f'<ul class="chips">{"".join(chips)}</ul>'
+
+
+def _normalized(session: Translator, result: Translation, language: str) -> str:
+    """What normalization changed in this line, by rule, and what it never touches."""
+    rules = session.preparation.rules(language)
+    if not rules:
+        return '<p class="note">Normalization is switched off for this model.</p>'
+    descriptions = {rule.name: rule.description for rule in rules}
+    audit = session.preparation.audit(result.source, language)
+    changed = [
+        f"{descriptions[name]} ({edits} {'change' if edits == 1 else 'changes'})"
+        for name, edits in audit.edits_by_rule().items()
+        if edits
+    ]
+    notes = [
+        "Changed: " + "; ".join(changed) + "."
+        if changed
+        else f"Already clean: none of the {len(rules)} rules changed anything."
+    ]
+    if language == GAZ_TO_AMH.source:
+        notes.append(
+            "Vowel length and doubled letters are never changed: lafa and laafaa are "
+            "different words."
+        )
+    elif "fold_homophones" not in descriptions:
+        notes.append(
+            "Letters that sound alike, such as ሠ and ሰ, are kept as written, because "
+            "NLLB learned Amharic spelled that way."
+        )
+    return "".join(f'<p class="note">{html.escape(note)}</p>' for note in notes)
+
+
+def _stages(session: Translator, result: Translation) -> str:
+    """The four steps one line went through, with the values the model actually used."""
+    way = direction(result.direction_name)
+    source, target = LANGUAGES[way.source], LANGUAGES[way.target]
+    beams = session.settings.num_beams
+    search = "greedy search" if beams == 1 else f"beam search, {beams} beams"
+    stages = (
+        ("1 Input", f'<p class="text">{html.escape(result.source)}</p>'),
+        (
+            "2 Normalize",
+            f'<p class="text">{html.escape(result.prepared_source)}</p>'
+            + _normalized(session, result, way.source),
+        ),
+        (
+            "3 Tokenize",
+            f'<p class="note">{result.input_tokens} tokens: the {source} language code '
+            f"{way.source}, {result.input_tokens - 2} subwords and the end token. "
+            "▁ marks the start of a word; the number is the token id.</p>"
+            + _chips(session, result.input_ids),
+        ),
+        (
+            "4 Translate",
+            f'<p class="note">The model starts from &lt;/s&gt; and is forced to write '
+            f"{way.target} next, so the rest comes out in {target}. "
+            f"{search.capitalize()}, {result.seconds:.1f} seconds, "
+            f"{result.generated_tokens} tokens out.</p>"
+            + _chips(session, result.generated_ids)
+            + f'<p class="text">{html.escape(result.text)}</p>',
+        ),
+    )
+    items = "".join(
+        f'<li><span class="stage">{name}</span><div>{body}</div></li>' for name, body in stages
+    )
+    return f'<ol class="stages">{items}</ol>'
+
+
 def _steps(session: Translator, results: Sequence[Translation], base: Sequence[Translation]) -> str:
     """What the pipeline did to each line, as HTML."""
     blocks = []
     for index, result in enumerate(results):
-        changed = "" if result.normalization_changed_input else " (already clean, nothing changed)"
-        pieces = "".join(
-            f"<li>{html.escape(piece.removeprefix(WORD_START))}</li>"
-            for piece in session.subwords(result)
-            if piece != WORD_START
-        )
-        rows = [
-            ("Cleaned text", html.escape(result.prepared_source) + changed),
-            ("Subwords", f"<ul>{pieces}</ul>"),
-        ]
+        heading = f"<h3>Line {index + 1}</h3>" if len(results) > 1 else ""
+        block = heading + _stages(session, result)
         if base:
             same = " (same as ours)" if base[index].text == result.text else ""
-            rows += [
+            rows = [
                 ("Our LoRA model", html.escape(result.text)),
                 ("Original NLLB", html.escape(base[index].text) + same),
             ]
-        cells = "".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in rows)
-        blocks.append(f"<dl>{cells}</dl>")
+            cells = "".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in rows)
+            block += f"<dl>{cells}</dl>"
+        blocks.append(block)
     return "<h2>How it was translated</h2>" + "".join(blocks)
 
 

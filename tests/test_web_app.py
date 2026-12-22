@@ -14,8 +14,10 @@ import pytest
 
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
+    CONSERVATIVE,
     GAZ_TO_AMH,
     MAX_INPUT_TOKENS,
+    RAW,
     Direction,
     GenerationSettings,
     Translation,
@@ -35,10 +37,13 @@ def _load() -> ModuleType:
 
 web = _load()
 
+INPUT_CODE, OUTPUT_CODE, END, MARKUP = 256047, 256026, 2, 4242
+
 
 class FakeSession:
     def __init__(self, tokens_per_line: int = 5, generated: int = 3) -> None:
         self.settings = GenerationSettings(num_beams=2, max_new_tokens=10)
+        self.preparation = CONSERVATIVE
         self.tokens_per_line = tokens_per_line
         self.generated = generated
         self.base_calls = 0
@@ -55,13 +60,13 @@ class FakeSession:
             Translation(
                 example_id=str(i),
                 source=text,
-                prepared_source=text,
+                prepared_source=self.preparation.prepare(text, target.source),
                 direction_name=target.name,
                 text=f"<{text}>",
-                input_ids=(1,),
-                generated_ids=(1,) * self.generated,
-                source_language_id=1,
-                forced_bos_token_id=2,
+                input_ids=(INPUT_CODE, MARKUP, END),
+                generated_ids=(END, OUTPUT_CODE) + (7,) * (self.generated - 2),
+                source_language_id=INPUT_CODE,
+                forced_bos_token_id=OUTPUT_CODE,
                 truncated=False,
                 seconds=1.5,
             )
@@ -74,8 +79,9 @@ class FakeSession:
         self.base_calls += 1
         return tuple(replace(t, text=self.base_text) for t in self.translate(texts, target))
 
-    def subwords(self, translation: Translation) -> tuple[str, ...]:
-        return ("\u2581<i>", "\u2581", translation.source)
+    def tokens(self, ids: Sequence[int]) -> tuple[str, ...]:
+        names = {INPUT_CODE: "gaz_Latn", OUTPUT_CODE: "amh_Ethi", END: "</s>", MARKUP: "\u2581<i>"}
+        return tuple(names.get(token, f"\u2581t{token}") for token in ids)
 
 
 def test_the_original_model_runs_only_when_asked_and_is_labelled() -> None:
@@ -159,3 +165,42 @@ def test_a_missing_model_is_reported_and_not_raised(
     monkeypatch.setattr(web.TranslationSession, "load", absent)
     assert web.main([]) == 1
     assert "blocked: weights absent" in capsys.readouterr().err
+
+
+def test_the_four_steps_show_the_values_the_model_used() -> None:
+    steps = web.translate_text(FakeSession(), "Akkam jirtu?", GAZ_TO_AMH)[2]
+    for stage in ("1 Input", "2 Normalize", "3 Tokenize", "4 Translate"):
+        assert f'<span class="stage">{stage}</span>' in steps
+    assert f"<small>{MARKUP}</small>" in steps
+    assert f'<li class="special">gaz_Latn<small>{INPUT_CODE}</small></li>' in steps
+    assert f'<li class="special">amh_Ethi<small>{OUTPUT_CODE}</small></li>' in steps
+    assert "3 tokens" in steps
+    assert "beam search, 2 beams" in steps.lower()
+
+
+def test_normalization_names_each_rule_that_changed_the_line() -> None:
+    steps = web.translate_text(FakeSession(), "Qu\u2019aana  laafaa", GAZ_TO_AMH)[2]
+    assert "Qu&#x27;aana laafaa" in steps
+    assert "apostrophe variants" in steps
+    assert "(1 change)" in steps
+    assert "lafa and laafaa" in steps
+
+
+def test_a_clean_line_says_no_rule_changed_it() -> None:
+    steps = web.translate_text(FakeSession(), "ሰላም ለሁላችሁ", AMH_TO_GAZ)[2]
+    assert "Already clean" in steps
+    assert "ሠ and ሰ" in steps
+
+
+def test_a_session_without_normalization_says_so() -> None:
+    session = FakeSession()
+    session.preparation = RAW
+    steps = web.translate_text(session, "Qu\u2019aana", GAZ_TO_AMH)[2]
+    assert "switched off" in steps
+    assert "Changed:" not in steps
+
+
+def test_each_of_several_lines_gets_its_own_steps() -> None:
+    steps = web.translate_text(FakeSession(), "Akkam\nNagaa", GAZ_TO_AMH)[2]
+    assert "<h3>Line 1</h3>" in steps
+    assert "<h3>Line 2</h3>" in steps
