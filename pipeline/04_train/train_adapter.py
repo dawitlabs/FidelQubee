@@ -19,9 +19,9 @@ configuration is a new run id.
 
 Usage::
 
-    nice -n 19 uv run python scripts/train_adapter.py \
+    nice -n 19 uv run python pipeline/04_train/train_adapter.py \
         --config configs/round06/nllb-lora-r8-pilot.json
-    nice -n 19 uv run python scripts/train_adapter.py --config <...> --resume
+    nice -n 19 uv run python pipeline/04_train/train_adapter.py --config <...> --resume
 """
 
 from __future__ import annotations

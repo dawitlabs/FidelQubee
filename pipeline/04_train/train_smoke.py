@@ -21,10 +21,10 @@ about translation quality, and this script never claims otherwise.
 
 Usage::
 
-    uv run python scripts/train_smoke.py --stage 1
-    nice -n 19 uv run python scripts/train_smoke.py --stage 2
-    nice -n 19 uv run python scripts/train_smoke.py --stage 3
-    nice -n 19 uv run python scripts/train_smoke.py --stage all
+    uv run python pipeline/04_train/train_smoke.py --stage 1
+    nice -n 19 uv run python pipeline/04_train/train_smoke.py --stage 2
+    nice -n 19 uv run python pipeline/04_train/train_smoke.py --stage 3
+    nice -n 19 uv run python pipeline/04_train/train_smoke.py --stage all
 """
 
 from __future__ import annotations

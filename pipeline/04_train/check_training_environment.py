@@ -18,8 +18,8 @@ reports which build is actually loaded, so a silent switch is visible.
 
 Usage::
 
-    uv run python scripts/check_training_environment.py
-    uv run python scripts/check_training_environment.py --skip-step
+    uv run python pipeline/04_train/check_training_environment.py
+    uv run python pipeline/04_train/check_training_environment.py --skip-step
 """
 
 from __future__ import annotations

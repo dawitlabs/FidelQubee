@@ -54,7 +54,7 @@ environment variable, which is what `TensorBoardCallback` documents; the
 
 ## Resume
 
-`scripts/train_adapter.py --resume` passes the latest checkpoint to
+`pipeline/04_train/train_adapter.py --resume` passes the latest checkpoint to
 `Trainer.train(resume_from_checkpoint=...)`, which restores the adapter weights,
 the optimizer moments, the scheduler position, the RNG states and
 `global_step`. What it does not restore is anything this project holds outside
@@ -96,7 +96,7 @@ with per-epoch saving produces exactly one checkpoint, which is why the local
 pilot sets an interval: it gives the resume test something to resume from and
 the selection rule more than one candidate.
 
-Nothing is deleted on failure. `scripts/train_adapter.py` exits non-zero and
+Nothing is deleted on failure. `pipeline/04_train/train_adapter.py` exits non-zero and
 leaves every checkpoint, log and artifact in place, because a failed run's
 checkpoints are the evidence about why it failed.
 

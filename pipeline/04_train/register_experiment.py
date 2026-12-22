@@ -24,7 +24,7 @@ project, which is the property that makes it worth keeping.
 
 Usage::
 
-    uv run python scripts/register_experiment.py
+    uv run python pipeline/04_train/register_experiment.py
 """
 
 from __future__ import annotations

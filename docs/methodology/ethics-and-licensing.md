@@ -288,7 +288,7 @@ license wherever a result derived from it appears.
 | Project threshold for custom vocabulary work | 10,000 sides |
 
 Round 05 grew the authorized corpus by vetting a separately licensed source, not
-by resolving the 11,251 refusals. `scripts/build_training_manifest.py` still
+by resolving the 11,251 refusals. `pipeline/04_train/build_training_manifest.py` still
 exits 1 because `sufficient_for_custom_vocabulary` is still false, and the gate
 was not weakened to let the new records through -- they passed it.
 

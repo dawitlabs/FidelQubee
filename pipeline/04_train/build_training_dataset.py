@@ -16,7 +16,7 @@ remain permission-unresolved and that number is printed every time.
 
 Usage::
 
-    uv run python scripts/build_training_dataset.py
+    uv run python pipeline/04_train/build_training_dataset.py
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ failure itself: that failure is expected, recorded, and must stay recorded.
 
 Usage::
 
-    uv run python scripts/build_training_manifest.py
+    uv run python pipeline/04_train/build_training_manifest.py
 """
 
 from __future__ import annotations

@@ -79,7 +79,7 @@ places the whole time.
 `checkpoint-<global step>` is a name, and `sorted()` over names compares them as
 text. Three places recorded a run's checkpoints with
 `sorted(p.name for p in (out / "checkpoints").glob("checkpoint-*"))`:
-`scripts/train_adapter.py`, `scripts/train_smoke.py` and
+`pipeline/04_train/train_adapter.py`, `pipeline/04_train/train_smoke.py` and
 `scripts/remote_train.py`.
 
 ```python
@@ -112,7 +112,7 @@ raising a bare `ValueError`, and the parse tests `isascii()` alongside
 the very error the guard exists to replace. Elsewhere this project needs
 non-ASCII text; a global step does not.
 
-`scripts/train_adapter.py` and `scripts/train_smoke.py` call `checkpoint_names`.
+`pipeline/04_train/train_adapter.py` and `pipeline/04_train/train_smoke.py` call `checkpoint_names`.
 `scripts/remote_train.py` carried the same copy, the way it carries the step-count
 copy in the section above, and was fixed after them.
 

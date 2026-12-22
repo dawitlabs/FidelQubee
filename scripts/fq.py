@@ -317,8 +317,26 @@ def score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _import_stage(stage: str) -> None:
+    """Make one pipeline stage's scripts importable, wherever this file sits.
+
+    The stage scripts are files in ``pipeline/<stage>/``, not a package, so the
+    folder goes on ``sys.path``. The repository root is found by walking up to
+    the folder that holds ``pipeline/``, so this works from ``scripts/`` and
+    from ``pipeline/07_app/`` alike.
+    """
+    for parent in Path(__file__).resolve().parents:
+        folder = parent / "pipeline" / stage
+        if folder.is_dir():
+            if str(folder) not in sys.path:
+                sys.path.insert(0, str(folder))
+            return
+    raise FileNotFoundError(f"pipeline/{stage} was not found above {__file__}")
+
+
 def train(args: argparse.Namespace) -> int:
-    """Delegate to scripts/train_adapter.py with its own arguments."""
+    """Delegate to pipeline/04_train/train_adapter.py with its own arguments."""
+    _import_stage("04_train")
     from train_adapter import main as run  # noqa: PLC0415
 
     return run(args.forward)

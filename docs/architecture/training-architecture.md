@@ -66,7 +66,7 @@ adapter directory with fidelqubee-adapter.json
 
 Every arrow is a function with a test in `tests/test_training.py`. The counts
 come from `artifacts/round06/training-dataset.json`, written by
-`scripts/build_training_dataset.py`.
+`pipeline/04_train/build_training_dataset.py`.
 
 ## Each module and the one thing it guarantees
 

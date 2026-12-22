@@ -73,7 +73,7 @@ crossing the boundary. Measured truncation at 256 source and 256 target tokens:
 zero examples on either side.
 
 The authorization is re-derived from source by
-`scripts/build_training_dataset.py` rather than read from Round 05's artifact,
+`pipeline/04_train/build_training_dataset.py` rather than read from Round 05's artifact,
 and the re-derived manifest hash `4519e101…` matches Round 05's. See
 `docs/methodology/training-data-authorization.md` for the rights model.
 
