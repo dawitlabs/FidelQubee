@@ -21,7 +21,7 @@ Upload this file plus `flores200.jsonl`, then:
 It downloads the pinned checkpoint from the Hub, verifies the weight file's
 sha256 against the digest recorded below, and writes one JSON object per line
 keyed on the benchmark's own pair identifiers. Bring that file back and score it
-with `scripts/fq.py score`, which will refuse it if any identifier is missing or
+with `pipeline/07_app/fq.py score`, which will refuse it if any identifier is missing or
 foreign.
 
 Resumable: re-running with the same `--out` skips identifiers already present.

@@ -36,7 +36,7 @@ table says otherwise.
 
 ## C. Translation (inference)
 
-@@fig e2e-translate | Translation flow from user input to output. Amber marks the refusal point. **MEASURED structure** (`fidelqubee.inference`, `scripts/fq.py`). | e2e-translation.dot | 92%
+@@fig e2e-translate | Translation flow from user input to output. Amber marks the refusal point. **MEASURED structure** (`fidelqubee.inference`, `pipeline/07_app/fq.py`). | e2e-translation.dot | 92%
 
 @@tbl flow-infer | Translation components. Each stage either passes a value on or refuses with a named error.
 | Component | Input | Processing | Output |

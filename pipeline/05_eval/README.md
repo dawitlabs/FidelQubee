@@ -13,7 +13,7 @@ the errors.
 ```bash
 python pipeline/05_eval/compare_models.py --help
 # or, through the one command-line tool:
-python scripts/fq.py compare -- --help
+python pipeline/07_app/fq.py compare -- --help
 ```
 
 **Reads** prediction files and `data/benchmarks/`. **Writes** `artifacts/round05/` and

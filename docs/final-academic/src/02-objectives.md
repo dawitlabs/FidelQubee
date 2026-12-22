@@ -25,7 +25,7 @@ Chapter 16 is where that second commitment was tested, and it held.
 | SO5 | Choose a model architecture on measured evidence, and record why the alternatives were rejected | 4 architectures compared; ADR-002 | Complete |
 | SO6 | Establish a baseline before training anything | B0 on FLORES-200 devtest with published signatures | Partial: 40 of 1,012 rows |
 | SO7 | Adapt the chosen model and measure the difference against the baseline with a significance test | paired bootstrap and approximate randomization | Complete, negative |
-| SO8 | Ship an application that a non-programmer can run, and document its limits | `scripts/fq.py`, `fidelqubee.inference` | CLI complete; web interface not built |
+| SO8 | Ship an application that a non-programmer can run, and document its limits | `pipeline/07_app/fq.py`, `fidelqubee.inference` | CLI complete; web interface not built |
 
 ## Research questions
 

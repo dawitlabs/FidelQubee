@@ -14,7 +14,7 @@ Fine-tune NLLB-200 with LoRA on authorized data only, in the order the scripts r
 ```bash
 python pipeline/04_train/train_adapter.py --help
 # or, through the one command-line tool:
-python scripts/fq.py train -- --help
+python pipeline/07_app/fq.py train -- --help
 ```
 
 **Reads** `configs/round06/` and the authorized dataset. **Writes** `experiments/<run>/`

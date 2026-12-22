@@ -15,7 +15,7 @@ not what the plan assumed.
 | Acquired | 2026-12-08 |
 | Location | the Hugging Face cache, outside this repository |
 
-Command: `scripts/fq.py inspect` → exit 0.
+Command: `pipeline/07_app/fq.py inspect` → exit 0.
 Artifact: `artifacts/round05/model-acquisition.json`.
 
 ## Artifact inventory, all seven verified

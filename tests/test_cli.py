@@ -18,7 +18,7 @@ import pytest
 
 from fidelqubee.inference.session import Direction
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fq.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "pipeline" / "07_app" / "fq.py"
 
 
 def _load() -> ModuleType:

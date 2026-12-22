@@ -4,7 +4,7 @@
 UV ?= uv
 # --no-sync: the CPU torch stack is installed by install-train, outside the lock
 PY ?= $(UV) run --no-sync python
-FQ = $(PY) scripts/fq.py
+FQ = $(PY) pipeline/07_app/fq.py
 BEAMS ?= 2
 THREADS ?= $(shell nproc)
 OPTS = --beams $(BEAMS) --threads $(THREADS)
