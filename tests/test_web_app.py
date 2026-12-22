@@ -320,7 +320,23 @@ def test_speech_that_is_not_heard_is_not_translated() -> None:
 
 def test_no_recording_asks_for_one_in_the_source_language() -> None:
     _, status = web.hear(FakeListener(), None, AMH_TO_GAZ.name)
-    assert "Record a sentence in Amharic first." in status
+    assert "Record a sentence in Amharic, then press Stop" in status
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+def test_the_translate_button_uses_the_open_tab() -> None:
+    pytest.importorskip("gradio")
+    gc.collect()
+    listener = FakeListener("Akkam jirtu?")
+    page = web.build_page(FakeSession(), "Model: fake", listener=listener)
+    (submit,) = [f.fn for f in page.fns.values() if f.name == "submit"]
+    spoken = submit("typed", RECORDING, web.SPEAK, GAZ_TO_AMH.name, False)
+    assert spoken[:2] == ("Akkam jirtu?", "<Akkam jirtu?>")
+    typed = submit("typed", RECORDING, web.TYPE, GAZ_TO_AMH.name, False)
+    assert typed[:2] == ("typed", "<typed>")
+    assert listener.calls == ["gaz_Latn"]
+    del page
+    gc.collect()
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")

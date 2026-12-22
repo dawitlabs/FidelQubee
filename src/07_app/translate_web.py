@@ -49,6 +49,8 @@ EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ
 WORD_START = "\u2581"
 SPECIAL = re.compile(r"^(<[^>]+>|[a-z]{3}_[A-Z][a-z]{3})$")
 READY = "The first translation takes the longest."
+TYPE, SPEAK = "type", "speak"
+"""Which input tab is open, so the Translate button knows what to translate."""
 
 FONT = "'Noto Sans', 'Noto Serif Ethiopic', system-ui, sans-serif"
 CSS = f"""
@@ -215,7 +217,9 @@ def hear(listener: Listener, recording: tuple[int, Recording] | None, name: str)
     """What was said in the source language: the text, and a status line."""
     source = direction(name).source
     if recording is None:
-        return "", _status(f"Record a sentence in {LANGUAGES[source]} first.")
+        return "", _status(
+            f"Record a sentence in {LANGUAGES[source]}, then press Stop to finish the recording."
+        )
     rate, samples = recording
     try:
         text = listener.transcribe(rate, samples, source)
@@ -526,16 +530,27 @@ def build_page(
             gr.Audio(label=f"Speak {LANGUAGES[chosen.source]}", value=None),
         )
 
-    def validate(text: str, name: str, _: bool) -> list[dict[str, object]]:
-        reason = refusal(session, text, direction(name))
-        return [gr.validate(not reason, reason), gr.validate(True, ""), gr.validate(True, "")]
+    def validate(
+        text: str, _recording: object, mode: str, name: str, _both: bool
+    ) -> list[dict[str, object]]:
+        # A spoken sentence is checked after it is heard, not before.
+        reason = "" if mode == SPEAK else refusal(session, text, direction(name))
+        return [gr.validate(not reason, reason)] + [gr.validate(True, "")] * 4
 
-    def submit(text: str, name: str, both: bool) -> tuple[str, str, str]:
+    def submit(
+        text: str,
+        recording: tuple[int, Recording] | None,
+        mode: str,
+        name: str,
+        both: bool,
+    ) -> tuple[str, str, str, str]:
+        if mode == SPEAK:
+            return spoken(recording, name, both)
         try:
             result, status, steps = translate_text(session, text, direction(name), compare=both)
         except (ValueError, RuntimeError) as error:
-            return "", _status(f"Not translated. {error}"), ""
-        return result, _status(status), steps
+            return text, "", _status(f"Not translated. {error}"), ""
+        return text, result, _status(status), steps
 
     def spoken(
         recording: tuple[int, Recording] | None, name: str, both: bool
@@ -566,7 +581,7 @@ def build_page(
         )
         with gr.Row(elem_id="panes"):
             with gr.Column(elem_id="input"), gr.Tabs(elem_id="input-mode"):
-                with gr.Tab("⌨️ Type", elem_id="type-tab"):
+                with gr.Tab("⌨️ Type", elem_id="type-tab") as type_tab:
                     source = gr.Textbox(
                         label=LANGUAGES[AMH_TO_GAZ.source],
                         placeholder="One sentence per line",
@@ -574,7 +589,9 @@ def build_page(
                         max_lines=14,
                         autofocus=True,
                     )
-                with gr.Tab("🎤 Speak", elem_id="speak-tab", visible=listener is not None):
+                with gr.Tab(
+                    "🎤 Speak", elem_id="speak-tab", visible=listener is not None
+                ) as speak_tab:
                     microphone = gr.Audio(
                         sources=["microphone", "upload"],
                         type="numpy",
@@ -583,8 +600,8 @@ def build_page(
                     )
                     gr.HTML(
                         '<p class="hint">Press record, say one or two sentences, then '
-                        "stop. What was heard appears in the Type tab and is "
-                        "translated.</p>",
+                        "press <b>Stop</b> (not Pause). What was heard appears in the "
+                        "Type tab and is translated.</p>",
                         elem_id="speak-hint",
                     )
             # A single tab over the output matches the Type and Speak tabs over the
@@ -648,11 +665,15 @@ def build_page(
             [source, output, status, steps],
             show_progress_on=output,
         )
+        # Translate uses whichever tab is open: the typed text or the recording.
+        mode = gr.State(TYPE)
+        type_tab.select(lambda: TYPE, None, mode, queue=False, show_progress="hidden")
+        speak_tab.select(lambda: SPEAK, None, mode, queue=False, show_progress="hidden")
         gr.on(
             [button.click, source.submit],
             submit,
-            [source, way, compare],
-            [output, status, steps],
+            [source, microphone, mode, way, compare],
+            [source, output, status, steps],
             validator=validate,
             show_progress_on=output,
         )
