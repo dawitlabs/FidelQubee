@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 HOST = "127.0.0.1"
 LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
 EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ_TO_AMH.name))
+WORD_START = "\u2581"
 SPECIAL = re.compile(r"^(<[^>]+>|[a-z]{3}_[A-Z][a-z]{3})$")
 READY = "The first translation takes the longest."
 
@@ -109,16 +110,40 @@ CSS = f"""
 #steps ul {{ display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }}
 #steps li {{ margin: 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px;
   background: var(--surface); }}
-#steps h3 {{ font-size: 16px; font-weight: 600; margin: 18px 0 2px; color: var(--ink); }}
-#steps ol.stages {{ list-style: none; margin: 0; padding: 0 0 14px;
-  border-bottom: 1px solid var(--line); }}
-#steps ol.stages > li {{ display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px;
-  padding: 10px 0; margin: 0; border: 0; border-radius: 0; background: none; }}
-#steps .stage {{ font-size: 15px; font-weight: 600; color: var(--accent); }}
-#steps .text {{ font-size: 19px; line-height: 1.5; margin: 0; color: var(--ink);
+#steps h3 {{ font-size: 17px; font-weight: 600; margin: 0; color: var(--ink); }}
+#steps > h3 {{ margin: 20px 0 8px; }}
+#steps ol.cards {{ list-style: none; margin: 12px 0 20px; padding: 0; display: grid; gap: 28px; }}
+#steps ol.cards > li.card {{ position: relative; display: block; margin: 0; padding: 18px 20px;
+  border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
+  background: var(--surface); }}
+#steps ol.cards > li.card + li.card::before {{ content: "↓"; position: absolute; top: -27px;
+  left: 28px; font-size: 20px; line-height: 26px; color: var(--accent); }}
+#steps .head {{ display: flex; gap: 14px; align-items: flex-start; }}
+#steps .badge {{ flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 17px;
+  font-weight: 700; }}
+#steps .summary {{ font-size: 15px; line-height: 1.45; margin: 2px 0 0; color: var(--quiet); }}
+#steps .body {{ margin: 12px 0 0 48px; }}
+#steps .text {{ font-size: 20px; line-height: 1.5; margin: 0; color: var(--ink);
   overflow-wrap: anywhere; }}
-#steps .note {{ font-size: 15px; line-height: 1.5; margin: 4px 0 0; color: var(--quiet); }}
-#steps ul.chips {{ margin-top: 8px; }}
+#steps .before {{ font-size: 15px; margin: 0 0 4px; color: var(--quiet);
+  overflow-wrap: anywhere; }}
+#steps .result {{ margin-top: 10px; font-weight: 600; }}
+#steps details {{ margin: 14px 0 0 48px; }}
+#steps summary {{ cursor: pointer; width: fit-content; font-size: 15px; font-weight: 600;
+  color: var(--accent); }}
+#steps .explain {{ margin-top: 8px; padding: 12px 16px; border-radius: 8px;
+  background: var(--page); font-size: 15px; line-height: 1.6; color: var(--ink); }}
+#steps .explain p {{ margin: 0 0 8px; }}
+#steps .explain p:last-child {{ margin: 0; }}
+#steps ul.rules {{ display: block; margin: 0 0 8px; }}
+#steps ul.rules li {{ border: 0; padding: 2px 0; background: none; color: var(--quiet); }}
+#steps ul.rules li.hit {{ color: var(--ink); font-weight: 600; }}
+#steps ul.split {{ display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }}
+#steps ul.split li {{ border: 0; padding: 0; background: none; font-size: 16px;
+  color: var(--quiet); }}
+#steps ul.split b {{ color: var(--ink); }}
+#steps ul.chips {{ margin-top: 4px; }}
 #steps ul.chips li {{ display: flex; flex-direction: column; align-items: center;
   padding: 3px 9px; font-size: 17px; }}
 #steps ul.chips small {{ font-size: 12px; color: var(--quiet);
@@ -132,7 +157,8 @@ CSS = f"""
 @media (max-width: 480px) {{
   .gradio-container main.app {{ padding: 24px 16px !important; }}
   #translate, #direction label {{ width: 100%; }}
-  #steps dl > div, #steps ol.stages > li {{ grid-template-columns: 1fr; gap: 2px; }}
+  #steps dl > div {{ grid-template-columns: 1fr; gap: 2px; }}
+  #steps .body, #steps details {{ margin-left: 0; }}
 }}
 """
 
@@ -152,6 +178,9 @@ class Translator(Protocol):
     ) -> tuple[Translation, ...]: ...
 
     def tokens(self, ids: Sequence[int]) -> tuple[str, ...]: ...
+
+    @property
+    def vocabulary_size(self) -> int: ...
 
 
 def _lines(text: str) -> list[str]:
@@ -181,70 +210,167 @@ def _chips(session: Translator, ids: Sequence[int]) -> str:
     return f'<ul class="chips">{"".join(chips)}</ul>'
 
 
-def _normalized(session: Translator, result: Translation, language: str) -> str:
-    """What normalization changed in this line, by rule, and what it never touches."""
-    rules = session.preparation.rules(language)
-    if not rules:
-        return '<p class="note">Normalization is switched off for this model.</p>'
-    descriptions = {rule.name: rule.description for rule in rules}
-    audit = session.preparation.audit(result.source, language)
-    changed = [
-        f"{descriptions[name]} ({edits} {'change' if edits == 1 else 'changes'})"
-        for name, edits in audit.edits_by_rule().items()
-        if edits
-    ]
-    notes = [
-        "Changed: " + "; ".join(changed) + "."
-        if changed
-        else f"Already clean: none of the {len(rules)} rules changed anything."
-    ]
-    if language == GAZ_TO_AMH.source:
-        notes.append(
-            "Vowel length and doubled letters are never changed: lafa and laafaa are "
-            "different words."
+def _words(pieces: Sequence[str]) -> list[tuple[str, list[str]]]:
+    """Group subword pieces back into the words they spell, skipping special tokens."""
+    words: list[tuple[str, list[str]]] = []
+    for piece in pieces:
+        if SPECIAL.match(piece):
+            continue
+        if piece.startswith(WORD_START) or not words:
+            words.append((piece.removeprefix(WORD_START), [piece]))
+        else:
+            word, parts = words[-1]
+            words[-1] = (word + piece, [*parts, piece])
+    return words
+
+
+def _split(pieces: Sequence[str], *, joining: bool) -> str:
+    """Each word beside its pieces: word = a + b while tokenizing, a + b → word after."""
+    rows = []
+    for word, parts in _words(pieces):
+        joined = " + ".join(html.escape(part) for part in parts)
+        shown = html.escape(word)
+        rows.append(
+            f"<li>{joined} → <b>{shown}</b></li>"
+            if joining
+            else f"<li><b>{shown}</b> = {joined}</li>"
         )
-    elif "fold_homophones" not in descriptions:
-        notes.append(
+    return f'<ul class="split">{"".join(rows)}</ul>'
+
+
+def _card(number: int, title: str, summary: str, body: str, explanation: str) -> str:
+    return (
+        f'<li class="card"><div class="head"><span class="badge">{number}</span>'
+        f'<div><h3>{title}</h3><p class="summary">{html.escape(summary)}</p></div></div>'
+        f'<div class="body">{body}</div>'
+        f"<details><summary>How this step works</summary>"
+        f'<div class="explain">{explanation}</div></details></li>'
+    )
+
+
+def _input_card(result: Translation, language: str) -> str:
+    words = len(result.source.split())
+    return _card(
+        1,
+        "Input",
+        f"{len(result.source)} characters, {words} {'word' if words == 1 else 'words'} "
+        f"of {language}.",
+        f'<p class="text">{html.escape(result.source)}</p>',
+        "<p>This is exactly what you typed. The page sends each line to the model on its "
+        "own, because NLLB was trained on single sentences and can drop part of a "
+        "paragraph. Everything runs on this computer: nothing you type is stored or sent "
+        "anywhere.</p>",
+    )
+
+
+def _normalize_card(session: Translator, result: Translation, language: str) -> str:
+    rules = session.preparation.rules(language)
+    audit = session.preparation.audit(result.source, language)
+    edits = audit.edits_by_rule()
+    changed = [rule for rule in rules if edits.get(rule.name)]
+    if not rules:
+        summary = "Switched off for this model: the text goes on as typed."
+    elif changed:
+        summary = f"{len(changed)} of {len(rules)} rules changed the text."
+    else:
+        summary = f"Already clean: none of the {len(rules)} rules changed anything."
+    body = f'<p class="text">{html.escape(result.prepared_source)}</p>'
+    if audit.changed:
+        body = f'<p class="before">Before: {html.escape(result.source)}</p>' + body
+    listed = "".join(
+        f'<li class="hit">✓ {html.escape(rule.description)}: '
+        f"{edits[rule.name]} {'change' if edits[rule.name] == 1 else 'changes'}</li>"
+        if edits.get(rule.name)
+        else f"<li>– {html.escape(rule.description)}: nothing to change</li>"
+        for rule in rules
+    )
+    if language == GAZ_TO_AMH.source:
+        kept = (
+            "Vowel length and doubled letters are never changed: lafa and laafaa are "
+            "different words, so changing them would change the meaning."
+        )
+    else:
+        kept = (
             "Letters that sound alike, such as ሠ and ሰ, are kept as written, because "
             "NLLB learned Amharic spelled that way."
         )
-    return "".join(f'<p class="note">{html.escape(note)}</p>' for note in notes)
+    explanation = (
+        "<p>Text typed on phones or copied from the web mixes look-alike characters: "
+        "curly and straight apostrophes, double spaces, invisible characters, and two "
+        "Unicode forms of the same letter. Normalization turns each into one form, so "
+        "the model sees text like the text it learned from. The rules run in this "
+        "order:</p>"
+        + (f'<ul class="rules">{listed}</ul>' if rules else "<p>No rules run for this model.</p>")
+        + f"<p>{html.escape(kept)}</p>"
+    )
+    if not rules:
+        explanation = "<p>Normalization is switched off for this model.</p>"
+    return _card(2, "Normalize", summary, body, explanation)
+
+
+def _tokenize_card(session: Translator, result: Translation, language: str, code: str) -> str:
+    pieces = session.tokens(result.input_ids)
+    words = _words(pieces)
+    subwords = result.input_tokens - 2
+    summary = (
+        f"{len(words)} {'word' if len(words) == 1 else 'words'} became {subwords} "
+        f"{'piece' if subwords == 1 else 'pieces'}, plus 2 special tokens: "
+        f"{result.input_tokens} tokens in all."
+    )
+    explanation = (
+        "<p>The model cannot read letters or words, only numbers. NLLB's tokenizer "
+        f"(SentencePiece) has a vocabulary of {session.vocabulary_size:,} pieces shared by "
+        "200 languages. A common word is one piece; a rarer word is split into smaller "
+        "pieces the vocabulary has. ▁ marks where a word starts, and the number under "
+        "each piece is its id: its row in that vocabulary.</p>"
+        f"<p>The first token, <b>{code}</b>, tells the model the text is {language}. "
+        "The last, <b>&lt;/s&gt;</b>, marks the end. Dashed boxes are these special "
+        "tokens.</p>"
+    )
+    body = _chips(session, result.input_ids) + _split(pieces, joining=False)
+    return _card(3, "Tokenize", summary, body, explanation)
+
+
+def _translate_card(session: Translator, result: Translation, language: str, code: str) -> str:
+    beams = session.settings.num_beams
+    search = (
+        "It takes the most likely piece each time (greedy search)."
+        if beams == 1
+        else f"It uses beam search: at every step it keeps the {beams} most likely "
+        "unfinished translations and returns the best finished one."
+    )
+    summary = (
+        f"{result.generated_tokens} tokens written one at a time in "
+        f"{result.seconds:.1f} seconds, then joined into {language} text."
+    )
+    explanation = (
+        "<p>The model has two halves. The <b>encoder</b> reads all the input tokens at "
+        "once. The <b>decoder</b> then writes the translation one token at a time, each "
+        f"time choosing from all {session.vocabulary_size:,} pieces. {search}</p>"
+        f"<p>It starts from <b>&lt;/s&gt;</b>, and the next token is forced to be "
+        f"<b>{code}</b>. That forced token is what makes the output {language} and not "
+        "another of NLLB's 200 languages. It stops when it writes &lt;/s&gt; again.</p>"
+        "<p>Last, the pieces are joined back into words: each ▁ becomes a space.</p>"
+    )
+    body = (
+        _chips(session, result.generated_ids)
+        + _split(session.tokens(result.generated_ids), joining=True)
+        + f'<p class="text result">{html.escape(result.text)}</p>'
+    )
+    return _card(4, "Translate", summary, body, explanation)
 
 
 def _stages(session: Translator, result: Translation) -> str:
     """The four steps one line went through, with the values the model actually used."""
     way = direction(result.direction_name)
     source, target = LANGUAGES[way.source], LANGUAGES[way.target]
-    beams = session.settings.num_beams
-    search = "greedy search" if beams == 1 else f"beam search, {beams} beams"
-    stages = (
-        ("1 Input", f'<p class="text">{html.escape(result.source)}</p>'),
-        (
-            "2 Normalize",
-            f'<p class="text">{html.escape(result.prepared_source)}</p>'
-            + _normalized(session, result, way.source),
-        ),
-        (
-            "3 Tokenize",
-            f'<p class="note">{result.input_tokens} tokens: the {source} language code '
-            f"{way.source}, {result.input_tokens - 2} subwords and the end token. "
-            "▁ marks the start of a word; the number is the token id.</p>"
-            + _chips(session, result.input_ids),
-        ),
-        (
-            "4 Translate",
-            f'<p class="note">The model starts from &lt;/s&gt; and is forced to write '
-            f"{way.target} next, so the rest comes out in {target}. "
-            f"{search.capitalize()}, {result.seconds:.1f} seconds, "
-            f"{result.generated_tokens} tokens out.</p>"
-            + _chips(session, result.generated_ids)
-            + f'<p class="text">{html.escape(result.text)}</p>',
-        ),
+    cards = (
+        _input_card(result, source),
+        _normalize_card(session, result, way.source),
+        _tokenize_card(session, result, source, way.source),
+        _translate_card(session, result, target, way.target),
     )
-    items = "".join(
-        f'<li><span class="stage">{name}</span><div>{body}</div></li>' for name, body in stages
-    )
-    return f'<ol class="stages">{items}</ol>'
+    return f'<ol class="cards">{"".join(cards)}</ol>'
 
 
 def _steps(session: Translator, results: Sequence[Translation], base: Sequence[Translation]) -> str:

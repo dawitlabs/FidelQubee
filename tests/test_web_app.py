@@ -44,6 +44,7 @@ class FakeSession:
     def __init__(self, tokens_per_line: int = 5, generated: int = 3) -> None:
         self.settings = GenerationSettings(num_beams=2, max_new_tokens=10)
         self.preparation = CONSERVATIVE
+        self.vocabulary_size = 256204
         self.tokens_per_line = tokens_per_line
         self.generated = generated
         self.base_calls = 0
@@ -169,20 +170,38 @@ def test_a_missing_model_is_reported_and_not_raised(
 
 def test_the_four_steps_show_the_values_the_model_used() -> None:
     steps = web.translate_text(FakeSession(), "Akkam jirtu?", GAZ_TO_AMH)[2]
-    for stage in ("1 Input", "2 Normalize", "3 Tokenize", "4 Translate"):
-        assert f'<span class="stage">{stage}</span>' in steps
+    for number, title in enumerate(("Input", "Normalize", "Tokenize", "Translate"), start=1):
+        assert f'<span class="badge">{number}</span><div><h3>{title}</h3>' in steps
     assert f"<small>{MARKUP}</small>" in steps
     assert f'<li class="special">gaz_Latn<small>{INPUT_CODE}</small></li>' in steps
     assert f'<li class="special">amh_Ethi<small>{OUTPUT_CODE}</small></li>' in steps
-    assert "3 tokens" in steps
-    assert "beam search, 2 beams" in steps.lower()
+    assert "3 tokens in all" in steps
+    assert "12 characters, 2 words of Afaan Oromoo" in steps
+
+
+def test_every_step_explains_itself_in_a_dropdown_with_real_numbers() -> None:
+    steps = web.translate_text(FakeSession(), "Akkam jirtu?", GAZ_TO_AMH)[2]
+    assert steps.count("<details><summary>How this step works</summary>") == 4
+    assert "vocabulary of 256,204 pieces" in steps
+    assert "keeps the 2 most likely" in steps
+    assert "forced to be <b>amh_Ethi</b>" in steps
+
+
+def test_pieces_are_grouped_back_into_the_words_they_spell() -> None:
+    pieces = ("gaz_Latn", "\u2581Waa", "'", "ee", "\u2581kee", "</s>")
+    assert web._words(pieces) == [("Waa'ee", ["\u2581Waa", "'", "ee"]), ("kee", ["\u2581kee"])]
+    assert "<b>Waa&#x27;ee</b> = \u2581Waa + &#x27; + ee" in web._split(pieces, joining=False)
+    assert "\u2581Waa + &#x27; + ee → <b>Waa&#x27;ee</b>" in web._split(pieces, joining=True)
 
 
 def test_normalization_names_each_rule_that_changed_the_line() -> None:
     steps = web.translate_text(FakeSession(), "Qu\u2019aana  laafaa", GAZ_TO_AMH)[2]
     assert "Qu&#x27;aana laafaa" in steps
-    assert "apostrophe variants" in steps
-    assert "(1 change)" in steps
+    assert '<p class="before">Before: Qu\u2019aana  laafaa</p>' in steps
+    assert "2 of 5 rules changed the text" in steps
+    assert '<li class="hit">✓ Map apostrophe variants' in steps
+    assert "(hudhaa): 1 change</li>" in steps
+    assert "<li>– Unicode NFC composition: nothing to change</li>" in steps
     assert "lafa and laafaa" in steps
 
 
@@ -196,8 +215,8 @@ def test_a_session_without_normalization_says_so() -> None:
     session = FakeSession()
     session.preparation = RAW
     steps = web.translate_text(session, "Qu\u2019aana", GAZ_TO_AMH)[2]
-    assert "switched off" in steps
-    assert "Changed:" not in steps
+    assert "Switched off for this model" in steps
+    assert "✓" not in steps
 
 
 def test_each_of_several_lines_gets_its_own_steps() -> None:
