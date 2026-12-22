@@ -16,8 +16,8 @@ make test             # unit tests only
 ## Inspecting tokenization
 
 ```
-python pipeline/07_app/fq.py inspect --text "ሰላም ለሁላችሁ"
-python pipeline/07_app/fq.py inspect --text "Akkam jirtu"
+python src/07_app/fq.py inspect --text "ሰላም ለሁላችሁ"
+python src/07_app/fq.py inspect --text "Akkam jirtu"
 ```
 
 Prints the pieces, the ids, the fertility and any unknown tokens. This is the command that
@@ -27,9 +27,9 @@ the local Hugging Face cache.
 ## Translating
 
 ```
-python pipeline/07_app/fq.py amharic --text "ሰላም ለሁላችሁ"
-python pipeline/07_app/fq.py oromo   --text "Akkam jirtu"
-python pipeline/07_app/fq.py amharic --text "..." --adapter experiments/round06-nllb-lora-r8-pilot-b/checkpoint-40
+python src/07_app/fq.py amharic --text "ሰላም ለሁላችሁ"
+python src/07_app/fq.py oromo   --text "Akkam jirtu"
+python src/07_app/fq.py amharic --text "..." --adapter experiments/round06-nllb-lora-r8-pilot-b/checkpoint-40
 ```
 
 Expect 11 to 23 seconds per sentence on four CPU cores. The direction is named by the verb
@@ -38,7 +38,7 @@ and never detected.
 ## Model metadata
 
 ```
-python pipeline/07_app/fq.py metadata
+python src/07_app/fq.py metadata
 ```
 
 Prints base model, revision, parameter counts, whether an adapter is loaded, and library
@@ -47,8 +47,8 @@ versions. Use this during a demonstration to prove which model is answering.
 ## Evaluation
 
 ```
-python pipeline/07_app/fq.py benchmark --direction amh_Ethi-gaz_Latn --limit 40
-python pipeline/07_app/fq.py score --predictions <path>
+python src/07_app/fq.py benchmark --direction amh_Ethi-gaz_Latn --limit 40
+python src/07_app/fq.py score --predictions <path>
 ```
 
 A full 1,012-row devtest pass in both directions is an estimated 26.08 hours on this machine.
@@ -66,7 +66,7 @@ the quality report. Requires the raw corpora, of which only TICO-19 and OPUS Wik
 ## Training
 
 ```
-python -m fidelqubee.training.run --config configs/round06-pilot.json
+python -m fidelqubee.training.run --config data/configs/round06-pilot.json
 ```
 
 Asserts authorization against the training manifest before writing anything, verifies the

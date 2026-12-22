@@ -48,7 +48,7 @@ corpus.
 
 ## The corpus pipeline
 
-@@fig corpus-pipeline | The fifteen stages of `pipeline/02_clean/build_corpus.py`, in the order the code executes them. Two orderings differ from the Round 01 plan and both matter: normalization runs before language identification, so every later stage compares normalized text; and a leakage-resolution stage runs after splitting, because one class of leak is only visible once splits exist. **MEASURED structure**, read from the implementation. | corpus-pipeline.dot | 60%
+@@fig corpus-pipeline | The fifteen stages of `src/02_clean/build_corpus.py`, in the order the code executes them. Two orderings differ from the Round 01 plan and both matter: normalization runs before language identification, so every later stage compares normalized text; and a leakage-resolution stage runs after splitting, because one class of leak is only visible once splits exist. **MEASURED structure**, read from the implementation. | corpus-pipeline.dot | 60%
 
 @@tbl pipeline-stages | The fifteen stages and what each one guarantees. The guarantee column is what the stage asserts, not what it hopes.
 | # | Stage | Guarantee |

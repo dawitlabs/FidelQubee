@@ -9,7 +9,7 @@ browser interface of Chapter 18 is specified and not built.
 @@tbl layers | The system's layers, what each is responsible for, and its state. **MEASURED**: read from the repository.
 | Layer | Responsibility | State |
 |---|---|---|
-| `pipeline/07_app/fq.py` | Command-line entry point: `inspect`, `amharic`, `oromo`, `benchmark`, `score`, `metadata` | Built |
+| `src/07_app/fq.py` | Command-line entry point: `inspect`, `amharic`, `oromo`, `benchmark`, `score`, `metadata` | Built |
 | `fidelqubee.inference` | Direction resolution, snapshot resolution, library version capture, refusals | Built |
 | `fidelqubee.normalization` | `AmharicNormalizer`, `OromoNormalizer`, profiles | Built |
 | `fidelqubee.tokenization` | Language id verification, conditioning, arrangement checks | Built |
@@ -52,7 +52,7 @@ English-conditioned generation happens.
 
 ## Commands
 
-@@tbl commands | The command-line surface. **MEASURED**: `pipeline/07_app/fq.py`. Exit codes are part of the contract: 0 success, 1 a refusal with a reason, 2 a usage error.
+@@tbl commands | The command-line surface. **MEASURED**: `src/07_app/fq.py`. Exit codes are part of the contract: 0 success, 1 a refusal with a reason, 2 a usage error.
 | Command | What it does |
 |---|---|
 | `fq inspect` | Shows tokenization of a sentence: pieces, ids, fertility, unknown tokens |

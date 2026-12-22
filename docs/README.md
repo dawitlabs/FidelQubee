@@ -13,11 +13,12 @@ material they were written from.
 | [research/](research) | What was found: dataset registry, baseline and adaptation results, decoding and dialect studies |
 | [decisions/](decisions) | Architecture decision records, ADR-001 to ADR-008: what was chosen, and why |
 | [charts/](charts) | The figures the round reports use, one folder per round |
+| [moved-paths.md](moved-paths.md) | Where each script quoted in an older report lives now |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to work on the project: environment, checks, research integrity rules, commit format |
 | [gotchas.md](gotchas.md) | Traps found by running into them, and how to avoid them |
 | [releases/](releases) | The manifest of the published corpus release |
 | [journal/](journal) | The day-one working journal, kept as written |
 
 The round reports, journal and release manifest are records of what was run at the time,
 so they quote script paths from before the scripts moved into
-[`pipeline/`](../pipeline). [`scripts/README.md`](../scripts/README.md#paths-quoted-in-older-reports)
-maps each old path to its new place.
+[`src/`](../src). [moved-paths.md](moved-paths.md) maps each old path to its new place.

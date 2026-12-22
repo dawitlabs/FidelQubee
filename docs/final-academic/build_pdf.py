@@ -18,8 +18,8 @@ Usage:
     python3 docs/final-academic/build_pdf.py              # all three documents
     python3 docs/final-academic/build_pdf.py report       # one document
 
-It lives beside its sources rather than in scripts/ because scripts/ is covered by
-`ruff check src tests scripts` and by mypy's strict `files` list, and a document
+It lives beside its sources rather than in src/ because src/ is covered by
+`ruff check src tests` and by mypy's strict `files` list, and a document
 builder is not part of the project's typed surface.
 """
 

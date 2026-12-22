@@ -7,7 +7,7 @@ negative.
 ## One command
 
 ```bash
-uv run python scripts/research/build_tokenizer_artifacts.py
+uv run python src/research/build_tokenizer_artifacts.py
 ```
 
 It runs the authorized-manifest build, the Round 03 verification, the pretrained

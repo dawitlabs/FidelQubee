@@ -3,7 +3,7 @@
 Choosing generation settings on development data, then freezing them.
 
 ```bash
-nice -n 19 uv run python scripts/research/decoding_experiments.py --sentences 16 --threads 2
+nice -n 19 uv run python src/research/decoding_experiments.py --sentences 16 --threads 2
 ```
 
 Artifact: `artifacts/round05/decoding-experiments.json`.

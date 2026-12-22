@@ -552,22 +552,22 @@ TICO-19 ships official `dev` and `test` splits. Both are honoured:
 ```bash
 # 1. Acquire. Streams, verifies checksums, reuses existing files, exits 1 if
 #    any registered source is incomplete.
-uv run python pipeline/01_collect/acquire_corpora.py
+uv run python src/01_collect/acquire_corpora.py
 
 # 2. Fit and measure the language-identification model.
-uv run python scripts/research/evaluate_langid.py
+uv run python src/research/evaluate_langid.py
 
 # 3. Build the corpus. Reserves benchmarks first, then normalizes, identifies,
 #    filters, deduplicates, decontaminates, splits and runs the leakage gate.
 #    Writes nothing if the gate fails.
-uv run python pipeline/02_clean/build_corpus.py
+uv run python src/02_clean/build_corpus.py
 
 # 4. Tokenizer feasibility, on training-split records only.
-uv run python scripts/research/tokenizer_feasibility.py
+uv run python src/research/tokenizer_feasibility.py
 
 # 5. Charts and the human-review worksheet.
-uv run python scripts/research/corpus_charts.py
-uv run python scripts/research/review_sample.py --size 120 --include-quarantine
+uv run python src/research/corpus_charts.py
+uv run python src/research/review_sample.py --size 120 --include-quarantine
 ```
 
 Re-running step 1 reports `reused` for every file and makes no network request,

@@ -181,6 +181,6 @@ no change, so a run's audit trail has a fixed shape. This is what the Gradio
 - Seed from `FIDELQUBEE_SEED`, default 42.
 - **The Unicode database version is part of the environment**, because
   normalization is character-level. The pinned 3.13.18 ships Unicode **15.1.0**;
-  system 3.14.8 ships 16.0.0. `scripts/environment_report.py` reports it.
+  system 3.14.8 ships 16.0.0. `src/tools/environment_report.py` reports it.
   Tests assert against the *running* database, so they stay correct across
   versions instead of pinning an expectation that silently rots.

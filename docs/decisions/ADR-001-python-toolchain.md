@@ -88,6 +88,6 @@ exit 0.
 
 The pinned 3.13.18 ships Unicode **15.1.0** while system 3.14.8 ships **16.0.0**.
 Since normalization is character-level, the Unicode database version is part of
-the environment. It is reported by `scripts/environment_report.py`, and tests
+the environment. It is reported by `src/tools/environment_report.py`, and tests
 assert against the running database rather than hardcoded expectations. See
 [`../methodology/reproducibility.md`](../methodology/reproducibility.md) §2.

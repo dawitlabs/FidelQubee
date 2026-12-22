@@ -207,7 +207,7 @@ def test_parse_decisions_rejects_an_unknown_right() -> None:
 
 
 def test_shipped_decisions_file_parses_and_is_all_pending() -> None:
-    payload = json.loads(Path("configs/rights-decisions.json").read_text(encoding="utf-8"))
+    payload = json.loads(Path("data/configs/rights-decisions.json").read_text(encoding="utf-8"))
     decisions = licensing.parse_decisions(payload)
     assert decisions
     assert all(d.status is DecisionStatus.PENDING for d in decisions), (

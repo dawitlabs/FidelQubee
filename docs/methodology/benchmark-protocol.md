@@ -41,7 +41,7 @@ open('data/benchmarks/flores200.jsonl')))"` → `{'dev': 997, 'devtest': 1012}`.
 One revision, recorded before any configuration-selection experiment ran:
 
 **Development experiments run on a `dev` subset, not all 997 sentences.**
-`scripts/research/decoding_experiments.py` defaults to 40 sentences per direction, giving
+`src/research/decoding_experiments.py` defaults to 40 sentences per direction, giving
 7 configurations × 2 directions × 40 = 560 translations. The reason is measured
 cost, not convenience: see
 [baseline-results.md](../research/baseline-results.md) for the per-sentence

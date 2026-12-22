@@ -7,7 +7,7 @@
 | Python | `.python-version` pins 3.13; `requires-python = ">=3.13,<3.14"` makes a wrong interpreter fail at resolution |
 | Dependencies | `uv.lock`, committed. CI runs `uv sync --frozen` and `uv lock --check` |
 | Interpreter install | `uv python install` reads `.python-version` |
-| Measured environment | `scripts/environment_report.py` |
+| Measured environment | `src/tools/environment_report.py` |
 
 Verified in Round 01: `uv sync --extra eval --group dev` resolved **160
 packages** on CPython 3.13.18, and `uv lock --check` passes.
@@ -21,7 +21,7 @@ Python 3.14.8 ships **16.0.0**.
 
 Mitigations:
 
-1. `scripts/environment_report.py` reports `unicodedata.unidata_version`, so it
+1. `src/tools/environment_report.py` reports `unicodedata.unidata_version`, so it
    appears in every environment record.
 2. Tests assert against the **running** database rather than hardcoded
    expectations. `test_every_homophone_mapping_is_between_assigned_ethiopic_characters`

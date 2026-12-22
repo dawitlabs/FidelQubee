@@ -54,7 +54,7 @@ environment variable, which is what `TensorBoardCallback` documents; the
 
 ## Resume
 
-`pipeline/04_train/train_adapter.py --resume` passes the latest checkpoint to
+`src/04_train/train_adapter.py --resume` passes the latest checkpoint to
 `Trainer.train(resume_from_checkpoint=...)`, which restores the adapter weights,
 the optimizer moments, the scheduler position, the RNG states and
 `global_step`. What it does not restore is anything this project holds outside
@@ -79,7 +79,7 @@ rule is `fidelqubee.training.checkpoints.latest_checkpoint`, with
 `src/fidelqubee/` rather than in the script so a test can reach it without the
 training stack installed. Round 06's pilot wrote `checkpoint-20` and
 `checkpoint-40`, both two digits, so the ordering it recorded was right by
-accident; `configs/round06/nllb-lora-r8-pilot.json` writes 40, 80 and 113 and is
+accident; `data/configs/round06/nllb-lora-r8-pilot.json` writes 40, 80 and 113 and is
 the case that is not. A resume with no checkpoint at all is refused rather than
 starting from scratch under a run reported as resumed.
 
@@ -96,7 +96,7 @@ with per-epoch saving produces exactly one checkpoint, which is why the local
 pilot sets an interval: it gives the resume test something to resume from and
 the selection rule more than one candidate.
 
-Nothing is deleted on failure. `pipeline/04_train/train_adapter.py` exits non-zero and
+Nothing is deleted on failure. `src/04_train/train_adapter.py` exits non-zero and
 leaves every checkpoint, log and artifact in place, because a failed run's
 checkpoints are the evidence about why it failed.
 
@@ -130,7 +130,7 @@ approval and a licence review. Nothing in this round publishes it.
 
 ## Remote runs
 
-`pipeline/06_export/remote_train.py` writes the same layout under its own output directory
+`src/06_export/remote_train.py` writes the same layout under its own output directory
 and the same card, so an adapter trained on a Kaggle GPU is attachable and
 auditable through exactly the path a local one is. It resumes from its own
 checkpoints the same way.

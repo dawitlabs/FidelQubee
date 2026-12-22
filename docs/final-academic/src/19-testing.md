@@ -68,7 +68,7 @@ verdict about the code. pytest's exit codes 4 and 5 are now treated as neither p
 **The third, which no mutation could have found.** The remote transfer gate decides whether
 corpus text may be uploaded to a notebook host at all, and Round 06 reported it as held. No
 test had ever entered its refusing branch. The branch sat inside
-`pipeline/06_export/export_remote_package.py`, which cannot be imported without the training stack, so
+`src/06_export/export_remote_package.py`, which cannot be imported without the training stack, so
 the only test over the rule pinned the contents of a constant and never drove a refusal. A
 mutation campaign cannot find that, because a mutation is scored by whether named tests go
 red and no test was looking. The rule now lives in `fidelqubee.governance.transfer`, the

@@ -49,7 +49,7 @@ of corpora.
 ### Round 03: resolved per source, and the gate fails
 
 ```bash
-uv run python scripts/research/audit_licensing.py   # artifacts/round03/licensing-inventory.json
+uv run python src/research/audit_licensing.py   # artifacts/round03/licensing-inventory.json
 ```
 
 Each source was resolved against its **underlying rights holder**, not its
@@ -288,7 +288,7 @@ license wherever a result derived from it appears.
 | Project threshold for custom vocabulary work | 10,000 sides |
 
 Round 05 grew the authorized corpus by vetting a separately licensed source, not
-by resolving the 11,251 refusals. `pipeline/04_train/build_training_manifest.py` still
+by resolving the 11,251 refusals. `src/04_train/build_training_manifest.py` still
 exits 1 because `sufficient_for_custom_vocabulary` is still false, and the gate
 was not weakened to let the new records through -- they passed it.
 
@@ -318,11 +318,11 @@ the measurements above are the demonstration.
 reviewers. The consequence for this round specifically:
 
 **No output of the model is described as a correct translation anywhere.**
-`pipeline/05_eval/smoke_translate.py` reports only mechanical string properties and says
+`src/05_eval/smoke_translate.py` reports only mechanical string properties and says
 so inside its own output payload. The English glosses on its probe sentences are
 labelled author-supplied and not native-speaker validated: they record what a
 probe was *meant* to express, which is a different claim from what it does
-express. `pipeline/05_eval/error_inventory.py` keeps a `human_confirmed` evidence class
+express. `src/05_eval/error_inventory.py` keeps a `human_confirmed` evidence class
 that is empty by construction, and reports the categories needing a reviewer as
 unmeasured rather than as zero.
 
@@ -368,7 +368,7 @@ refused with `training_permission_unresolved`. An unresolved licence is not
 permission.
 
 `UsageRight.DATASET_REDISTRIBUTION` gates transfer to a remote service, and
-`pipeline/06_export/export_remote_package.py` checks it before writing a single example out
+`src/06_export/export_remote_package.py` checks it before writing a single example out
 of the repository. Measured: `permitted` for `tico19` (CC0-1.0),
 `conditional` for `opus_wikimedia` (CC-BY-SA-4.0, and GFDL upstream),
 `unknown` or `prohibited` for everything else. The transferable set is
@@ -411,7 +411,7 @@ position above is what that decision rests on.
 ### No paid compute
 
 No GPU time, storage or service was purchased. The remote path targets free
-Kaggle and Colab tiers, and `pipeline/06_export/remote_train.py` refuses to run on a device
+Kaggle and Colab tiers, and `src/06_export/remote_train.py` refuses to run on a device
 with less than 7 GiB of VRAM rather than silently falling back to something that
 would have to be paid for.
 

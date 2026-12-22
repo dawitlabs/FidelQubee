@@ -9,13 +9,13 @@ errors on collection and none of them runs. ``docs/gotchas.md`` records the
 rule: anything a test needs lives under ``src/fidelqubee/``, not behind the
 training stack and not in a script.
 
-**The checkpoint ordering was lexicographic.** ``pipeline/04_train/train_adapter.py``,
-``pipeline/04_train/train_smoke.py`` and ``pipeline/06_export/remote_train.py`` recorded a run's
+**The checkpoint ordering was lexicographic.** ``src/04_train/train_adapter.py``,
+``src/04_train/train_smoke.py`` and ``src/06_export/remote_train.py`` recorded a run's
 checkpoints as ``sorted(path.name for path in ...)``, which puts
 ``checkpoint-113`` before ``checkpoint-40``.
 Round 06's pilot wrote ``checkpoint-20`` and ``checkpoint-40``, both two digits,
 so the ordering was never exercised and the recorded list happened to be right.
-The committed ``configs/round06/nllb-lora-r8-pilot.json`` is the case that
+The committed ``data/configs/round06/nllb-lora-r8-pilot.json`` is the case that
 breaks it: one epoch at 113 optimizer steps saving every 40 writes 40, 80 and
 113, and the list a reader takes the final checkpoint from reads
 ``['checkpoint-113', 'checkpoint-40', 'checkpoint-80']``. The run is fine and
@@ -23,7 +23,7 @@ the record is wrong, which is the same shape as this round's 39-versus-40
 finding.
 
 **The committed configurations were never loaded by a test.** Three files under
-``configs/round06/`` carry a recorded ``content_hash``, and
+``data/configs/round06/`` carry a recorded ``content_hash``, and
 :meth:`ExperimentConfig.read` refuses a file whose hash does not match the
 fields beside it. Nothing checked that the committed files pass their own gate.
 
@@ -51,7 +51,7 @@ from fidelqubee.training.config import ConfigError, ExperimentConfig, optimizer_
 from fidelqubee.training.errors import TrainingError
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_DIR = ROOT / "configs" / "round06"
+CONFIG_DIR = ROOT / "data" / "configs" / "round06"
 
 TRAIN_EXAMPLES = 1_820
 """Directional training examples in the Round 06 manifest, from the round report."""
@@ -272,13 +272,13 @@ def test_the_first_pilot_configuration_is_the_case_that_crosses_a_digit_boundary
 
 # --- the standalone remote trainer carries its own copy ----------------------
 
-REMOTE_TRAINER = Path("pipeline/06_export/remote_train.py")
+REMOTE_TRAINER = Path("src/06_export/remote_train.py")
 
 
 def test_the_remote_trainer_records_its_checkpoints_in_step_order() -> None:
     """The third copy of the defect, gated the way its sibling already is.
 
-    ``pipeline/06_export/remote_train.py`` is standalone on purpose -- it runs on a Kaggle
+    ``src/06_export/remote_train.py`` is standalone on purpose -- it runs on a Kaggle
     or Colab box where this package is not installed -- so it cannot import
     ``fidelqubee.training.checkpoints`` and carries its own copy of the rule,
     exactly as it carries its own copy of the accumulation fix that

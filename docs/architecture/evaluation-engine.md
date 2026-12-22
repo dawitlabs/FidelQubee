@@ -78,7 +78,7 @@ and falls back to `source_record_id`. The two loaded benchmarks have
 non-overlapping identifier sets and different content hashes, asserted by test.
 
 `devtest` is read by exactly one script, the final benchmark run.
-`scripts/research/decoding_experiments.py` hard-codes `dev` and records
+`src/research/decoding_experiments.py` hard-codes `dev` and records
 `devtest_was_read: false`.
 
 ## Metrics
@@ -121,8 +121,8 @@ direction-dependent:
 | `shuffled_reference` | 0.103 | **16.389** | 0.052 | **5.665** |
 | `empty` | 0.000 | 0.000 | 0.000 | 0.000 |
 
-Commands: `pipeline/07_app/fq.py score --split dev --limit 200 --controls`, or
-`pipeline/05_eval/run_baseline.py`, which runs both directions.
+Commands: `src/07_app/fq.py score --split dev --limit 200 --controls`, or
+`src/05_eval/run_baseline.py`, which runs both directions.
 
 What each row establishes:
 

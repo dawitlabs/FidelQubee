@@ -40,8 +40,8 @@ machine saying no.
 ### 2. Tokenization, two minutes
 
 ```
-python pipeline/07_app/fq.py inspect --text "ሰላም ለሁላችሁ"
-python pipeline/07_app/fq.py inspect --text "Akkam jirtu"
+python src/07_app/fq.py inspect --text "ሰላም ለሁላችሁ"
+python src/07_app/fq.py inspect --text "Akkam jirtu"
 ```
 
 Point at the pieces and the fertility. Then show the measured failure: the hudhaa written as
@@ -51,7 +51,7 @@ known failure and its mitigation is stronger than demonstrating only success.
 ### 3. Architecture, two minutes
 
 ```
-python pipeline/07_app/fq.py metadata
+python src/07_app/fq.py metadata
 ```
 
 616,253,440 total, 1,179,648 trainable, 0.191423%, 144 adapter tensors across 72 modules.
@@ -75,7 +75,7 @@ the floors: 16.39 and 5.67, and the source-copy control under 1.2.
 ### 6. Live translation, two minutes
 
 ```
-python pipeline/07_app/fq.py amharic --text "ሰላም ለሁላችሁ"
+python src/07_app/fq.py amharic --text "ሰላም ለሁላችሁ"
 ```
 
 **Warn the audience that this takes 11 to 23 seconds**, and say why: four CPU cores, no GPU,

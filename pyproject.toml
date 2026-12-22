@@ -96,7 +96,7 @@ quote-style = "double"
 
 [tool.mypy]
 python_version = "3.13"
-files = ["src", "tests", "scripts", "pipeline"]
+files = ["src", "tests"]
 mypy_path = ["."]
 # artifacts/ holds generated copies of scripts, so an ad-hoc `mypy .` would
 # collect them. The exported trainer is also renamed on the way out, because

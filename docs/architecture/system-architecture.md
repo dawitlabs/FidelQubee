@@ -127,7 +127,7 @@ decontamination is a pipeline stage before normalization, not a review step.
 meaningful without the unadapted model measured on the same test set with the
 same metric configuration. The baseline is a deliverable, not a formality.
 
-**Estimates and measurements are never mixed.** `scripts/environment_report.py`
+**Estimates and measurements are never mixed.** `src/tools/environment_report.py`
 reports only what it reads from the running system. GPU memory estimates live in
 documentation, labelled, with the arithmetic shown.
 

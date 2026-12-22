@@ -287,7 +287,7 @@ class Release:
             "known_limitations": [dict(item) for item in self.known_limitations],
             "reproduction": {
                 "from": "the source files listed above, obtained under their own licences",
-                "command": "uv run python pipeline/02_clean/build_release.py",
+                "command": "uv run python src/02_clean/build_release.py",
                 "verify": (
                     "rebuild and compare content_hashes.order_independent; a match "
                     "proves the same sentences were produced by the same transformations"
