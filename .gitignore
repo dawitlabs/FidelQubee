@@ -70,8 +70,7 @@ data/raw/opus_wikimedia_xml/*
 !data/raw/opus_wikimedia_xml/om.zip
 
 # Model checkpoints and large artifacts
-artifacts/*
-!artifacts/README.md
+/artifacts/
 *.bin
 *.safetensors
 *.ckpt

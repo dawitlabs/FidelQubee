@@ -39,8 +39,7 @@ FidelQubee/
 ├── tests/             automated checks
 ├── data/              raw, clean and benchmark data, corpus counts, and configs/
 ├── models/            NLLB-200 checkpoint notes, LoRA adapters, custom tokenizers
-├── results/           BLEU, chrF++ and tokenizer comparisons
-├── artifacts/         everything the pipeline generates (not in Git)
+├── results/           BLEU, chrF++ and tokenizer comparisons, and what runs generate
 └── docs/              the final reports, round reports, methodology and research
 ```
 
