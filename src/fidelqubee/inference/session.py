@@ -161,18 +161,27 @@ class Preparation:
         was trained on unfolded Amharic, so folding moves the input away from
         the distribution the checkpoint knows. Available because Phase F asks
         for the comparison to be measured rather than asserted.
+    :param wordspace_punctuation: read Amharic ፡፡ as the full stop ። and ፡
+        between digits as a time's colon, instead of turning both into spaces.
     """
 
     name: str
     normalize: bool
     fold_homophones: bool = False
+    wordspace_punctuation: bool = False
+
+    def _amharic(self) -> AmharicNormalizer:
+        return AmharicNormalizer(
+            fold_homophones=self.fold_homophones,
+            wordspace_punctuation=self.wordspace_punctuation,
+        )
 
     def rules(self, language: str) -> tuple[Rule, ...]:
         """The rules this preparation runs on ``language``, in order; none for raw."""
         if not self.normalize:
             return ()
         if language == AMHARIC:
-            return AmharicNormalizer(fold_homophones=self.fold_homophones).rules
+            return self._amharic().rules
         return OromoNormalizer(lowercase=False).rules
 
     def audit(self, text: str, language: str) -> NormalizationResult:
@@ -184,18 +193,22 @@ class Preparation:
         if not self.normalize:
             return NormalizationResult(raw=text, text=text, applied=())
         if language == AMHARIC:
-            return AmharicNormalizer(fold_homophones=self.fold_homophones).normalize(text)
+            return self._amharic().normalize(text)
         return OromoNormalizer(lowercase=False).normalize(text)
 
     def prepare(self, text: str, language: str) -> str:
         return self.audit(text, language).text
 
     def describe(self) -> dict[str, object]:
+        # Named only when on, so the three preparations that existed before it
+        # keep the configuration hash their predictions were stored under.
+        punctuation = {"reads_wordspace_punctuation": True} if self.wordspace_punctuation else {}
         return {
             "name": self.name,
             "normalizes_input": self.normalize,
             "folds_amharic_homophones": self.fold_homophones,
             "modifies_references": False,
+            **punctuation,
         }
 
 
