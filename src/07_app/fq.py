@@ -42,6 +42,7 @@ from fidelqubee.evaluation.runner import (
     run,
     subset,
 )
+from fidelqubee.inference import sentences
 from fidelqubee.inference.artifacts import ArtifactError, resolve
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
@@ -214,10 +215,13 @@ def _read_line(prompt: str) -> str | None:
 
 def chat(args: argparse.Namespace) -> int:
     session = _session(args)
+    session.warm()
 
     def translate_one(text: str, direction: Direction) -> str:
-        result = session.translate([text], direction)[0]
-        return f"{result.text}   [{result.seconds:.1f}s]"
+        # One sentence per input, as the model was trained; see translate_web.py.
+        results = session.translate(sentences.split(text, direction.source), direction)
+        seconds = sum(result.seconds for result in results)
+        return f"{' '.join(result.text for result in results)}   [{seconds:.1f}s]"
 
     chat_loop(translate_one, _read_line, print)
     return 0
