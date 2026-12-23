@@ -29,6 +29,7 @@ from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
     GAZ_TO_AMH,
+    LENGTH_MARGIN,
     MAX_INPUT_TOKENS,
     RAW,
     Direction,
@@ -352,3 +353,29 @@ def test_direction_names_round_trip() -> None:
     for candidate in (AMH_TO_GAZ, GAZ_TO_AMH):
         assert direction(candidate.name) is candidate
         assert candidate.reversed_name == Direction(candidate.target, candidate.source).name
+
+
+def test_the_length_limit_follows_the_longest_input_only_when_asked() -> None:
+    fixed = GenerationSettings(max_new_tokens=200)
+    assert fixed.new_token_limit(10) == 200
+    scaled = GenerationSettings(max_new_tokens=200, length_ratio=2.0)
+    assert scaled.new_token_limit(10) == 20 + LENGTH_MARGIN
+    assert scaled.new_token_limit(500) == 200, "never above the fixed limit"
+    # Named only when set, so stored benchmark configurations keep their hash.
+    assert "length_ratio" not in fixed.describe()
+    assert scaled.describe()["length_ratio"] == 2.0
+    assert "length_ratio" not in scaled.to_kwargs(), "generate() does not take it"
+
+
+def test_each_translation_records_the_limit_it_was_given(session: TranslationSession) -> None:
+    capped = replace(
+        session, settings=GenerationSettings(num_beams=1, max_new_tokens=200, length_ratio=0.5)
+    )
+    results = capped.translate(AMHARIC_PROBES, AMH_TO_GAZ)
+    longest = max(t.input_tokens for t in results)
+    limit = capped.settings.new_token_limit(longest)
+    assert limit < 200
+    for result in results:
+        assert result.new_token_limit == limit
+        assert result.generated_tokens <= limit + 1  # plus the decoder's start token
+    assert results[0].reached_limit(fallback=999) == (results[0].generated_tokens >= limit)
