@@ -40,6 +40,7 @@ from fidelqubee.inference.session import (
     _check_against_model_vocabulary,
     _check_source_language,
     direction,
+    quantize_weights,
 )
 from fidelqubee.tokenization.pretrained import AMHARIC, GAZ, NLLB_DIR, load_nllb
 
@@ -353,6 +354,35 @@ def test_direction_names_round_trip() -> None:
     for candidate in (AMH_TO_GAZ, GAZ_TO_AMH):
         assert direction(candidate.name) is candidate
         assert candidate.reversed_name == Direction(candidate.target, candidate.source).name
+
+
+def _float_linear_layers(model: torch.nn.Module) -> list[str]:
+    return [name for name, module in model.named_modules() if type(module) is torch.nn.Linear]
+
+
+def _once_per_sentence(name: str) -> bool:
+    """The encoder and the cached cross-attention keys and values: kept in 32 bits."""
+    name = name.removesuffix(".base_layer")
+    return ".encoder." in name or name.endswith(("encoder_attn.k_proj", "encoder_attn.v_proj"))
+
+
+def test_a_quantized_adapter_can_still_be_switched_off(session: TranslationSession) -> None:
+    config = LoraConfig(r=4, target_modules=["q_proj", "v_proj"], init_lora_weights="gaussian")
+    peft_model = get_peft_model(copy.deepcopy(session.model), config)
+    for name, weight in peft_model.named_parameters():
+        if "lora_B" in name:
+            torch.nn.init.constant_(weight, 5.0)
+    peft_model.eval()
+    adapted = replace(session, model=quantize_weights(peft_model))
+    # PEFT reads the adapter matrices' weight tensors, so those stay float.
+    kept = _float_linear_layers(adapted.model)
+    assert any(".lora_" in name for name in kept)
+    assert all(".lora_" in name or _once_per_sentence(name) for name in kept), kept
+
+    base = replace(session, model=quantize_weights(copy.deepcopy(session.model)))
+    published = [t.text for t in base.translate(AMHARIC_PROBES, AMH_TO_GAZ)]
+    assert [t.text for t in adapted.translate(AMHARIC_PROBES, AMH_TO_GAZ)] != published
+    assert [t.text for t in adapted.translate_with_base(AMHARIC_PROBES, AMH_TO_GAZ)] == published
 
 
 def test_the_length_limit_follows_the_longest_input_only_when_asked() -> None:

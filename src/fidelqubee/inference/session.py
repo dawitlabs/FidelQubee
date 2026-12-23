@@ -27,6 +27,7 @@ from __future__ import annotations
 import functools
 import math
 import time
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -125,6 +126,100 @@ The checkpoint's ``max_position_embeddings`` is 1024 and the tokenizer's
 is deliberately half the model's: no sentence in any benchmark or corpus here
 comes close, and a 1024-token input on four CPU cores costs minutes. Truncation
 is reported per sentence rather than silently accepted."""
+
+
+class QuantizationUnavailableError(RuntimeError):
+    """This torch cannot store the model's weights as 8-bit integers."""
+
+
+def quantize_weights(model: PreTrainedModel | PeftModel) -> PreTrainedModel | PeftModel:
+    """Store the weights of the layers that run for every token as 8-bit integers, in place.
+
+    **Why it is fast.** Generating one token reads every decoder weight and the
+    1024 x 256,206 output projection once, to do very little arithmetic with each,
+    so on a CPU the time goes into moving weights from memory. 8-bit weights are a
+    quarter of the bytes. Activations are quantized on the fly for each call
+    (dynamic quantization), so nothing needs calibrating, and each output row of a
+    weight has its own scale (per channel), which is what keeps the output
+    projection's 256,206 rows apart.
+
+    **What stays in full precision.** The encoder, and the decoder's
+    cross-attention keys and values over its output, run once per sentence
+    rather than once per token, so quantizing them buys little time. Measured on
+    100 FLORES-200 dev sentences each way, keeping them in 32 bits changed
+    chrF++ against the full-precision model by -0.66 (Amharic to Afaan Oromoo)
+    and +0.01 (the other way), where quantizing every layer changed it by -0.50
+    and -0.48; all four intervals include zero.
+
+    **Why it is never used for a benchmark.** It changes the numbers the model
+    computes, slightly, and a reported score has to be of the published
+    checkpoint. Chapter 14 of the final report turned it down for that reason
+    and named it as the right step for a translator people use, which is this.
+
+    A LoRA adapter's own small matrices keep full precision: PEFT reads their
+    ``weight`` tensors directly, and they are a negligible share of the work. The
+    layers they adapt are quantized, so switching the adapter off still gives
+    the published checkpoint, in 8 bits.
+
+    :raises QuantizationUnavailableError: if this torch has no dynamic
+        quantization, which it deprecates in favour of a separate package.
+    """
+    import torch  # noqa: PLC0415
+
+    try:
+        from torch.ao.quantization import (  # noqa: PLC0415
+            per_channel_dynamic_qconfig,
+            quantize_dynamic,
+        )
+    except ImportError as error:
+        raise QuantizationUnavailableError(
+            f"torch {torch.__version__} has no dynamic quantization ({error})"
+        ) from error
+    if not {"x86", "fbgemm"} & set(torch.backends.quantized.supported_engines):
+        raise QuantizationUnavailableError(
+            "this CPU has no 8-bit matrix kernels in torch: "
+            f"{torch.backends.quantized.supported_engines}"
+        )
+    layers = {
+        name: per_channel_dynamic_qconfig
+        for name, module in model.named_modules()
+        if isinstance(module, torch.nn.Linear)
+        and not _is_lora_matrix(name)
+        and _runs_per_token(name)
+    }
+    with warnings.catch_warnings():
+        # torch warns that this API is deprecated, once per process. It still
+        # works, and the error above is what happens when it stops existing.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.filterwarnings("ignore", message=r"torch\.quantize_per_", category=UserWarning)
+        try:
+            # torch leaves quantize_dynamic unannotated.
+            quantized = quantize_dynamic(  # type: ignore[no-untyped-call]
+                model, layers, dtype=torch.qint8, inplace=True
+            )
+        except (RuntimeError, NotImplementedError) as error:
+            raise QuantizationUnavailableError(f"quantization failed: {error}") from error
+    return quantized  # type: ignore[no-any-return]
+
+
+def _is_lora_matrix(name: str) -> bool:
+    return any(part.startswith("lora_") for part in name.split("."))
+
+
+def _runs_per_token(name: str) -> bool:
+    """Whether a linear layer runs once for every generated token.
+
+    The output projection and the decoder do. The encoder does not, and neither
+    do the decoder's cross-attention key and value projections, which read the
+    encoder's output once and are cached. A PEFT wrapper's ``base_layer`` is
+    judged by the layer it wraps.
+    """
+    parts = name.removesuffix(".base_layer").split(".")
+    if parts[-1] == "lm_head":
+        return True
+    if "decoder" not in parts:
+        return False
+    return parts[-2:] not in (["encoder_attn", "k_proj"], ["encoder_attn", "v_proj"])
 
 
 class DirectionError(ValueError):
