@@ -151,6 +151,9 @@ make help                       # every command
 
 Each command loads the model first: about 9 s and 5 GB of RAM on a 4-core CPU, plus a
 one-time 16 s integrity check of the weights. `make chat` loads it once for many sentences.
+The translating commands then store the weights in 8 bits (about 13 s) and translate a
+sentence in about 2 s, one sentence at a time and without repeating themselves; `benchmark`
+never does. What each of these changes measured is in [`src/07_app`](src/07_app/README.md#faster-and-closer-to-the-meaning).
 
 ## Heavier dependency groups
 
