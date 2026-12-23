@@ -16,7 +16,7 @@ from types import ModuleType
 
 import pytest
 
-from fidelqubee.inference.session import Direction
+from fidelqubee.inference.session import LENGTH_RATIO, NO_REPEAT_NGRAM, Direction
 
 SCRIPT = Path(__file__).resolve().parents[1] / "src" / "07_app" / "fq.py"
 
@@ -61,7 +61,28 @@ def test_deterministic_decoding_is_the_default() -> None:
     settings = fq._settings(args)
     assert settings.to_kwargs()["do_sample"] is False
     assert settings.num_beams == 4
-    assert args.preparation == "conservative"
+    assert args.preparation == "punctuated", "the translator reads ፡፡ as ።"
+    assert fq.build_parser().parse_args(["benchmark"]).preparation == "conservative"
+
+
+def test_only_the_translating_commands_are_made_fast() -> None:
+    """benchmark and score keep the decoding every reported score was measured with."""
+    parser = fq.build_parser()
+    for command in (["amharic", "ሰላም"], ["oromo", "Akkam"], ["chat"], ["metadata"]):
+        args = parser.parse_args(command)
+        assert fq._interactive(args)
+        assert args.full_precision is False
+        settings = fq._settings(args)
+        assert settings.length_ratio == LENGTH_RATIO
+        assert settings.no_repeat_ngram_size == NO_REPEAT_NGRAM
+    for command in (["benchmark"], ["score"]):
+        args = parser.parse_args(command)
+        assert not fq._interactive(args)
+        settings = fq._settings(args)
+        assert settings.length_ratio is None
+        assert settings.no_repeat_ngram_size == 0
+    with pytest.raises(SystemExit):
+        parser.parse_args(["benchmark", "--full-precision"])
 
 
 def test_the_prediction_path_names_every_setting_it_depends_on(tmp_path: Path) -> None:
