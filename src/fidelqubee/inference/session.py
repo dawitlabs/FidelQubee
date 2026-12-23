@@ -107,6 +107,16 @@ length."""
 LENGTH_MARGIN = 16
 """Tokens added to the ratio limit, so a one-word input may still be answered in a phrase."""
 
+NO_REPEAT_NGRAM = 4
+"""The translator never writes the same four tokens twice in one sentence.
+
+NLLB-200 at 600M sometimes falls into a loop, writing one word until the length
+limit: 3 of 200 FLORES-200 dev sentences did. Blocking a repeated 4-gram stops
+the loop where it starts. Measured on 100 dev sentences each way with the
+translator's 8-bit weights, chrF++ rose by 1.06 (95% interval 0.17 to 2.21) from
+Amharic to Afaan Oromoo and by 0.13 (-0.27 to 0.55) the other way. Benchmarks
+keep 0, the setting every reported score used."""
+
 MAX_INPUT_TOKENS = 512
 """Input length ceiling, in content tokens.
 
