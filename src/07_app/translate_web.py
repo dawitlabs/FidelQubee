@@ -30,7 +30,11 @@ from fidelqubee.inference.recognition import (
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     GAZ_TO_AMH,
+    INT8,
+    LENGTH_RATIO,
     MAX_INPUT_TOKENS,
+    NO_REPEAT_NGRAM,
+    PUNCTUATED,
     Direction,
     GenerationSettings,
     Preparation,
@@ -53,7 +57,7 @@ LANGUAGES = {AMH_TO_GAZ.source: "Amharic", GAZ_TO_AMH.source: "Afaan Oromoo"}
 EXAMPLES = (("ሰላም ለሁላችሁ", AMH_TO_GAZ.name), ("Akkam jirtu?", GAZ_TO_AMH.name))
 WORD_START = "\u2581"
 SPECIAL = re.compile(r"^(<[^>]+>|[a-z]{3}_[A-Z][a-z]{3})$")
-READY = "The first translation takes the longest."
+READY = "Type a sentence, or several, then press Translate."
 TYPE, SPEAK = "type", "speak"
 """Which input tab is open, so the Translate button knows what to translate."""
 
@@ -545,9 +549,14 @@ def model_summary(session: TranslationSession) -> str:
         if session.adapter
         else "as published, without this project's LoRA adapter"
     )
+    weights = (
+        "weights stored in 8 bits for speed"
+        if session.weights == INT8
+        else "full-precision weights"
+    )
     return (
         f"Model: {model.repo_id}, {adapter}. Revision {model.revision[:12]}, "
-        f"{session.settings.strategy}. "
+        f"{session.settings.strategy}, {weights}. "
         "Translations can be wrong, so check them with a speaker."
     )
 
@@ -752,22 +761,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--threads", type=int)
     parser.add_argument("--port", type=int, default=7860)
     parser.add_argument(
+        "--full-precision",
+        action="store_true",
+        help="keep the weights in 32 bits: slower, and the numbers every report measured",
+    )
+    parser.add_argument(
         "--no-voice",
         action="store_true",
         help="hide speech input and the button that reads translations aloud",
     )
     args = parser.parse_args(argv)
 
-    print("loading model, about 10 seconds...", file=sys.stderr, flush=True)
+    print("loading model, about 15 seconds...", file=sys.stderr, flush=True)
     try:
         session = TranslationSession.load(
-            settings=GenerationSettings(num_beams=args.beams),
+            settings=GenerationSettings(
+                num_beams=args.beams,
+                length_ratio=LENGTH_RATIO,
+                no_repeat_ngram_size=NO_REPEAT_NGRAM,
+            ),
+            preparation=PUNCTUATED,
             threads=args.threads,
             adapter=args.adapter,
+            quantize=not args.full_precision,
         )
     except (ArtifactError, AdapterError) as error:
         print(f"blocked: {error}", file=sys.stderr)
         return 1
+    if session.quantization_note:
+        print(f"full precision: {session.quantization_note}", file=sys.stderr)
+    # The first translation in a process is the slowest; do it before anyone waits.
+    print("warming up the model...", file=sys.stderr, flush=True)
+    session.warm()
     speaker = None if args.no_voice else Speaker()
     listener = None if args.no_voice else Transcriber()
     # Loading the voices, the romanizer and the recognizer takes about a minute.

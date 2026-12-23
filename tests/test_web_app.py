@@ -16,7 +16,9 @@ from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
     GAZ_TO_AMH,
+    LENGTH_RATIO,
     MAX_INPUT_TOKENS,
+    NO_REPEAT_NGRAM,
     RAW,
     Direction,
     GenerationSettings,
@@ -50,6 +52,11 @@ class FakeSession:
         self.base_calls = 0
         self.base_text = "base"
         self.calls: list[tuple[list[str], Direction]] = []
+        self.quantization_note: str | None = None
+        self.warmed = False
+
+    def warm(self) -> None:
+        self.warmed = True
 
     def count_tokens(self, text: str, language: str) -> int:
         assert text and language
@@ -145,13 +152,30 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     gradio = pytest.importorskip("gradio")
     gc.collect()
     launched: dict[str, object] = {}
-    monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
+    loaded: dict[str, object] = {}
+    fake = FakeSession()
+
+    def load(**options: object) -> FakeSession:
+        loaded.update(options)
+        return fake
+
+    monkeypatch.setattr(web.TranslationSession, "load", load)
     monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
     monkeypatch.setattr(web, "Speaker", FakeSpeaker)
     monkeypatch.setattr(web, "Transcriber", FakeListener)
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0
+    # Fast by default: 8-bit weights, a length limit that follows the input, and
+    # the slow first translation done before the page opens.
+    assert loaded.pop("quantize") is True
+    settings = loaded["settings"]
+    assert isinstance(settings, GenerationSettings)
+    assert settings.length_ratio == LENGTH_RATIO
+    assert settings.no_repeat_ngram_size == NO_REPEAT_NGRAM
+    assert fake.warmed
+    assert web.main(["--port", "7861", "--full-precision"]) == 0
+    assert loaded.pop("quantize") is False
     assert launched["server_name"] == "127.0.0.1"
     assert launched["share"] is False
     assert launched["run_history"] is False
