@@ -33,7 +33,12 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from fidelqubee.inference.session import Direction, Translation, TranslationSession
+from fidelqubee.inference.session import (
+    FULL_PRECISION,
+    Direction,
+    Translation,
+    TranslationSession,
+)
 
 PROGRESS_EVERY = 5
 """Batches between progress reports. A silent long run is indistinguishable from
@@ -228,6 +233,10 @@ def configuration_hash(session: TranslationSession, benchmark: Benchmark) -> str
     settings, and a resumed adapted run would silently accept the baseline's
     predictions as its own.
     """
+    # Quantized weights compute different numbers, so they are part of the
+    # identity; they are named only when used, so every full-precision run keeps
+    # the hash its predictions were stored under.
+    weights = {} if session.weights == FULL_PRECISION else {"weights": session.weights}
     payload = json.dumps(
         {
             "model": session.artifacts.repo_id,
@@ -237,6 +246,7 @@ def configuration_hash(session: TranslationSession, benchmark: Benchmark) -> str
             "preparation": session.preparation.describe(),
             "benchmark": benchmark.content_sha256,
             "direction": benchmark.direction.name,
+            **weights,
         },
         sort_keys=True,
     )
