@@ -163,6 +163,7 @@ class Preparation:
         for the comparison to be measured rather than asserted.
     :param wordspace_punctuation: read Amharic ፡፡ as the full stop ። and ፡
         between digits as a time's colon, instead of turning both into spaces.
+        See :data:`PUNCTUATED`.
     """
 
     name: str
@@ -215,7 +216,16 @@ class Preparation:
 RAW = Preparation("raw", normalize=False)
 CONSERVATIVE = Preparation("conservative", normalize=True)
 FOLDED = Preparation("folded", normalize=True, fold_homophones=True)
-PREPARATIONS: tuple[Preparation, ...] = (RAW, CONSERVATIVE, FOLDED)
+PUNCTUATED = Preparation("punctuated", normalize=True, wordspace_punctuation=True)
+"""Conservative, and Amharic ፡፡ and 9፡30 read as ። and 9:30: what the translator uses.
+
+FLORES-200 writes ፡፡ for ። on 41 of its 997 Amharic dev lines, and ፡ in times.
+:data:`CONSERVATIVE` turns both into spaces, so the sentence loses its end and the
+time becomes two numbers. On the 54 dev lines with ፡, translated to Afaan Oromoo
+with the translator's settings, this preparation raised chrF++ by 0.89 (95%
+interval -0.76 to 2.32) and improved 36 sentences against 17. Benchmarks keep
+:data:`CONSERVATIVE`, the preparation every reported score used."""
+PREPARATIONS: tuple[Preparation, ...] = (RAW, CONSERVATIVE, FOLDED, PUNCTUATED)
 
 
 @dataclass(frozen=True, slots=True)
