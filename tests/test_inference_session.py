@@ -29,6 +29,7 @@ from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
     GAZ_TO_AMH,
+    INT8,
     LENGTH_MARGIN,
     MAX_INPUT_TOKENS,
     RAW,
@@ -364,6 +365,22 @@ def _once_per_sentence(name: str) -> bool:
     """The encoder and the cached cross-attention keys and values: kept in 32 bits."""
     name = name.removesuffix(".base_layer")
     return ".encoder." in name or name.endswith(("encoder_attn.k_proj", "encoder_attn.v_proj"))
+
+
+def test_quantized_weights_still_translate_in_the_requested_direction(
+    session: TranslationSession,
+) -> None:
+    quantized = replace(session, model=quantize_weights(copy.deepcopy(session.model)), weights=INT8)
+    kept = _float_linear_layers(quantized.model)
+    assert kept, "the encoder stays in full precision"
+    assert all(_once_per_sentence(name) for name in kept), kept
+    assert "lm_head" not in kept, "the output projection runs for every token"
+    assert len(_float_linear_layers(session.model)) > len(kept), "the original is left alone"
+    for probes, way in ((AMHARIC_PROBES, AMH_TO_GAZ), (OROMO_PROBES, GAZ_TO_AMH)):
+        for result in quantized.translate(probes, way):
+            assert result.input_ids[0] == quantized.language_id(way.source)
+            assert result.generated_ids[1] == quantized.language_id(way.target)
+    assert quantized.describe()["weights"] == INT8
 
 
 def test_a_quantized_adapter_can_still_be_switched_off(session: TranslationSession) -> None:

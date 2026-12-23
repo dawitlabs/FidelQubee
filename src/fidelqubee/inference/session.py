@@ -118,6 +118,9 @@ translator's 8-bit weights, chrF++ rose by 1.06 (95% interval 0.17 to 2.21) from
 Amharic to Afaan Oromoo and by 0.13 (-0.27 to 0.55) the other way. Benchmarks
 keep 0, the setting every reported score used."""
 
+FULL_PRECISION = "float32"
+INT8 = "int8"
+
 MAX_INPUT_TOKENS = 512
 """Input length ceiling, in content tokens.
 
@@ -466,18 +469,20 @@ class SessionTimings:
 
     tokenizer_seconds: float = 0.0
     model_seconds: float = 0.0
+    quantize_seconds: float = 0.0
     generation_calls: int = 0
     sentences: int = 0
     generation_seconds: float = 0.0
 
     @property
     def cold_load_seconds(self) -> float:
-        return self.tokenizer_seconds + self.model_seconds
+        return self.tokenizer_seconds + self.model_seconds + self.quantize_seconds
 
     def describe(self) -> dict[str, object]:
         return {
             "cold_tokenizer_load_seconds": round(self.tokenizer_seconds, 4),
             "cold_model_load_seconds": round(self.model_seconds, 4),
+            "cold_quantize_seconds": round(self.quantize_seconds, 4),
             "cold_load_seconds": round(self.cold_load_seconds, 4),
             "generation_calls": self.generation_calls,
             "sentences_translated": self.sentences,
@@ -511,6 +516,10 @@ class TranslationSession:
     baseline run and an adapted run over the same benchmark and the same
     generation settings hash identically, and ``--resume`` would read one
     model's predictions into the other's file."""
+    weights: str = FULL_PRECISION
+    """How the linear layers' weights are stored: :data:`FULL_PRECISION` or :data:`INT8`."""
+    quantization_note: str | None = None
+    """Why quantization was asked for and not applied, or ``None``."""
 
     @classmethod
     def load(
@@ -522,6 +531,7 @@ class TranslationSession:
         settings: GenerationSettings | None = None,
         threads: int | None = None,
         adapter: Path | None = None,
+        quantize: bool = False,
     ) -> TranslationSession:
         """Load the checkpoint once and validate its language conditioning.
 
@@ -537,6 +547,10 @@ class TranslationSession:
             checkpoint before the adapter is attached, because PEFT checks
             none of them and an adapter on the wrong base translates badly for
             a reason no artifact would record.
+        :param quantize: store the linear layers' weights as 8-bit integers,
+            for the translator and never for a benchmark: see :func:`quantize_weights`.
+            If this torch cannot, the session keeps full precision and says why
+            in :attr:`quantization_note`.
         :raises LanguageIdMismatchError: if the tokenizer's language ids
             disagree with the published checkpoint, which is Round 04's defect
             and is rejected here before any weight is read.
@@ -585,6 +599,16 @@ class TranslationSession:
         model.eval()
         timings.model_seconds = time.perf_counter() - start
 
+        weights, note = FULL_PRECISION, None
+        if quantize:
+            start = time.perf_counter()
+            try:
+                model = quantize_weights(model)
+                weights = INT8
+            except QuantizationUnavailableError as error:
+                note = str(error)
+            timings.quantize_seconds = time.perf_counter() - start
+
         return cls(
             model=model,
             tokenizer=tokenizer,
@@ -593,6 +617,8 @@ class TranslationSession:
             settings=settings or GenerationSettings(),
             timings=timings,
             adapter=identity,
+            weights=weights,
+            quantization_note=note,
         )
 
     def language_id(self, language: str) -> int:
@@ -743,6 +769,8 @@ class TranslationSession:
             "timings": self.timings.describe(),
             "adapter": self.adapter,
             "fine_tuned": self.adapter is not None,
+            "weights": self.weights,
+            "quantization_note": self.quantization_note,
             "max_input_tokens": MAX_INPUT_TOKENS,
             "torch_threads": _torch_threads(),
             "language_ids": {language: self.language_id(language) for language in (AMHARIC, GAZ)},
