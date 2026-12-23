@@ -6,8 +6,11 @@ UV ?= uv
 PY ?= $(UV) run --no-sync python
 FQ = $(PY) src/07_app/fq.py
 BEAMS ?= 2
-THREADS ?= $(shell nproc)
-OPTS = --beams $(BEAMS) --threads $(THREADS)
+# Empty: torch's default, one thread per physical core. The 8-bit translator is
+# faster that way than with one per hyperthread (nproc): 1.7 s against 2.2 s a
+# sentence, measured on a 2-core, 4-thread laptop. THREADS=4 to override.
+THREADS ?=
+OPTS = --beams $(BEAMS) $(if $(THREADS),--threads $(THREADS))
 ADAPTER ?= experiments/round06-nllb-lora-r8-pilot-b/adapter
 MODEL_REVISION = f8d333a098d19b4fd9a8b18f94170487ad3f821d
 # Keep in step with VOICES in src/fidelqubee/inference/speech.py.

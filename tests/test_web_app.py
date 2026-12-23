@@ -16,7 +16,9 @@ from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
     GAZ_TO_AMH,
+    LENGTH_RATIO,
     MAX_INPUT_TOKENS,
+    NO_REPEAT_NGRAM,
     RAW,
     Direction,
     GenerationSettings,
@@ -50,6 +52,11 @@ class FakeSession:
         self.base_calls = 0
         self.base_text = "base"
         self.calls: list[tuple[list[str], Direction]] = []
+        self.quantization_note: str | None = None
+        self.warmed = False
+
+    def warm(self) -> None:
+        self.warmed = True
 
     def count_tokens(self, text: str, language: str) -> int:
         assert text and language
@@ -145,13 +152,30 @@ def test_the_page_stays_on_this_machine_and_keeps_nothing(
     gradio = pytest.importorskip("gradio")
     gc.collect()
     launched: dict[str, object] = {}
-    monkeypatch.setattr(web.TranslationSession, "load", lambda **_: FakeSession())
+    loaded: dict[str, object] = {}
+    fake = FakeSession()
+
+    def load(**options: object) -> FakeSession:
+        loaded.update(options)
+        return fake
+
+    monkeypatch.setattr(web.TranslationSession, "load", load)
     monkeypatch.setattr(FakeSession, "adapter", None, raising=False)
     monkeypatch.setattr(web, "model_summary", lambda _: "Model: fake")
     monkeypatch.setattr(web, "Speaker", FakeSpeaker)
     monkeypatch.setattr(web, "Transcriber", FakeListener)
     monkeypatch.setattr(gradio.Blocks, "launch", lambda _, **options: launched.update(options))
     assert web.main(["--port", "7861"]) == 0
+    # Fast by default: 8-bit weights, a length limit that follows the input, and
+    # the slow first translation done before the page opens.
+    assert loaded.pop("quantize") is True
+    settings = loaded["settings"]
+    assert isinstance(settings, GenerationSettings)
+    assert settings.length_ratio == LENGTH_RATIO
+    assert settings.no_repeat_ngram_size == NO_REPEAT_NGRAM
+    assert fake.warmed
+    assert web.main(["--port", "7861", "--full-precision"]) == 0
+    assert loaded.pop("quantize") is False
     assert launched["server_name"] == "127.0.0.1"
     assert launched["share"] is False
     assert launched["run_history"] is False
@@ -221,6 +245,21 @@ def test_a_session_without_normalization_says_so() -> None:
     steps = web.translate_text(session, "Qu\u2019aana", GAZ_TO_AMH)[2]
     assert "Switched off for this model" in steps
     assert "✓" not in steps
+
+
+def test_a_line_of_several_sentences_is_translated_one_sentence_at_a_time() -> None:
+    session = FakeSession()
+    text, _, steps = web.translate_text(session, "Akkam jirta? Nagaa dha.\nDr. Abbaa", GAZ_TO_AMH)
+    assert session.calls == [(["Akkam jirta?", "Nagaa dha.", "Dr. Abbaa"], GAZ_TO_AMH)]
+    assert text == "<Akkam jirta?> <Nagaa dha.>\n<Dr. Abbaa>"
+    assert "<h3>Line 1, sentence 2</h3>" in steps
+    assert "<h3>Line 2</h3>" in steps
+
+
+def test_amharic_splits_at_the_full_stop_however_it_is_typed() -> None:
+    session = FakeSession()
+    web.translate_text(session, "ሰላም ነው። ደህና ነህ፡፡ እሺ", AMH_TO_GAZ)
+    assert session.calls == [(["ሰላም ነው።", "ደህና ነህ፡፡", "እሺ"], AMH_TO_GAZ)]
 
 
 def test_each_of_several_lines_gets_its_own_steps() -> None:

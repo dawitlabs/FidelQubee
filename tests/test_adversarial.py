@@ -34,7 +34,9 @@ from fidelqubee.evaluation.runner import (
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
+    FULL_PRECISION,
     GAZ_TO_AMH,
+    INT8,
     RAW,
     DirectionError,
     GenerationSettings,
@@ -290,6 +292,7 @@ class TestConfigurationIdentity:
         revision: str = "f8d333a",
         preparation: str = "conservative",
         adapter: str | None = None,
+        weights: str = FULL_PRECISION,
     ) -> TranslationSession:
         stand_in = SimpleNamespace(
             artifacts=SimpleNamespace(
@@ -298,6 +301,7 @@ class TestConfigurationIdentity:
             settings=GenerationSettings(num_beams=beams),
             preparation=CONSERVATIVE if preparation == "conservative" else RAW,
             adapter=adapter,
+            weights=weights,
         )
         # configuration_hash reads five attributes and calls no method of the
         # real class, so a structural stand-in is the narrower test subject: a
@@ -324,6 +328,14 @@ class TestConfigurationIdentity:
         assert configuration_hash(
             self._session(adapter="experiments/run-a/adapter"), bench
         ) != configuration_hash(self._session(adapter="experiments/run-b/adapter"), bench)
+
+    def test_quantized_weights_change_the_hash(self) -> None:
+        # The translator's int8 weights compute different numbers, so their
+        # predictions must never resume into a full-precision file.
+        bench = _benchmark(4)
+        assert configuration_hash(self._session(weights=INT8), bench) != configuration_hash(
+            self._session(), bench
+        )
 
     def test_a_different_beam_count_changes_the_hash(self) -> None:
         bench = _benchmark(4)

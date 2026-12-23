@@ -42,11 +42,15 @@ from fidelqubee.evaluation.runner import (
     run,
     subset,
 )
+from fidelqubee.inference import sentences
 from fidelqubee.inference.artifacts import ArtifactError, resolve
 from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     GAZ_TO_AMH,
+    LENGTH_RATIO,
+    NO_REPEAT_NGRAM,
     PREPARATIONS,
+    PUNCTUATED,
     Direction,
     GenerationSettings,
     Preparation,
@@ -66,11 +70,26 @@ def _preparation(name: str) -> Preparation:
     raise SystemExit(f"unknown preparation {name!r}; have {[p.name for p in PREPARATIONS]}")
 
 
+def _interactive(args: argparse.Namespace) -> bool:
+    """Whether this command translates for a person rather than for a score.
+
+    Those commands store weights in 8 bits unless given ``--full-precision``,
+    stop output that runs past twice the input's length, never repeat four
+    tokens in a row, and prepare text with :data:`PUNCTUATED` unless given
+    ``--preparation``. ``benchmark`` and ``score`` do none of these, so every
+    reported number stays the published checkpoint's under its registered
+    decoding.
+    """
+    return hasattr(args, "full_precision")
+
+
 def _settings(args: argparse.Namespace) -> GenerationSettings:
     return GenerationSettings(
         num_beams=args.beams,
         max_new_tokens=args.max_new_tokens,
         length_penalty=args.length_penalty,
+        length_ratio=LENGTH_RATIO if _interactive(args) else None,
+        no_repeat_ngram_size=NO_REPEAT_NGRAM if _interactive(args) else 0,
     )
 
 
@@ -80,12 +99,16 @@ def _session(args: argparse.Namespace) -> TranslationSession:
         file=sys.stderr,
         flush=True,
     )
-    return TranslationSession.load(
+    session = TranslationSession.load(
         preparation=_preparation(args.preparation),
         settings=_settings(args),
         threads=args.threads,
         adapter=getattr(args, "adapter", None),
+        quantize=_interactive(args) and not args.full_precision,
     )
+    if session.quantization_note:
+        print(f"full precision: {session.quantization_note}", file=sys.stderr)
+    return session
 
 
 def _predictions_path(args: argparse.Namespace, direction: Direction) -> Path:
@@ -146,7 +169,7 @@ def translate(args: argparse.Namespace, target: Direction) -> int:
             print(
                 f"  [{translation.input_tokens} in, {translation.generated_tokens} out, "
                 f"forced_bos={translation.forced_bos_token_id}, "
-                f"{translation.seconds:.2f}s, {session.settings.strategy}]"
+                f"{translation.seconds:.2f}s, {session.settings.strategy}, {session.weights}]"
             )
             if translation.truncated:
                 print("  WARNING: input was truncated; this translates part of the sentence")
@@ -192,10 +215,13 @@ def _read_line(prompt: str) -> str | None:
 
 def chat(args: argparse.Namespace) -> int:
     session = _session(args)
+    session.warm()
 
     def translate_one(text: str, direction: Direction) -> str:
-        result = session.translate([text], direction)[0]
-        return f"{result.text}   [{result.seconds:.1f}s]"
+        # One sentence per input, as the model was trained; see translate_web.py.
+        results = session.translate(sentences.split(text, direction.source), direction)
+        seconds = sum(result.seconds for result in results)
+        return f"{' '.join(result.text for result in results)}   [{seconds:.1f}s]"
 
     chat_loop(translate_one, _read_line, print)
     return 0
@@ -363,6 +389,15 @@ def _common(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _fast(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(preparation=PUNCTUATED.name)
+    parser.add_argument(
+        "--full-precision",
+        action="store_true",
+        help="keep the weights in 32 bits: slower, and the numbers every reported score measured",
+    )
+
+
 def _benchmark_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--benchmark", type=Path, default=BENCHMARK)
     parser.add_argument("--split", default="dev", choices=("dev", "devtest"))
@@ -390,6 +425,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     meta = sub.add_parser("metadata", help="session configuration, after loading the model")
     _common(meta)
+    _fast(meta)
 
     for name, help_text in (
         ("amharic", "translate Amharic into Afaan Oromoo"),
@@ -399,8 +435,11 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("sentences", nargs="+")
         command.add_argument("--json", action="store_true")
         _common(command)
+        _fast(command)
 
-    _common(sub.add_parser("chat", help="load the model once, then translate line by line"))
+    chatting = sub.add_parser("chat", help="load the model once, then translate line by line")
+    _common(chatting)
+    _fast(chatting)
 
     bench = sub.add_parser("benchmark", help="translate a benchmark split")
     _benchmark_args(bench)

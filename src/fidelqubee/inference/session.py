@@ -25,9 +25,11 @@ magnitude, and reporting an average over both would describe neither.
 from __future__ import annotations
 
 import functools
+import math
 import time
+import warnings
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -94,6 +96,34 @@ def _torch_threads() -> int:
     return int(torch.get_num_threads())
 
 
+LENGTH_RATIO = 2.0
+"""The output-length ratio the translator uses: see :attr:`GenerationSettings.length_ratio`.
+
+Measured on FLORES-200 dev and devtest, 4,036 sentence pairs in both directions:
+no reference translation is longer than 1.98 times its source in tokens, and the
+median is 1.07 (Amharic to Afaan Oromoo) and 0.94 (the other way). Twice the
+source plus :data:`LENGTH_MARGIN` therefore never cuts a translation of normal
+length."""
+
+LENGTH_MARGIN = 16
+"""Tokens added to the ratio limit, so a one-word input may still be answered in a phrase."""
+
+NO_REPEAT_NGRAM = 4
+"""The translator never writes the same four tokens twice in one sentence.
+
+NLLB-200 at 600M sometimes falls into a loop, writing one word until the length
+limit: 3 of 200 FLORES-200 dev sentences did. Blocking a repeated 4-gram stops
+the loop where it starts. Measured on 100 dev sentences each way with the
+translator's 8-bit weights, chrF++ rose by 1.06 (95% interval 0.17 to 2.21) from
+Amharic to Afaan Oromoo and by 0.13 (-0.27 to 0.55) the other way. Benchmarks
+keep 0, the setting every reported score used."""
+
+FULL_PRECISION = "float32"
+INT8 = "int8"
+
+WARM_UP: tuple[tuple[str, str], ...] = (("ሰላም ለሁላችሁ", AMHARIC), ("Akkam jirtu?", GAZ))
+"""One short sentence per source language, translated once by :meth:`TranslationSession.warm`."""
+
 MAX_INPUT_TOKENS = 512
 """Input length ceiling, in content tokens.
 
@@ -102,6 +132,100 @@ The checkpoint's ``max_position_embeddings`` is 1024 and the tokenizer's
 is deliberately half the model's: no sentence in any benchmark or corpus here
 comes close, and a 1024-token input on four CPU cores costs minutes. Truncation
 is reported per sentence rather than silently accepted."""
+
+
+class QuantizationUnavailableError(RuntimeError):
+    """This torch cannot store the model's weights as 8-bit integers."""
+
+
+def quantize_weights(model: PreTrainedModel | PeftModel) -> PreTrainedModel | PeftModel:
+    """Store the weights of the layers that run for every token as 8-bit integers, in place.
+
+    **Why it is fast.** Generating one token reads every decoder weight and the
+    1024 x 256,206 output projection once, to do very little arithmetic with each,
+    so on a CPU the time goes into moving weights from memory. 8-bit weights are a
+    quarter of the bytes. Activations are quantized on the fly for each call
+    (dynamic quantization), so nothing needs calibrating, and each output row of a
+    weight has its own scale (per channel), which is what keeps the output
+    projection's 256,206 rows apart.
+
+    **What stays in full precision.** The encoder, and the decoder's
+    cross-attention keys and values over its output, run once per sentence
+    rather than once per token, so quantizing them buys little time. Measured on
+    100 FLORES-200 dev sentences each way, keeping them in 32 bits changed
+    chrF++ against the full-precision model by -0.66 (Amharic to Afaan Oromoo)
+    and +0.01 (the other way), where quantizing every layer changed it by -0.50
+    and -0.48; all four intervals include zero.
+
+    **Why it is never used for a benchmark.** It changes the numbers the model
+    computes, slightly, and a reported score has to be of the published
+    checkpoint. Chapter 14 of the final report turned it down for that reason
+    and named it as the right step for a translator people use, which is this.
+
+    A LoRA adapter's own small matrices keep full precision: PEFT reads their
+    ``weight`` tensors directly, and they are a negligible share of the work. The
+    layers they adapt are quantized, so switching the adapter off still gives
+    the published checkpoint, in 8 bits.
+
+    :raises QuantizationUnavailableError: if this torch has no dynamic
+        quantization, which it deprecates in favour of a separate package.
+    """
+    import torch  # noqa: PLC0415
+
+    try:
+        from torch.ao.quantization import (  # noqa: PLC0415
+            per_channel_dynamic_qconfig,
+            quantize_dynamic,
+        )
+    except ImportError as error:
+        raise QuantizationUnavailableError(
+            f"torch {torch.__version__} has no dynamic quantization ({error})"
+        ) from error
+    if not {"x86", "fbgemm"} & set(torch.backends.quantized.supported_engines):
+        raise QuantizationUnavailableError(
+            "this CPU has no 8-bit matrix kernels in torch: "
+            f"{torch.backends.quantized.supported_engines}"
+        )
+    layers = {
+        name: per_channel_dynamic_qconfig
+        for name, module in model.named_modules()
+        if isinstance(module, torch.nn.Linear)
+        and not _is_lora_matrix(name)
+        and _runs_per_token(name)
+    }
+    with warnings.catch_warnings():
+        # torch warns that this API is deprecated, once per process. It still
+        # works, and the error above is what happens when it stops existing.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        warnings.filterwarnings("ignore", message=r"torch\.quantize_per_", category=UserWarning)
+        try:
+            # torch leaves quantize_dynamic unannotated.
+            quantized = quantize_dynamic(  # type: ignore[no-untyped-call]
+                model, layers, dtype=torch.qint8, inplace=True
+            )
+        except (RuntimeError, NotImplementedError) as error:
+            raise QuantizationUnavailableError(f"quantization failed: {error}") from error
+    return quantized  # type: ignore[no-any-return]
+
+
+def _is_lora_matrix(name: str) -> bool:
+    return any(part.startswith("lora_") for part in name.split("."))
+
+
+def _runs_per_token(name: str) -> bool:
+    """Whether a linear layer runs once for every generated token.
+
+    The output projection and the decoder do. The encoder does not, and neither
+    do the decoder's cross-attention key and value projections, which read the
+    encoder's output once and are cached. A PEFT wrapper's ``base_layer`` is
+    judged by the layer it wraps.
+    """
+    parts = name.removesuffix(".base_layer").split(".")
+    if parts[-1] == "lm_head":
+        return True
+    if "decoder" not in parts:
+        return False
+    return parts[-2:] not in (["encoder_attn", "k_proj"], ["encoder_attn", "v_proj"])
 
 
 class DirectionError(ValueError):
@@ -161,18 +285,28 @@ class Preparation:
         was trained on unfolded Amharic, so folding moves the input away from
         the distribution the checkpoint knows. Available because Phase F asks
         for the comparison to be measured rather than asserted.
+    :param wordspace_punctuation: read Amharic ፡፡ as the full stop ። and ፡
+        between digits as a time's colon, instead of turning both into spaces.
+        See :data:`PUNCTUATED`.
     """
 
     name: str
     normalize: bool
     fold_homophones: bool = False
+    wordspace_punctuation: bool = False
+
+    def _amharic(self) -> AmharicNormalizer:
+        return AmharicNormalizer(
+            fold_homophones=self.fold_homophones,
+            wordspace_punctuation=self.wordspace_punctuation,
+        )
 
     def rules(self, language: str) -> tuple[Rule, ...]:
         """The rules this preparation runs on ``language``, in order; none for raw."""
         if not self.normalize:
             return ()
         if language == AMHARIC:
-            return AmharicNormalizer(fold_homophones=self.fold_homophones).rules
+            return self._amharic().rules
         return OromoNormalizer(lowercase=False).rules
 
     def audit(self, text: str, language: str) -> NormalizationResult:
@@ -184,25 +318,38 @@ class Preparation:
         if not self.normalize:
             return NormalizationResult(raw=text, text=text, applied=())
         if language == AMHARIC:
-            return AmharicNormalizer(fold_homophones=self.fold_homophones).normalize(text)
+            return self._amharic().normalize(text)
         return OromoNormalizer(lowercase=False).normalize(text)
 
     def prepare(self, text: str, language: str) -> str:
         return self.audit(text, language).text
 
     def describe(self) -> dict[str, object]:
+        # Named only when on, so the three preparations that existed before it
+        # keep the configuration hash their predictions were stored under.
+        punctuation = {"reads_wordspace_punctuation": True} if self.wordspace_punctuation else {}
         return {
             "name": self.name,
             "normalizes_input": self.normalize,
             "folds_amharic_homophones": self.fold_homophones,
             "modifies_references": False,
+            **punctuation,
         }
 
 
 RAW = Preparation("raw", normalize=False)
 CONSERVATIVE = Preparation("conservative", normalize=True)
 FOLDED = Preparation("folded", normalize=True, fold_homophones=True)
-PREPARATIONS: tuple[Preparation, ...] = (RAW, CONSERVATIVE, FOLDED)
+PUNCTUATED = Preparation("punctuated", normalize=True, wordspace_punctuation=True)
+"""Conservative, and Amharic ፡፡ and 9፡30 read as ። and 9:30: what the translator uses.
+
+FLORES-200 writes ፡፡ for ። on 41 of its 997 Amharic dev lines, and ፡ in times.
+:data:`CONSERVATIVE` turns both into spaces, so the sentence loses its end and the
+time becomes two numbers. On the 54 dev lines with ፡, translated to Afaan Oromoo
+with the translator's settings, this preparation raised chrF++ by 0.89 (95%
+interval -0.76 to 2.32) and improved 36 sentences against 17. Benchmarks keep
+:data:`CONSERVATIVE`, the preparation every reported score used."""
+PREPARATIONS: tuple[Preparation, ...] = (RAW, CONSERVATIVE, FOLDED, PUNCTUATED)
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,10 +366,24 @@ class GenerationSettings:
     length_penalty: float = 1.0
     no_repeat_ngram_size: int = 0
     early_stopping: bool = True
+    length_ratio: float | None = None
+    """Stop at ``length_ratio`` times the longest input's tokens, plus
+    :data:`LENGTH_MARGIN`, when that is below ``max_new_tokens``.
+
+    ``None`` keeps the fixed limit alone, as every reported benchmark ran. A
+    translation that runs past twice its source's length has stopped translating
+    and is repeating itself, and a fixed 200-token limit lets a 20-token sentence
+    spend ten times its normal time doing that. See :data:`LENGTH_RATIO`."""
 
     @property
     def strategy(self) -> str:
         return "greedy" if self.num_beams == 1 else f"beam{self.num_beams}"
+
+    def new_token_limit(self, input_tokens: int) -> int:
+        """The most tokens a batch whose longest input is ``input_tokens`` may generate."""
+        if self.length_ratio is None:
+            return self.max_new_tokens
+        return min(self.max_new_tokens, math.ceil(self.length_ratio * input_tokens) + LENGTH_MARGIN)
 
     def to_kwargs(self) -> dict[str, object]:
         return {
@@ -235,7 +396,10 @@ class GenerationSettings:
         }
 
     def describe(self) -> dict[str, object]:
-        return {"strategy": self.strategy, **self.to_kwargs()}
+        # The ratio is named only when set, so every configuration that existed
+        # before it keeps the hash its predictions were stored under.
+        ratio = {} if self.length_ratio is None else {"length_ratio": self.length_ratio}
+        return {"strategy": self.strategy, **self.to_kwargs(), **ratio}
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +426,8 @@ class Translation:
     forced_bos_token_id: int
     truncated: bool
     seconds: float
+    new_token_limit: int | None = None
+    """The most tokens generation was allowed for this sentence's batch, when known."""
 
     @property
     def input_tokens(self) -> int:
@@ -274,6 +440,14 @@ class Translation:
     @property
     def normalization_changed_input(self) -> bool:
         return self.source != self.prepared_source
+
+    def reached_limit(self, fallback: int) -> bool:
+        """Whether generation stopped at its length limit rather than at an end token.
+
+        ``fallback`` is used when the limit was not recorded.
+        """
+        limit = self.new_token_limit if self.new_token_limit is not None else fallback
+        return self.generated_tokens >= limit
 
     def describe(self) -> dict[str, object]:
         return {
@@ -298,19 +472,23 @@ class SessionTimings:
 
     tokenizer_seconds: float = 0.0
     model_seconds: float = 0.0
+    quantize_seconds: float = 0.0
+    warm_seconds: float = 0.0
     generation_calls: int = 0
     sentences: int = 0
     generation_seconds: float = 0.0
 
     @property
     def cold_load_seconds(self) -> float:
-        return self.tokenizer_seconds + self.model_seconds
+        return self.tokenizer_seconds + self.model_seconds + self.quantize_seconds
 
     def describe(self) -> dict[str, object]:
         return {
             "cold_tokenizer_load_seconds": round(self.tokenizer_seconds, 4),
             "cold_model_load_seconds": round(self.model_seconds, 4),
+            "cold_quantize_seconds": round(self.quantize_seconds, 4),
             "cold_load_seconds": round(self.cold_load_seconds, 4),
+            "warm_up_seconds": round(self.warm_seconds, 4),
             "generation_calls": self.generation_calls,
             "sentences_translated": self.sentences,
             "generation_seconds": round(self.generation_seconds, 4),
@@ -343,6 +521,10 @@ class TranslationSession:
     baseline run and an adapted run over the same benchmark and the same
     generation settings hash identically, and ``--resume`` would read one
     model's predictions into the other's file."""
+    weights: str = FULL_PRECISION
+    """How the linear layers' weights are stored: :data:`FULL_PRECISION` or :data:`INT8`."""
+    quantization_note: str | None = None
+    """Why quantization was asked for and not applied, or ``None``."""
 
     @classmethod
     def load(
@@ -354,6 +536,7 @@ class TranslationSession:
         settings: GenerationSettings | None = None,
         threads: int | None = None,
         adapter: Path | None = None,
+        quantize: bool = False,
     ) -> TranslationSession:
         """Load the checkpoint once and validate its language conditioning.
 
@@ -369,6 +552,10 @@ class TranslationSession:
             checkpoint before the adapter is attached, because PEFT checks
             none of them and an adapter on the wrong base translates badly for
             a reason no artifact would record.
+        :param quantize: store the linear layers' weights as 8-bit integers,
+            for the translator and never for a benchmark: see :func:`quantize_weights`.
+            If this torch cannot, the session keeps full precision and says why
+            in :attr:`quantization_note`.
         :raises LanguageIdMismatchError: if the tokenizer's language ids
             disagree with the published checkpoint, which is Round 04's defect
             and is rejected here before any weight is read.
@@ -417,6 +604,16 @@ class TranslationSession:
         model.eval()
         timings.model_seconds = time.perf_counter() - start
 
+        weights, note = FULL_PRECISION, None
+        if quantize:
+            start = time.perf_counter()
+            try:
+                model = quantize_weights(model)
+                weights = INT8
+            except QuantizationUnavailableError as error:
+                note = str(error)
+            timings.quantize_seconds = time.perf_counter() - start
+
         return cls(
             model=model,
             tokenizer=tokenizer,
@@ -425,6 +622,8 @@ class TranslationSession:
             settings=settings or GenerationSettings(),
             timings=timings,
             adapter=identity,
+            weights=weights,
+            quantization_note=note,
         )
 
     def language_id(self, language: str) -> int:
@@ -450,6 +649,20 @@ class TranslationSession:
     def vocabulary_size(self) -> int:
         """How many pieces the tokenizer knows, language codes and special tokens included."""
         return len(self.tokenizer)
+
+    def warm(self) -> None:
+        """Translate one short sentence each way, so a user's first sentence is not the slowest.
+
+        The first generation in a process pays once for things the rest reuse:
+        weight pages read back from disk or swap, and the matrix kernels' set-up.
+        Its time is kept in :attr:`SessionTimings.warm_seconds`, apart from the
+        generation counts, which stay the user's.
+        """
+        before = replace(self.timings)
+        start = time.perf_counter()
+        for text, language in WARM_UP:
+            self.translate([text], AMH_TO_GAZ if language == AMHARIC else GAZ_TO_AMH)
+        self.timings = replace(before, warm_seconds=time.perf_counter() - start)
 
     def translate_with_base(
         self, texts: Sequence[str], target: Direction
@@ -521,6 +734,8 @@ class TranslationSession:
         )
         _check_source_language(encoded["input_ids"], encoded["attention_mask"], source_id, target)
 
+        longest = int(encoded["attention_mask"].sum(dim=1).max())
+        limit = active.new_token_limit(longest)
         start = time.perf_counter()
         # The ignore below is unavoidable: Transformers 5 declares `generate`
         # on GenerationMixin with `self` typed as a Protocol it exports only
@@ -533,7 +748,7 @@ class TranslationSession:
             input_ids=encoded["input_ids"],
             attention_mask=encoded["attention_mask"],
             forced_bos_token_id=forced,
-            **active.to_kwargs(),
+            **(active.to_kwargs() | {"max_new_tokens": limit}),
         )
         elapsed = time.perf_counter() - start
 
@@ -560,6 +775,7 @@ class TranslationSession:
                 forced_bos_token_id=forced,
                 truncated=int(encoded["attention_mask"][index].sum()) >= MAX_INPUT_TOKENS,
                 seconds=share,
+                new_token_limit=limit,
             )
             for index in range(len(texts))
         )
@@ -572,6 +788,8 @@ class TranslationSession:
             "timings": self.timings.describe(),
             "adapter": self.adapter,
             "fine_tuned": self.adapter is not None,
+            "weights": self.weights,
+            "quantization_note": self.quantization_note,
             "max_input_tokens": MAX_INPUT_TOKENS,
             "torch_threads": _torch_threads(),
             "language_ids": {language: self.language_id(language) for language in (AMHARIC, GAZ)},

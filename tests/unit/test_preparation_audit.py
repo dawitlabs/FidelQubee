@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from fidelqubee.inference.session import CONSERVATIVE, FOLDED, RAW, Preparation
+from fidelqubee.inference.session import CONSERVATIVE, FOLDED, PUNCTUATED, RAW, Preparation
 from fidelqubee.tokenization.pretrained import AMHARIC, GAZ
 
 PROBES = (
@@ -15,7 +15,7 @@ PROBES = (
 )
 
 
-@pytest.mark.parametrize("preparation", [RAW, CONSERVATIVE, FOLDED])
+@pytest.mark.parametrize("preparation", [RAW, CONSERVATIVE, FOLDED, PUNCTUATED])
 @pytest.mark.parametrize(("text", "language"), PROBES)
 def test_the_audit_text_is_exactly_what_prepare_returns(
     preparation: Preparation, text: str, language: str
@@ -51,3 +51,17 @@ def test_homophones_are_folded_only_by_the_folded_preparation() -> None:
     assert CONSERVATIVE.audit("ሠላም", AMHARIC).text == "ሠላም"
     assert FOLDED.audit("ሠላም", AMHARIC).text == "ሰላም"
     assert "fold_homophones" not in [rule.name for rule in CONSERVATIVE.rules(AMHARIC)]
+
+
+def test_the_translator_reads_wordspace_punctuation_and_the_benchmark_does_not() -> None:
+    text = "ስብሰባው በ9፡30 ይጀምራል፡፡"
+    assert PUNCTUATED.prepare(text, AMHARIC) == "ስብሰባው በ9:30 ይጀምራል።"
+    assert CONSERVATIVE.prepare(text, AMHARIC) == "ስብሰባው በ9 30 ይጀምራል"
+    assert PUNCTUATED.prepare("Sa'aatii 9:30", GAZ) == CONSERVATIVE.prepare("Sa'aatii 9:30", GAZ)
+
+
+def test_only_the_new_preparation_names_the_new_rules_in_its_record() -> None:
+    """The configuration hash reads describe(): the older three must not change."""
+    assert PUNCTUATED.describe()["reads_wordspace_punctuation"] is True
+    for preparation in (RAW, CONSERVATIVE, FOLDED):
+        assert "reads_wordspace_punctuation" not in preparation.describe()

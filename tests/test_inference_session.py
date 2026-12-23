@@ -29,6 +29,8 @@ from fidelqubee.inference.session import (
     AMH_TO_GAZ,
     CONSERVATIVE,
     GAZ_TO_AMH,
+    INT8,
+    LENGTH_MARGIN,
     MAX_INPUT_TOKENS,
     RAW,
     Direction,
@@ -39,6 +41,7 @@ from fidelqubee.inference.session import (
     _check_against_model_vocabulary,
     _check_source_language,
     direction,
+    quantize_weights,
 )
 from fidelqubee.tokenization.pretrained import AMHARIC, GAZ, NLLB_DIR, load_nllb
 
@@ -352,3 +355,84 @@ def test_direction_names_round_trip() -> None:
     for candidate in (AMH_TO_GAZ, GAZ_TO_AMH):
         assert direction(candidate.name) is candidate
         assert candidate.reversed_name == Direction(candidate.target, candidate.source).name
+
+
+def _float_linear_layers(model: torch.nn.Module) -> list[str]:
+    return [name for name, module in model.named_modules() if type(module) is torch.nn.Linear]
+
+
+def _once_per_sentence(name: str) -> bool:
+    """The encoder and the cached cross-attention keys and values: kept in 32 bits."""
+    name = name.removesuffix(".base_layer")
+    return ".encoder." in name or name.endswith(("encoder_attn.k_proj", "encoder_attn.v_proj"))
+
+
+def test_quantized_weights_still_translate_in_the_requested_direction(
+    session: TranslationSession,
+) -> None:
+    quantized = replace(session, model=quantize_weights(copy.deepcopy(session.model)), weights=INT8)
+    kept = _float_linear_layers(quantized.model)
+    assert kept, "the encoder stays in full precision"
+    assert all(_once_per_sentence(name) for name in kept), kept
+    assert "lm_head" not in kept, "the output projection runs for every token"
+    assert len(_float_linear_layers(session.model)) > len(kept), "the original is left alone"
+    for probes, way in ((AMHARIC_PROBES, AMH_TO_GAZ), (OROMO_PROBES, GAZ_TO_AMH)):
+        for result in quantized.translate(probes, way):
+            assert result.input_ids[0] == quantized.language_id(way.source)
+            assert result.generated_ids[1] == quantized.language_id(way.target)
+    assert quantized.describe()["weights"] == INT8
+
+
+def test_a_quantized_adapter_can_still_be_switched_off(session: TranslationSession) -> None:
+    config = LoraConfig(r=4, target_modules=["q_proj", "v_proj"], init_lora_weights="gaussian")
+    peft_model = get_peft_model(copy.deepcopy(session.model), config)
+    for name, weight in peft_model.named_parameters():
+        if "lora_B" in name:
+            torch.nn.init.constant_(weight, 5.0)
+    peft_model.eval()
+    adapted = replace(session, model=quantize_weights(peft_model))
+    # PEFT reads the adapter matrices' weight tensors, so those stay float.
+    kept = _float_linear_layers(adapted.model)
+    assert any(".lora_" in name for name in kept)
+    assert all(".lora_" in name or _once_per_sentence(name) for name in kept), kept
+
+    base = replace(session, model=quantize_weights(copy.deepcopy(session.model)))
+    published = [t.text for t in base.translate(AMHARIC_PROBES, AMH_TO_GAZ)]
+    assert [t.text for t in adapted.translate(AMHARIC_PROBES, AMH_TO_GAZ)] != published
+    assert [t.text for t in adapted.translate_with_base(AMHARIC_PROBES, AMH_TO_GAZ)] == published
+
+
+def test_the_length_limit_follows_the_longest_input_only_when_asked() -> None:
+    fixed = GenerationSettings(max_new_tokens=200)
+    assert fixed.new_token_limit(10) == 200
+    scaled = GenerationSettings(max_new_tokens=200, length_ratio=2.0)
+    assert scaled.new_token_limit(10) == 20 + LENGTH_MARGIN
+    assert scaled.new_token_limit(500) == 200, "never above the fixed limit"
+    # Named only when set, so stored benchmark configurations keep their hash.
+    assert "length_ratio" not in fixed.describe()
+    assert scaled.describe()["length_ratio"] == 2.0
+    assert "length_ratio" not in scaled.to_kwargs(), "generate() does not take it"
+
+
+def test_each_translation_records_the_limit_it_was_given(session: TranslationSession) -> None:
+    capped = replace(
+        session, settings=GenerationSettings(num_beams=1, max_new_tokens=200, length_ratio=0.5)
+    )
+    results = capped.translate(AMHARIC_PROBES, AMH_TO_GAZ)
+    longest = max(t.input_tokens for t in results)
+    limit = capped.settings.new_token_limit(longest)
+    assert limit < 200
+    for result in results:
+        assert result.new_token_limit == limit
+        assert result.generated_tokens <= limit + 1  # plus the decoder's start token
+    assert results[0].reached_limit(fallback=999) == (results[0].generated_tokens >= limit)
+
+
+def test_warming_up_is_timed_apart_from_the_users_translations(
+    session: TranslationSession,
+) -> None:
+    warmed = replace(session, timings=replace(session.timings))
+    calls, sentences = warmed.timings.generation_calls, warmed.timings.sentences
+    warmed.warm()
+    assert (warmed.timings.generation_calls, warmed.timings.sentences) == (calls, sentences)
+    assert warmed.timings.warm_seconds > 0
