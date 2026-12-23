@@ -426,3 +426,13 @@ def test_each_translation_records_the_limit_it_was_given(session: TranslationSes
         assert result.new_token_limit == limit
         assert result.generated_tokens <= limit + 1  # plus the decoder's start token
     assert results[0].reached_limit(fallback=999) == (results[0].generated_tokens >= limit)
+
+
+def test_warming_up_is_timed_apart_from_the_users_translations(
+    session: TranslationSession,
+) -> None:
+    warmed = replace(session, timings=replace(session.timings))
+    calls, sentences = warmed.timings.generation_calls, warmed.timings.sentences
+    warmed.warm()
+    assert (warmed.timings.generation_calls, warmed.timings.sentences) == (calls, sentences)
+    assert warmed.timings.warm_seconds > 0

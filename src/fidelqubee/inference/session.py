@@ -29,7 +29,7 @@ import math
 import time
 import warnings
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -120,6 +120,9 @@ keep 0, the setting every reported score used."""
 
 FULL_PRECISION = "float32"
 INT8 = "int8"
+
+WARM_UP: tuple[tuple[str, str], ...] = (("ሰላም ለሁላችሁ", AMHARIC), ("Akkam jirtu?", GAZ))
+"""One short sentence per source language, translated once by :meth:`TranslationSession.warm`."""
 
 MAX_INPUT_TOKENS = 512
 """Input length ceiling, in content tokens.
@@ -470,6 +473,7 @@ class SessionTimings:
     tokenizer_seconds: float = 0.0
     model_seconds: float = 0.0
     quantize_seconds: float = 0.0
+    warm_seconds: float = 0.0
     generation_calls: int = 0
     sentences: int = 0
     generation_seconds: float = 0.0
@@ -484,6 +488,7 @@ class SessionTimings:
             "cold_model_load_seconds": round(self.model_seconds, 4),
             "cold_quantize_seconds": round(self.quantize_seconds, 4),
             "cold_load_seconds": round(self.cold_load_seconds, 4),
+            "warm_up_seconds": round(self.warm_seconds, 4),
             "generation_calls": self.generation_calls,
             "sentences_translated": self.sentences,
             "generation_seconds": round(self.generation_seconds, 4),
@@ -644,6 +649,20 @@ class TranslationSession:
     def vocabulary_size(self) -> int:
         """How many pieces the tokenizer knows, language codes and special tokens included."""
         return len(self.tokenizer)
+
+    def warm(self) -> None:
+        """Translate one short sentence each way, so a user's first sentence is not the slowest.
+
+        The first generation in a process pays once for things the rest reuse:
+        weight pages read back from disk or swap, and the matrix kernels' set-up.
+        Its time is kept in :attr:`SessionTimings.warm_seconds`, apart from the
+        generation counts, which stay the user's.
+        """
+        before = replace(self.timings)
+        start = time.perf_counter()
+        for text, language in WARM_UP:
+            self.translate([text], AMH_TO_GAZ if language == AMHARIC else GAZ_TO_AMH)
+        self.timings = replace(before, warm_seconds=time.perf_counter() - start)
 
     def translate_with_base(
         self, texts: Sequence[str], target: Direction
