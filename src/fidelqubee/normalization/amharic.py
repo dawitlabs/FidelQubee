@@ -85,6 +85,8 @@ _PUNCTUATION_MAP: Mapping[str, str] = {
 }
 
 _REPEATED_FULL_STOP = re.compile(f"{ETHIOPIC_FULL_STOP}{{2,}}")
+_DOUBLE_WORDSPACE = re.compile(f"{ETHIOPIC_WORDSPACE}{{2,}}")
+_WORDSPACE_BETWEEN_DIGITS = re.compile(f"(?<=[0-9]){ETHIOPIC_WORDSPACE}(?=[0-9])")
 
 
 def _translate(mapping: Mapping[str, str]) -> Rule:
@@ -142,6 +144,13 @@ class AmharicNormalizer:
     :param wordspace_to_space: rewrite ፡ (U+1361) as a space. ፡ is a *word*
         separator, not sentence punctuation, so it is converted rather than
         stripped.
+    :param wordspace_punctuation: before that, read ፡፡ as the full stop ። it
+        is typed in place of, and ፡ between two digits as the colon of a time
+        (``9፡30`` is 9:30). Without it both become spaces: a sentence loses its
+        end and a time becomes two numbers. FLORES-200 itself writes ፡፡ on 41 of
+        its 997 Amharic dev lines. Off by default, so corpus building and the
+        normalization study keep the rules they were measured with; inference
+        turns it on.
     """
 
     def __init__(
@@ -150,6 +159,7 @@ class AmharicNormalizer:
         fold_homophones: bool = True,
         fold_velar_h: bool = False,
         wordspace_to_space: bool = True,
+        wordspace_punctuation: bool = False,
     ) -> None:
         rules: list[Rule] = [
             Rule("nfc", "Unicode NFC composition", _nfc),
@@ -164,6 +174,21 @@ class AmharicNormalizer:
                 "Map curly quotes and dashes to ASCII equivalents",
             ),
         ]
+        if wordspace_punctuation:
+            rules.extend(
+                [
+                    _named(
+                        _substitute(_DOUBLE_WORDSPACE, ETHIOPIC_FULL_STOP),
+                        "double_wordspace_to_full_stop",
+                        "Read ፡፡ as the full stop ።",
+                    ),
+                    _named(
+                        _substitute(_WORDSPACE_BETWEEN_DIGITS, ":"),
+                        "wordspace_in_time_to_colon",
+                        "Read ፡ between digits as the colon of a time (9፡30 → 9:30)",
+                    ),
+                ]
+            )
         if wordspace_to_space:
             rules.append(
                 Rule("wordspace_to_space", "Rewrite ፡ (U+1361) as a space", _wordspace_to_space)

@@ -119,3 +119,26 @@ def test_audit_trail_lists_every_rule_in_order() -> None:
     result = normalizer.normalize("ሐ")
     assert [a.rule for a in result.applied] == [r.name for r in normalizer.rules]
     assert result.raw == "ሐ"
+
+
+def test_double_wordspace_is_read_as_the_full_stop_it_stands_for() -> None:
+    """፡፡ is how ። is typed without it; turning it into spaces ends no sentence."""
+    w = ETHIOPIC_WORDSPACE
+    reading = AmharicNormalizer(fold_homophones=False, wordspace_punctuation=True)
+    result = reading.normalize(f"ሰላም ነው{w}{w} ደህና{w}{w}{w}")
+    assert result.text == f"ሰላም ነው{ETHIOPIC_FULL_STOP} ደህና{ETHIOPIC_FULL_STOP}"
+    assert result.edits_by_rule()["double_wordspace_to_full_stop"] == 2
+
+
+def test_a_wordspace_between_digits_is_the_colon_of_a_time() -> None:
+    reading = AmharicNormalizer(fold_homophones=False, wordspace_punctuation=True)
+    assert reading(f"በ9{ETHIOPIC_WORDSPACE}30 ላይ") == "በ9:30 ላይ"
+    assert reading(f"ሰላም{ETHIOPIC_WORDSPACE}ልጆች") == "ሰላም ልጆች", "between words it is a space"
+
+
+def test_wordspace_punctuation_is_off_unless_asked_for() -> None:
+    """Corpus building and the normalization study keep the rules they measured."""
+    w = ETHIOPIC_WORDSPACE
+    assert AmharicNormalizer(fold_homophones=False)(f"በ9{w}30 ነው{w}{w}") == "በ9 30 ነው"
+    names = [rule.name for rule in AmharicNormalizer().rules]
+    assert "double_wordspace_to_full_stop" not in names
