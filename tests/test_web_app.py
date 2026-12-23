@@ -223,6 +223,21 @@ def test_a_session_without_normalization_says_so() -> None:
     assert "✓" not in steps
 
 
+def test_a_line_of_several_sentences_is_translated_one_sentence_at_a_time() -> None:
+    session = FakeSession()
+    text, _, steps = web.translate_text(session, "Akkam jirta? Nagaa dha.\nDr. Abbaa", GAZ_TO_AMH)
+    assert session.calls == [(["Akkam jirta?", "Nagaa dha.", "Dr. Abbaa"], GAZ_TO_AMH)]
+    assert text == "<Akkam jirta?> <Nagaa dha.>\n<Dr. Abbaa>"
+    assert "<h3>Line 1, sentence 2</h3>" in steps
+    assert "<h3>Line 2</h3>" in steps
+
+
+def test_amharic_splits_at_the_full_stop_however_it_is_typed() -> None:
+    session = FakeSession()
+    web.translate_text(session, "ሰላም ነው። ደህና ነህ፡፡ እሺ", AMH_TO_GAZ)
+    assert session.calls == [(["ሰላም ነው።", "ደህና ነህ፡፡", "እሺ"], AMH_TO_GAZ)]
+
+
 def test_each_of_several_lines_gets_its_own_steps() -> None:
     steps = web.translate_text(FakeSession(), "Akkam\nNagaa", GAZ_TO_AMH)[2]
     assert "<h3>Line 1</h3>" in steps

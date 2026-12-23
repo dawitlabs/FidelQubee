@@ -20,6 +20,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from fidelqubee.inference import sentences
 from fidelqubee.inference.artifacts import ArtifactError
 from fidelqubee.inference.recognition import (
     RecognizerUnavailableError,
@@ -358,10 +359,12 @@ def _input_card(result: Translation, language: str) -> str:
         f"{len(result.source)} characters, {words} {'word' if words == 1 else 'words'} "
         f"of {language}.",
         f'<p class="text">{html.escape(result.source)}</p>',
-        "<p>This is exactly what you typed. The page sends each line to the model on its "
-        "own, because NLLB was trained on single sentences and can drop part of a "
-        "paragraph. Everything runs on this computer: nothing you type is stored or sent "
-        "anywhere.</p>",
+        "<p>This is exactly what you typed. The page sends each sentence to the model on "
+        "its own, because NLLB was trained on single sentences and can drop part of a "
+        "paragraph. A line is split only where a sentence certainly ends: at ። or ፡፡ in "
+        "Amharic, and at a full stop, ? or ! before a capital letter in Afaan Oromoo, "
+        "but not after an abbreviation such as Dr. Everything runs on this computer: "
+        "nothing you type is stored or sent anywhere.</p>",
     )
 
 
@@ -475,11 +478,16 @@ def _stages(session: Translator, result: Translation) -> str:
     return f'<ol class="cards">{"".join(cards)}</ol>'
 
 
-def _steps(session: Translator, results: Sequence[Translation], base: Sequence[Translation]) -> str:
-    """What the pipeline did to each line, as HTML."""
+def _steps(
+    session: Translator,
+    results: Sequence[Translation],
+    base: Sequence[Translation],
+    labels: Sequence[str],
+) -> str:
+    """What the pipeline did to each sentence, as HTML, under its label."""
     blocks = []
     for index, result in enumerate(results):
-        heading = f"<h3>Line {index + 1}</h3>" if len(results) > 1 else ""
+        heading = f"<h3>{html.escape(labels[index])}</h3>" if labels[index] else ""
         block = heading + _stages(session, result)
         if base:
             same = " (same as ours)" if base[index].text == result.text else ""
@@ -496,22 +504,37 @@ def _steps(session: Translator, results: Sequence[Translation], base: Sequence[T
 def translate_text(
     session: Translator, text: str, target: Direction, *, compare: bool = False
 ) -> tuple[str, str, str]:
-    """Translate each line of ``text``: the result, a status sentence, and the steps taken.
+    """Translate each sentence of ``text``: the result, a status sentence, and the steps taken.
 
-    Lines go through separately because the model was trained on single
-    sentences and drops content when given a paragraph.
+    Each line is split into sentences (:mod:`fidelqubee.inference.sentences`),
+    because the model was trained on single sentences and drops content when
+    given several at once. Every sentence goes into one batch, and each line's
+    translations are joined with a space, so the output has the input's lines.
 
     :raises ValueError: with the reason, for text :func:`refusal` rejects.
     """
     if reason := refusal(session, text, target):
         raise ValueError(reason)
-    lines = _lines(text)
-    results = session.translate(lines, target)
-    base = session.translate_with_base(lines, target) if compare else ()
+    lines = [sentences.split(line, target.source) for line in _lines(text)]
+    flat = [sentence for line in lines for sentence in line]
+    results = session.translate(flat, target)
+    base = session.translate_with_base(flat, target) if compare else ()
     status = f"Translated in {sum(result.seconds for result in (*results, *base)):.1f} seconds."
-    if any(r.generated_tokens >= session.settings.max_new_tokens for r in results):
+    if any(r.reached_limit(session.settings.max_new_tokens) for r in results):
         status += " The translation reached its length limit and may stop early. Use shorter lines."
-    return "\n".join(result.text for result in results), status, _steps(session, results, base)
+    output: list[str] = []
+    labels: list[str] = []
+    start = 0
+    for number, line in enumerate(lines, 1):
+        output.append(" ".join(r.text for r in results[start : start + len(line)]))
+        start += len(line)
+        labels += [
+            f"Line {number}, sentence {index}" if len(line) > 1 else f"Line {number}"
+            for index in range(1, len(line) + 1)
+        ]
+    if len(flat) == 1:
+        labels = [""]
+    return "\n".join(output), status, _steps(session, results, base, labels)
 
 
 def model_summary(session: TranslationSession) -> str:
